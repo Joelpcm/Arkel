@@ -64,6 +64,7 @@ impl IniFile {
 pub enum Kind {
     Bool,
     Number,
+    Text,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -78,6 +79,9 @@ pub struct Setting {
     pub category: String,
     pub kind: Kind,
     pub file: IniFile,
+    /// When it is not the usual one of the file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub section: Option<String>,
     pub label: Text,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub help: Option<Text>,
@@ -105,11 +109,18 @@ fn is_stat(key: &str) -> bool {
     })
 }
 
-fn describe(key: &str) -> Option<(IniFile, Kind)> {
-    if is_stat(key) {
-        return Some((IniFile::Game, Kind::Number));
+impl Setting {
+    fn section(&self) -> &str {
+        self.section.as_deref().unwrap_or(self.file.section())
     }
-    SETTINGS.iter().find(|setting| setting.key == key).map(|setting| (setting.file, setting.kind))
+}
+
+/// File, section and type of a key.
+fn describe(key: &str) -> Option<(IniFile, &'static str, Kind)> {
+    if is_stat(key) {
+        return Some((IniFile::Game, IniFile::Game.section(), Kind::Number));
+    }
+    SETTINGS.iter().find(|setting| setting.key == key).map(|setting| (setting.file, setting.section(), setting.kind))
 }
 
 /// The pair of files being edited.
@@ -138,10 +149,10 @@ impl Files {
         let stats = STAT_PREFIXES.iter().flat_map(|prefix| (0..STATS).map(move |index| format!("{prefix}[{index}]")));
         SETTINGS
             .iter()
-            .map(|setting| (setting.file, setting.key.clone()))
-            .chain(stats.map(|key| (IniFile::Game, key)))
-            .filter_map(|(file, key)| {
-                let value = self.get(file).get(file.section(), &key)?.to_owned();
+            .map(|setting| (setting.file, setting.section(), setting.key.clone()))
+            .chain(stats.map(|key| (IniFile::Game, IniFile::Game.section(), key)))
+            .filter_map(|(file, section, key)| {
+                let value = self.get(file).get(section, &key)?.to_owned();
                 (!value.is_empty()).then_some((key, value))
             })
             .collect()
@@ -150,7 +161,7 @@ impl Files {
     /// Apply changes; `None` or an empty text goes back to the game's default.
     pub fn apply(&mut self, changes: &BTreeMap<String, Option<String>>) -> Result<()> {
         for (key, value) in changes {
-            let (file, kind) =
+            let (file, section, kind) =
                 describe(key).ok_or_else(|| Error::invalid("unknown_setting", format!("Unknown setting: {key}")))?;
             let value = value.as_deref().map(str::trim).filter(|value| !value.is_empty());
             let value = match (kind, value) {
@@ -158,9 +169,10 @@ impl Files {
                 (Kind::Bool, Some(value)) if value.eq_ignore_ascii_case("true") => Some("True"),
                 (Kind::Bool, Some(value)) if value.eq_ignore_ascii_case("false") => Some("False"),
                 (Kind::Number, Some(value)) if value.parse::<f64>().is_ok_and(f64::is_finite) => Some(value),
+                (Kind::Text, Some(value)) if value.len() <= 1000 && !value.contains(char::is_control) => Some(value),
                 _ => return Err(Error::invalid("bad_setting", format!("Invalid value for {key}"))),
             };
-            self.get_mut(file).put(file.section(), key, value);
+            self.get_mut(file).put(section, key, value);
         }
         Ok(())
     }

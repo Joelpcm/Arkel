@@ -98,6 +98,14 @@ impl Ini {
         }
     }
 
+    /// Replace every value of a key, for showing the file without secrets.
+    pub fn mask(&mut self, section: &str, key: &str, mask: &str) {
+        let found: Vec<usize> = self.matches(section, key).collect();
+        for index in found {
+            self.lines[index] = format!("{key}={mask}");
+        }
+    }
+
     pub fn remove(&mut self, section: &str, key: &str) {
         let doomed: Vec<usize> = self.matches(section, key).collect();
         for index in doomed.into_iter().rev() {

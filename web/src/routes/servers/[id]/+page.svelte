@@ -12,6 +12,7 @@
 	import Console from '$lib/components/server/console.svelte';
 	import Options from '$lib/components/server/options.svelte';
 	import Overview from '$lib/components/server/overview.svelte';
+	import Settings from '$lib/components/server/settings.svelte';
 	import { failureText } from '$lib/components/status';
 	import StatusBadge from '$lib/components/status-badge.svelte';
 	import * as Tabs from '$lib/components/ui/tabs';
@@ -25,6 +26,7 @@
 		[
 			{ id: 'overview', label: t('server.overview'), show: true },
 			{ id: 'console', label: t('server.console'), show: can('console.view', id) },
+			{ id: 'settings', label: t('server.settings'), show: can('config.view', id) },
 			{ id: 'options', label: t('server.options'), show: true }
 		].filter((other) => other.show)
 	);
@@ -73,9 +75,9 @@
 			</div>
 			<div class="pt-4">
 				{#key server.id}
-					{#if tab === 'options'}<Options {server} />{:else if tab === 'console'}<Console
+					{#if tab === 'options'}<Options {server} />{:else if tab === 'settings'}<Settings
 							{server}
-						/>{:else}<Overview {server} />{/if}
+						/>{:else if tab === 'console'}<Console {server} />{:else}<Overview {server} />{/if}
 				{/key}
 			</div>
 		</Tabs.Root>

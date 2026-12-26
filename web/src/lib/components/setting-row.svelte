@@ -56,8 +56,9 @@
 		{:else}
 			<Input
 				id="set-{setting.key}"
-				type="number"
+				type={setting.kind}
 				step="any"
+				maxlength={1000}
 				{value}
 				{disabled}
 				placeholder={setting.default ?? t('settings.default')}
