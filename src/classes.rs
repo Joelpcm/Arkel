@@ -316,6 +316,11 @@ fn describe(path: &str) -> Option<(Kind, Class)> {
         };
         let (name, es) = item(end.trim_start_matches('_'));
         let group = (!group.is_empty()).then(|| words(group));
+        // Artifacts only have a number.
+        let name = match &group {
+            Some(group) if name.starts_with(|letter: char| letter.is_ascii_digit()) => format!("{group} {name}"),
+            _ => name,
+        };
         return Some((Kind::Items, class(name, es, group, None)?));
     }
     if stem.contains("DinoSpawnEntries") {
@@ -484,6 +489,7 @@ mod tests {
         assert_eq!(kind("X/AB_DinoSpawnEntries_ElementCave"), is(Kind::Areas, "AB Element Cave"));
         assert_eq!(kind("X/EngramEntry_Saddle_Rex"), is(Kind::Engrams, "Rex Saddle"));
         assert_eq!(kind("X/PrimalItemConsumable_Egg_Rex_Fertilized"), is(Kind::Items, "Fertilized Rex Egg"));
+        assert_eq!(kind("X/PrimalItemArtifact_01"), is(Kind::Items, "Artifact 01"));
         assert_eq!(kind("X/T_EngramEntry_Bow"), None);
         assert_eq!(kind("X/SupplyCrateExplosion_Hard"), None);
         let class =

@@ -1,10 +1,24 @@
 <script lang="ts">
-	import { ChartNoAxesColumn, Copy, SlidersHorizontal, Sparkles } from '@lucide/svelte';
+	import {
+		Bone,
+		ChartNoAxesColumn,
+		Copy,
+		Gem,
+		Lightbulb,
+		SlidersHorizontal,
+		Sparkles,
+		TrendingUp
+	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '$lib/api/client';
-	import type { Catalog, Server } from '$lib/api/types';
+	import type { Catalog, GameClasses, Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
+	import Pick from '$lib/components/pick.svelte';
+	import Creatures from '$lib/components/rules/creatures.svelte';
+	import Engrams from '$lib/components/rules/engrams.svelte';
+	import Items from '$lib/components/rules/items.svelte';
+	import Levels from '$lib/components/rules/levels.svelte';
 	import SaveBar from '$lib/components/save-bar.svelte';
 	import Section from '$lib/components/section.svelte';
 	import SettingsList from '$lib/components/settings-list.svelte';
@@ -13,21 +27,38 @@
 	import { t, type Key } from '$lib/i18n';
 	import { attempt, live, loadCatalog } from '$lib/live.svelte';
 	import { presets, type Values } from '$lib/presets';
+	import { difference, type Rules } from '$lib/rules';
 	import IniFile from './ini-file.svelte';
 	import Options from './options.svelte';
 	import StatsTable from './stats-table.svelte';
 
 	let { server }: { server: Server } = $props();
 
-	const VIEWS = ['form', 'stats', 'server', 'user', 'game'] as const;
+	/** Lists of the game, each with its editor. */
+	const EDITORS = {
+		levels: { icon: TrendingUp, editor: Levels },
+		engrams: { icon: Lightbulb, editor: Engrams },
+		creatures: { icon: Bone, editor: Creatures },
+		items: { icon: Gem, editor: Items }
+	};
+	type EditorName = keyof typeof EDITORS;
+	const LISTS = Object.keys(EDITORS) as EditorName[];
+	const FORMS = ['form', 'stats', ...LISTS] as const;
+	const VIEWS = [...FORMS, 'server', 'user', 'game'] as const;
+	type View = (typeof VIEWS)[number];
+	const isForm = (id: View): id is (typeof FORMS)[number] =>
+		(FORMS as readonly View[]).includes(id);
 	const NAMES = { user: 'GameUserSettings.ini', game: 'Game.ini' };
 
 	let fileDirty = $state(false);
 	// svelte-ignore state_referenced_locally
-	let view = $state<(typeof VIEWS)[number]>(can('config.view', server.id) ? 'form' : 'server');
+	let view = $state<View>(can('config.view', server.id) ? 'form' : 'server');
 	let catalog = $state<Catalog | null>(null);
 	let saved = $state<Values | null>(null);
 	let values = $state<Values>({});
+	let savedRules = $state.raw<Rules>({});
+	let rules = $state.raw<Rules>({});
+	let classes = $state.raw<GameClasses>({});
 	let editable = $derived(can('config.edit', server.id));
 	let others = $derived(
 		live.servers.filter((other) => other.id !== server.id && can('config.view', other.id))
@@ -43,13 +74,28 @@
 		}
 		return result;
 	});
-	let dirty = $derived(saved !== null && Object.keys(changes).length > 0);
+	let ruleChanges = $derived(difference(savedRules, rules));
+	let dirty = $derived(
+		saved !== null && Object.keys(changes).length + Object.keys(ruleChanges).length > 0
+	);
+	let views = $derived(
+		VIEWS.filter((id) => id === 'server' || can('config.view', server.id)).map((id) => ({
+			value: id,
+			label: id === 'user' || id === 'game' ? NAMES[id] : t(`config.${id}`)
+		}))
+	);
 
-	const path = $derived(`/servers/${server.id}/settings`);
+	const base = $derived(`/servers/${server.id}`);
 
 	async function load() {
-		[catalog, saved] = await Promise.all([loadCatalog(), api.get<Values>(path)]);
+		[catalog, saved, savedRules, classes] = await Promise.all([
+			loadCatalog(),
+			api.get<Values>(`${base}/settings`),
+			api.get<Rules>(`${base}/rules`),
+			api.get<GameClasses>(`${base}/classes`)
+		]);
 		values = { ...saved };
+		rules = savedRules;
 	}
 	onMount(() => {
 		if (view === 'form') void attempt(load);
@@ -57,8 +103,15 @@
 
 	async function save() {
 		await attempt(async () => {
-			saved = await api.patch<Values>(path, changes);
-			values = { ...saved };
+			// One after the other: both change the same files.
+			if (Object.keys(ruleChanges).length > 0) {
+				savedRules = await api.patch<Rules>(`${base}/rules`, ruleChanges);
+				rules = savedRules;
+			}
+			if (Object.keys(changes).length > 0) {
+				saved = await api.patch<Values>(`${base}/settings`, changes);
+				values = { ...saved };
+			}
 		}, t('common.saved'));
 	}
 
@@ -77,22 +130,37 @@
 
 	async function copyFrom(id: string) {
 		await attempt(async () => {
-			values = await api.get<Values>(`/servers/${id}/settings`);
+			[values, rules] = await Promise.all([
+				api.get<Values>(`/servers/${id}/settings`),
+				api.get<Rules>(`/servers/${id}/rules`)
+			]);
 		}, t('config.applied'));
 	}
 
-	async function show(next: (typeof VIEWS)[number]) {
-		if ((dirty || fileDirty) && !window.confirm(t('save.leave'))) return;
+	async function show(next: View) {
+		// The forms are saved together.
+		const together = isForm(view) && isForm(next);
+		if (!together && (dirty || fileDirty) && !window.confirm(t('save.leave'))) return;
 		view = next;
 		fileDirty = false;
 		// The files may have changed the settings, and the other way round.
-		if (next === 'form' || next === 'stats') await attempt(load);
+		if (!together && isForm(next)) await attempt(load);
+	}
+	function discard() {
+		values = { ...saved };
+		rules = savedRules;
 	}
 </script>
 
 <div class="space-y-6">
-	<div class="flex flex-wrap items-center gap-2">
-		{#each VIEWS.filter((id) => id === 'server' || can('config.view', server.id)) as id (id)}
+	<Pick
+		class="w-full lg:hidden"
+		label={t('server.settings')}
+		bind:value={() => view, (next) => void show(next as View)}
+		options={views}
+	/>
+	<div class="hidden flex-wrap items-center gap-2 lg:flex">
+		{#each views as { value: id, label } (id)}
 			<Button
 				variant={view === id ? 'secondary' : 'ghost'}
 				size="sm"
@@ -100,7 +168,7 @@
 				class={id === 'user' || id === 'game' ? 'font-mono text-xs' : ''}
 				onclick={() => show(id)}
 			>
-				{id === 'user' || id === 'game' ? NAMES[id] : t(`config.${id}`)}
+				{label}
 			</Button>
 		{/each}
 	</div>
@@ -108,8 +176,8 @@
 		<p class="rounded-lg border p-3 text-sm text-muted-foreground">{t('config.read_only')}</p>
 	{/if}
 
-	{#if view === 'form' || view === 'stats'}
-		{#if saved && catalog}
+	{#if isForm(view)}
+		{#if saved && catalog && (view === 'form' || view === 'stats')}
 			<Section
 				icon={view === 'form' ? SlidersHorizontal : ChartNoAxesColumn}
 				title={t(`config.${view}`)}
@@ -162,8 +230,23 @@
 					<StatsTable {values} disabled={!editable} onchange={change} />
 				{/if}
 			</Section>
+		{:else if saved && view in EDITORS}
+			{@const name = view as EditorName}
+			{@const { icon, editor: Editor } = EDITORS[name]}
+			<Section {icon} title={t(`config.${name}`)} text={t(`config.${name}_text`)}>
+				{#key saved}
+					<Editor
+						{rules}
+						{values}
+						{classes}
+						disabled={!editable}
+						onrules={(key, lines) => (rules = { ...rules, [key]: lines })}
+						onchange={change}
+					/>
+				{/key}
+			</Section>
 		{/if}
-		<SaveBar {dirty} onsave={save} ondiscard={() => (values = { ...saved })} />
+		<SaveBar {dirty} onsave={save} ondiscard={discard} />
 	{:else if view === 'server'}
 		<Options {server} bind:dirty={fileDirty} />
 	{:else}

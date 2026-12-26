@@ -345,3 +345,18 @@ export interface ModEntry extends ModInfo {
 	installed: boolean;
 	outdated: boolean;
 }
+
+/** Something of the installed game that the settings can name. */
+export interface GameClass {
+	class: string;
+	name: string;
+	es?: string;
+	/** Map, expansion or mod it comes from. */
+	from: string;
+	group?: string;
+	/** Name that creatures of the same family share. */
+	tag?: string;
+}
+export type GameClasses = Partial<
+	Record<'engrams' | 'items' | 'creatures' | 'crates' | 'areas', GameClass[]>
+>;
