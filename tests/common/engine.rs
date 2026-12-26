@@ -31,6 +31,8 @@ pub struct FakeEngine {
     pub players: std::sync::Arc<Mutex<String>>,
     /// Commands received by RCON.
     pub commands: std::sync::Arc<Mutex<Vec<String>>>,
+    /// What `GetChat` answers, once.
+    pub chat: std::sync::Arc<Mutex<String>>,
     /// Make the next saves fail.
     pub save_fails: Mutex<bool>,
     /// Do not finish loading.
@@ -54,14 +56,16 @@ impl FakeEngine {
     pub async fn new(data: &Path) -> Self {
         let players = std::sync::Arc::new(Mutex::new("No Players Connected".to_owned()));
         let commands = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let chat = std::sync::Arc::new(Mutex::new(String::new()));
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let rcon = listener.local_addr().unwrap().to_string();
-        tokio::spawn(serve_rcon(listener, players.clone(), commands.clone()));
+        tokio::spawn(serve_rcon(listener, players.clone(), commands.clone(), chat.clone()));
         Self {
             data: data.to_owned(),
             containers: Mutex::default(),
             players,
             commands,
+            chat,
             save_fails: Mutex::new(false),
             hangs: Mutex::new(false),
             job_log: Mutex::new(STEAMCMD.to_vec()),
@@ -95,9 +99,10 @@ async fn serve_rcon(
     listener: TcpListener,
     players: std::sync::Arc<Mutex<String>>,
     commands: std::sync::Arc<Mutex<Vec<String>>>,
+    chat: std::sync::Arc<Mutex<String>>,
 ) {
     while let Ok((mut stream, _)) = listener.accept().await {
-        let (players, commands) = (players.clone(), commands.clone());
+        let (players, commands, chat) = (players.clone(), commands.clone(), chat.clone());
         tokio::spawn(async move {
             while let Ok(size) = stream.read_i32_le().await {
                 let mut body = vec![0; size as usize];
@@ -109,6 +114,7 @@ async fn serve_rcon(
                     "" if login => (-1, String::new()),
                     _ if login => (id, String::new()),
                     "ListPlayers" => (id, players.lock().clone()),
+                    "GetChat" => (id, std::mem::take(&mut *chat.lock())),
                     _ => {
                         commands.lock().push(text);
                         (id, "Server received, But no response!!".into())

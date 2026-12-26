@@ -34,6 +34,8 @@ pub enum Kind {
     Event,
     Join,
     Leave,
+    /// A player writes in the chat.
+    Chat,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -231,6 +233,11 @@ pub fn player(app: &App, server: &str, who: &str, joined: bool) {
         let (es, en) = (format!("⚪ **{who}** ha salido de **{name}**"), format!("⚪ **{who}** left **{name}**"));
         send(app, Kind::Leave, es, en);
     }
+}
+
+pub fn said(app: &App, server: &str, who: &str, text: &str) {
+    let text = format!("💬 **{}** ({}): {}", plain(who), name(app, server), plain(text));
+    send(app, Kind::Chat, text.clone(), text);
 }
 
 fn body(text: &str) -> Value {

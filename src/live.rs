@@ -72,6 +72,10 @@ pub struct Runtime {
     pub seen: bool,
     pub log: VecDeque<Line>,
     pub next_seq: u64,
+    /// When it was last asked for the chat.
+    pub chat_at: i64,
+    /// When, who and what somebody said from the panel, until the game repeats it.
+    pub said: Vec<(i64, String, String)>,
     /// Last view sent, to send only changes.
     pub sent: String,
 }
@@ -116,6 +120,7 @@ pub enum Event {
     Game(Game),
     Clusters(Vec<crate::clusters::Cluster>),
     Log { server: String, line: Line },
+    Chat { server: String, message: crate::chat::Message },
 }
 
 pub struct Live {

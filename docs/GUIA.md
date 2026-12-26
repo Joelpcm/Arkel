@@ -97,6 +97,15 @@ La pestaña *Jugadores* recuerda quién ha entrado, cuánto ha jugado y cuándo.
 
 A quien no ha entrado nunca se le añade con su identificador de Epic (EOS), de 32 letras y números.
 
+## Chat
+
+En la pestaña *Chat* de cada servidor se lee el chat global del juego y se contesta sin entrar en él. Si alguien escribe mientras miras otra pestaña, sale un número al lado. Se guardan 30 días y se puede buscar.
+
+- Lo que envías sale en el juego como *SERVER*. En el panel se ve quién lo escribió.
+- ARK no admite tildes ni eñes por aquí: «mañana» llega como «manana».
+- El chat de tribu y el de cercanía no pasan por el servidor de forma que se puedan leer.
+- Para tenerlo también en Discord, activa *Un jugador escribe en el chat* en *Ajustes → Avisos en Discord*.
+
 ## Tribus
 
 La pestaña *Tribus* guarda 90 días de lo que el juego apunta de cada tribu: domas, muertes, destrozos, miembros y alianzas. Se puede filtrar por tribu, por lo que ha pasado o por un nombre. Empieza a contar desde que se instala esta versión. La ve quien tiene permiso para ver la consola.

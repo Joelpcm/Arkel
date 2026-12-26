@@ -76,7 +76,7 @@ pub async fn run(address: &str, password: &str, command: &str, limit: Duration) 
 
 /// ARK reads commands as plain ASCII and turns anything else into garbage, so
 /// "mañana" is sent as "manana".
-fn plain(text: &str) -> String {
+pub fn plain(text: &str) -> String {
     text.chars()
         .filter_map(|c| {
             Some(match c {

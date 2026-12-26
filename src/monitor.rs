@@ -2,6 +2,7 @@
 
 use crate::{
     app::App,
+    chat,
     db::now,
     disk,
     engine::ContainerState,
@@ -127,7 +128,10 @@ async fn running(app: &App, server: &Server, state: ContainerState) -> Result<()
             None
         }
     };
-    let (usage, players) = tokio::join!(usage, players);
+    let (usage, players, chat) = tokio::join!(usage, players, chat::ask(app, server));
+    if let Err(error) = chat {
+        tracing::debug!(server = id, "chat: {error}");
+    }
     let mut online = Vec::new();
     let sample = app.live.with(id, |live| {
         live.usage = usage.ok();
@@ -267,6 +271,9 @@ fn read_line(app: &App, id: &str, text: String) {
         && let Err(error) = tribes::note(app, id, at, entry)
     {
         tracing::warn!(server = id, "tribe log: {error}");
+    }
+    if let Err(error) = chat::read_line(app, id, at, &line.text) {
+        tracing::warn!(server = id, "chat: {error}");
     }
     app.live.send(Event::Log { server: id.to_owned(), line });
     if ready && let Err(error) = mods::learn(app, id) {

@@ -89,6 +89,7 @@ async fn serve(app: App, mut socket: WebSocket, mut user: User, token: String) -
                         Event::Server(view) => user.can("servers.view", &view.id),
                         Event::Removed(_) | Event::Game(_) | Event::Clusters(_) => true,
                         Event::Operation(operation) => visible(&user, operation.server.as_deref()),
+                        Event::Chat { server, .. } => user.can("console.view", server),
                         Event::Log { server, .. } => watching.as_ref() == Some(server),
                     };
                     if wanted {

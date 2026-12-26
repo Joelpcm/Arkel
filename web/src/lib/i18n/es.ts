@@ -1476,5 +1476,21 @@ export const es = {
 
 	'disk.notice': 'Aviso',
 
-	'disk.what': 'Qué ocupa'
+	'disk.what': 'Qué ocupa',
+
+	'server.chat': 'Chat',
+	'notice.chat': 'Un jugador escribe en el chat',
+	'audit.console.chat': 'escribió en el chat',
+	'chat.search': 'Buscar en el chat…',
+	'chat.only_players': 'Solo jugadores',
+	'chat.nothing': 'Nadie ha dicho nada así.',
+	'chat.none': 'Aún no ha hablado nadie',
+	'chat.none_text': 'Aquí sale lo que se escribe en el chat global del juego. Se guarda 30 días.',
+	'chat.older': 'Ver anteriores',
+	'chat.latest': 'Ir a lo último',
+	'chat.server': 'Servidor',
+	'chat.write': 'Escribe en el chat del juego…',
+	'chat.stopped': 'El servidor no está en marcha',
+	'chat.send': 'Enviar',
+	'chat.unread': '{count} sin leer'
 };

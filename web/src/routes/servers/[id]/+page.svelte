@@ -9,6 +9,7 @@
 	import Page from '$lib/components/page.svelte';
 	import Pick from '$lib/components/pick.svelte';
 	import Backups from '$lib/components/server/backups.svelte';
+	import Chat from '$lib/components/server/chat.svelte';
 	import Console from '$lib/components/server/console.svelte';
 	import Events from '$lib/components/server/events.svelte';
 	import Header from '$lib/components/server/header.svelte';
@@ -22,7 +23,7 @@
 	import { tick } from 'svelte';
 	import * as Tabs from '$lib/components/ui/tabs';
 	import { language, t } from '$lib/i18n';
-	import { live, running } from '$lib/live.svelte';
+	import { live, running, unread } from '$lib/live.svelte';
 
 	let id = $derived(page.params.id!);
 	let server = $derived(live.servers.find((other) => other.id === id));
@@ -31,6 +32,7 @@
 		[
 			{ id: 'overview', label: t('server.overview'), show: true },
 			{ id: 'console', label: t('server.console'), show: can('console.view', id) },
+			{ id: 'chat', label: t('server.chat'), show: can('console.view', id) },
 			{ id: 'players', label: t('server.players'), show: true },
 			{ id: 'tribes', label: t('server.tribes'), show: can('console.view', id) },
 			{ id: 'settings', label: t('server.settings'), show: true },
@@ -92,24 +94,39 @@
 				class="w-full md:hidden"
 				label={t('server.section')}
 				bind:value={() => tab, open}
-				options={tabs.map((item) => ({ value: item.id, label: item.label }))}
+				options={tabs.map((item) => ({
+					value: item.id,
+					label: item.id === 'chat' && unread[id] ? `${item.label} (${unread[id]})` : item.label
+				}))}
 			/>
 			<div class="hidden overflow-x-auto md:block">
 				<Tabs.List>
 					{#each tabs as item (item.id)}
-						<Tabs.Trigger value={item.id}>{item.label}</Tabs.Trigger>
+						<Tabs.Trigger value={item.id}>
+							{item.label}
+							{#if item.id === 'chat' && unread[id]}
+								<span
+									class="rounded-full bg-teal-600 px-1.5 text-xs text-white tabular-nums"
+									aria-label={t('chat.unread', { count: unread[id] })}
+								>
+									{unread[id]}
+								</span>
+							{/if}
+						</Tabs.Trigger>
 					{/each}
 				</Tabs.List>
 			</div>
 			<div class="pt-4">
 				{#key server.id}
-					{#if tab === 'settings'}<Settings {server} />{:else if tab === 'console'}<Console
+					{#if tab === 'settings'}<Settings {server} />{:else if tab === 'chat'}<Chat
 							{server}
-						/>{:else if tab === 'backups'}<Backups {server} />{:else if tab === 'players'}<People
+						/>{:else if tab === 'console'}<Console {server} />{:else if tab === 'backups'}<Backups
 							{server}
-						/>{:else if tab === 'tribes'}<Tribes {server} />{:else if tab === 'mods'}<Mods
+						/>{:else if tab === 'players'}<People {server} />{:else if tab === 'tribes'}<Tribes
 							{server}
-						/>{:else if tab === 'tasks'}<div class="space-y-6">
+						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
+							class="space-y-6"
+						>
 							<Events {server} />
 							<Tasks {server} />
 						</div>{:else}<Overview {server} />{/if}
