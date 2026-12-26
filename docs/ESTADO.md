@@ -14,7 +14,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 5. Copias | Terminada |
 | 6. Actualizaciones, tareas y avisos | Terminada |
 | 7. Clústeres | Terminada |
-| 8. Usuarios, permisos y auditoría | En curso |
+| 8. Usuarios, permisos y auditoría | Terminada |
+| 9. Acabado | En curso |
 
 ## Sin verificar
 
@@ -89,6 +90,14 @@ Probado con ASA real: copia en marcha (9 s, 52 MB que quedan en 7,7 MB) y restau
 - ASA usa un mutex de Windows (`ASAClusterMutex_<id>`) entre procesos de la misma máquina. Con un contenedor por mapa cada uno ve el suyo; es como funcionan también los demás proyectos con contenedores.
 
 Probado con ASA real: un mapa dentro de un clúster arranca, acepta el identificador y se reinicia bien. Dos paneles de prueba con `ARKEL_NETWORK=host` no pueden tener mapas en marcha a la vez: chocan los puertos de RCON.
+
+## Decisiones de la fase 8
+
+- Un rol se da para todo el panel o para un servidor. Dado para un servidor, solo cuentan sus permisos sobre servidores.
+- Nadie da permisos que no tiene ni toca a quien tiene más que él. El rol de administrador no se edita, solo vale para todo el panel y siempre queda un administrador que puede entrar.
+- Los cambios de permisos valen al momento en la API; una página ya abierta se entera en 20 segundos como mucho.
+- El propio usuario cambia su contraseña en «Mi cuenta», que pide la actual; no se puede desactivar ni borrar a sí mismo.
+- El registro de actividad se conserva un año y guarda la dirección desde la que se entra.
 
 ## Entorno de desarrollo (CT 800)
 
