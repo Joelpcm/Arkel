@@ -1,14 +1,27 @@
 <script lang="ts">
-	import { LoaderCircle } from '@lucide/svelte';
+	import { LoaderCircle, X } from '@lucide/svelte';
+	import { api } from '$lib/api/client';
 	import type { Operation } from '$lib/api/types';
+	import { can } from '$lib/auth.svelte';
+	import { Button } from '$lib/components/ui/button';
 	import { Progress } from '$lib/components/ui/progress';
 	import { clock } from '$lib/clock.svelte';
 	import { duration, percent } from '$lib/format';
-	import { maybe } from '$lib/i18n';
+	import { maybe, t } from '$lib/i18n';
+	import { attempt } from '$lib/live.svelte';
 
 	let { operation, compact = false }: { operation: Operation; compact?: boolean } = $props();
 	let title = $derived(maybe(`operation.${operation.kind}`) ?? operation.kind);
-	let step = $derived(maybe(`step.${operation.step}`) ?? operation.step);
+	let step = $derived.by(() => {
+		if (operation.until) return t('step.warn', { time: duration(operation.until - clock.now) });
+		return maybe(`step.${operation.step}`) ?? operation.step;
+	});
+	let cancels = $derived(
+		operation.until !== null &&
+			(operation.kind === 'update'
+				? can('game.update')
+				: can('servers.power', operation.server ?? undefined))
+	);
 </script>
 
 {#if compact}
@@ -38,6 +51,15 @@
 					{duration(clock.now - operation.started_at)}
 				</p>
 			</div>
+			{#if cancels}
+				<Button
+					variant="outline"
+					size="sm"
+					onclick={() => attempt(() => api.post(`/operations/${operation.id}/cancel`))}
+				>
+					<X />{t('operation.cancel')}
+				</Button>
+			{/if}
 		</div>
 		{#if operation.progress !== null}<Progress value={operation.progress} class="mt-3" />{/if}
 	</div>

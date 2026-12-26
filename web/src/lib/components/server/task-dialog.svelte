@@ -1,10 +1,14 @@
 <script lang="ts">
 	import { api } from '$lib/api/client';
 	import type { Action, Server, Task } from '$lib/api/types';
+	import { can } from '$lib/auth.svelte';
+	import { COMMANDS } from '$lib/commands';
 	import Field from '$lib/components/field.svelte';
 	import Pick from '$lib/components/pick.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import WarnField from '$lib/components/warn-field.svelte';
 	import * as Dialog from '$lib/components/ui/dialog';
+	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { language, t } from '$lib/i18n';
 	import { attempt } from '$lib/live.svelte';
@@ -16,13 +20,28 @@
 		onclose
 	}: { server: Server; task: Task | null; onclose: (saved: boolean) => void } = $props();
 
-	const KINDS: Action['kind'][] = ['backup'];
+	const KINDS = (
+		[
+			['backup', 'backups.create'],
+			['restart', 'servers.power'],
+			['stop', 'servers.power'],
+			['start', 'servers.power'],
+			['message', 'console.command'],
+			['command', 'console.command']
+		] as const
+	).filter(([, permission]) => can(permission, server.id));
+	function blank(kind: string): Action {
+		if (kind === 'stop' || kind === 'restart') return { kind, minutes: 10 };
+		if (kind === 'message') return { kind, text: '' };
+		if (kind === 'command') return { kind, command: '' };
+		return { kind: kind as 'backup' | 'start' };
+	}
 	/** Monday first. */
 	const DAYS = [1, 2, 3, 4, 5, 6, 0];
 
 	// The dialog opens again for each task.
 	// svelte-ignore state_referenced_locally
-	let action = $state<Action>(task ? { ...task.action } : { kind: 'backup' });
+	let action = $state<Action>(task ? { ...task.action } : blank(KINDS[0]?.[0] ?? 'backup'));
 	// svelte-ignore state_referenced_locally
 	let schedule = $state<Schedule>(
 		(task && fromCron(task.schedule)) ?? { kind: 'daily', every: 6, hour: 5, minute: 0, days: [1] }
@@ -63,10 +82,33 @@
 			<Field id="action" label={t('tasks.action')} help={t(`action.${action.kind}_help`)}>
 				<Pick
 					id="action"
-					bind:value={() => action.kind, (kind) => (action = { kind: kind as Action['kind'] })}
-					options={KINDS.map((kind) => ({ value: kind, label: t(`action.${kind}`) }))}
+					bind:value={() => action.kind, (kind) => (action = blank(kind))}
+					options={KINDS.map(([kind]) => ({ value: kind, label: t(`action.${kind}`) }))}
 				/>
 			</Field>
+			{#if action.kind === 'stop' || action.kind === 'restart'}
+				<WarnField bind:minutes={action.minutes} />
+			{:else if action.kind === 'message'}
+				<Field id="text" label={t('tasks.text_label')}>
+					<Input id="text" bind:value={action.text} maxlength={300} required />
+				</Field>
+			{:else if action.kind === 'command'}
+				<Field id="command" label={t('tasks.command_label')}>
+					<Input
+						id="command"
+						class="font-mono"
+						bind:value={action.command}
+						maxlength={300}
+						required
+						list="commands"
+						autocomplete="off"
+						spellcheck={false}
+					/>
+					<datalist id="commands">
+						{#each COMMANDS as command (command.name)}<option value={command.name}></option>{/each}
+					</datalist>
+				</Field>
+			{/if}
 			<Field id="when" label={t('tasks.when')}>
 				<Pick
 					id="when"

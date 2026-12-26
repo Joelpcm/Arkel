@@ -63,14 +63,16 @@ pub fn save(app: &App, settings: &Settings) -> Result<()> {
 /// Ask Steam for the newest build.
 pub async fn check(app: &App) -> Result<String> {
     let _one = app.checking.lock().await;
+    crate::files::shared_dir(app, "server")?;
     let mut found = None;
     let mut line = |text: &str| {
         if let Some(build) = text.trim().strip_prefix("build=") {
             found = Some(build.to_owned());
         }
     };
-    let mounts: &[Mount] = &[];
-    let code = app.engine.job("check", &["latest-build"], mounts, &mut line).await?;
+    // The simulated game reads there which build to offer.
+    let mount = Mount { source: "server".into(), target: "/ark/server", read_only: true };
+    let code = app.engine.job("check", &["latest-build"], &[mount], &mut line).await?;
     let build = found
         .filter(|build| code == 0 && !build.is_empty() && build.bytes().all(|b| b.is_ascii_digit()))
         .ok_or_else(|| Error::engine("Steam did not say which version is the newest"))?;

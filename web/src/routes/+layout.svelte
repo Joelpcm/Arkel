@@ -11,6 +11,7 @@
 		Moon,
 		Plus,
 		Server,
+		Settings,
 		Sun,
 		TriangleAlert,
 		WifiOff
@@ -92,6 +93,9 @@
 							/>
 							{#if can('servers.create')}
 								<NavItem href="/servers/new" icon={Plus} label={t('nav.new_server')} />
+							{/if}
+							{#if can('settings.manage')}
+								<NavItem href="/settings" icon={Settings} label={t('nav.settings')} />
 							{/if}
 						</Sidebar.Menu>
 					</Sidebar.GroupContent>

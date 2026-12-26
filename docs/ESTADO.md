@@ -12,13 +12,16 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 3. Consola | Terminada |
 | 4. Configuración | Terminada |
 | 5. Copias | Terminada |
-| 6. Actualizaciones, tareas y avisos | En curso |
+| 6. Actualizaciones, tareas y avisos | Terminada |
+| 7. Clústeres | En curso |
 
 ## Sin verificar
 
 - Red `arkel` de Podman (pasta): el LXC de desarrollo no tiene `/dev/net/tun`. Se prueba con `ARKEL_NETWORK=host`.
 - Arranque automático tras reiniciar la máquina.
 - Entrada de un jugador real a un servidor.
+- Actualizar ASA de una compilación a otra: aquí solo está la última. El recorrido entero se probó con el juego simulado, y la consulta a Steam, de verdad.
+- Un aviso en un canal real de Discord (hace falta un webhook): se probó contra un Discord simulado.
 
 ## Dudas para el usuario
 
@@ -66,6 +69,16 @@ Probado con ASA real desde el panel: crear, arrancar (100 s), reiniciar con guar
 - Una copia programada se salta si el servidor está parado y nada cambió desde la última.
 
 Probado con ASA real: copia en marcha (9 s, 52 MB que quedan en 7,7 MB) y restauración con copia previa y rearranque (30 s más la carga del mapa); el juego cargó el mundo restaurado. La importación se probó con ese mundo real en el servidor simulado, no con una partida de un jugador traída de Windows.
+
+## Decisiones de la fase 6
+
+- Todos los mapas comparten el juego, así que actualizar los cierra todos a la vez. Si uno no confirma el guardado, no se toca el juego y todos vuelven a arrancar.
+- La actualización automática viene apagada. Una versión que ya se intentó no se repite en 6 horas.
+- Durante una actualización o un reinicio, el servidor sigue marcado como encendido: si el panel muere a medias, lo arranca al volver.
+- La cuenta atrás se puede cancelar y termina antes si no queda ningún jugador.
+- Programar una acción exige también el permiso de hacerla a mano.
+- Del webhook solo se guardan (cifrados) su identificador y su clave; la dirección la forma el panel, así que nunca puede llamar a otro sitio. Los nombres de jugadores van sin formato y sin menciones.
+- El TLS de las peticiones salientes usa `rustls` con `aws-lc-rs` (ISC/Apache-2.0) y los certificados del sistema.
 
 ## Entorno de desarrollo (CT 800)
 

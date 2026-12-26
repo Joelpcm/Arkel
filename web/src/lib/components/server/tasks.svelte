@@ -55,6 +55,13 @@
 		return t('tasks.on_weekly', { days: list[0].toUpperCase() + list.slice(1), time });
 	}
 
+	function what({ action }: Task): string {
+		const name = t(`action.${action.kind}`);
+		if (action.kind === 'message') return `${name}: «${action.text}»`;
+		if (action.kind === 'command') return `${name}: ${action.command}`;
+		return name;
+	}
+
 	async function toggle(task: Task, enabled: boolean) {
 		await attempt(() => api.put(`${path}/${task.id}`, { ...task, enabled }));
 		await load();
@@ -68,7 +75,7 @@
 	async function remove(task: Task) {
 		const yes = await confirm({
 			title: t('tasks.delete_title'),
-			text: `${t(`action.${task.action.kind}`)}. ${when(task)}`,
+			text: `${what(task)}. ${when(task)}`,
 			action: t('tasks.delete'),
 			danger: true
 		});
@@ -98,7 +105,7 @@
 						aria-label={t('tasks.enabled')}
 					/>
 					<div class="min-w-0 flex-1 basis-60">
-						<p class="font-medium">{t(`action.${task.action.kind}`)}</p>
+						<p class="font-medium">{what(task)}</p>
 						<p class="text-sm text-muted-foreground">{when(task)}</p>
 						<p class="text-xs text-muted-foreground">
 							{#if !task.enabled}{t('tasks.paused')}{:else if task.next_at}{t('tasks.next', {

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import {
 		CircleCheck,
+		CircleMinus,
 		CircleX,
-		Download,
 		HardDrive,
 		House,
 		LoaderCircle,
@@ -14,6 +14,7 @@
 	import { can } from '$lib/auth.svelte';
 	import { clock } from '$lib/clock.svelte';
 	import Empty from '$lib/components/empty.svelte';
+	import GameSection from '$lib/components/game-section.svelte';
 	import OperationBar from '$lib/components/operation-bar.svelte';
 	import Page from '$lib/components/page.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
@@ -101,16 +102,7 @@
 					{#each live.servers as server (server.id)}<ServerCard {server} />{/each}
 				</div>
 				<div class="space-y-6">
-					<Section icon={Download} title={t('dashboard.game')}>
-						<p class="font-medium">
-							{game?.build
-								? t('dashboard.game_build', { build: game.build })
-								: t('dashboard.game_none')}
-						</p>
-						{#if !game?.installed}
-							<p class="text-sm text-muted-foreground">{t('dashboard.game_auto')}</p>
-						{/if}
-					</Section>
+					<GameSection />
 					<Section title={t('dashboard.activity')}>
 						<ul class="space-y-3">
 							{#each activity as operation (operation.id)}
@@ -119,6 +111,8 @@
 										<LoaderCircle class="mt-0.5 h-4 w-4 shrink-0 animate-spin text-teal-500" />
 									{:else if operation.status === 'done'}
 										<CircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
+									{:else if operation.status === 'cancelled'}
+										<CircleMinus class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
 									{:else}
 										<CircleX class="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
 									{/if}
@@ -128,7 +122,9 @@
 											{#if nameOf(operation.server)}{nameOf(operation.server)} ·
 											{/if}{ago(operation.started_at, clock.now)}
 										</p>
-										{#if operation.error}
+										{#if operation.status === 'cancelled'}
+											<p class="text-xs text-muted-foreground">{t('operation.cancelled')}</p>
+										{:else if operation.error}
 											<p class="text-xs text-red-600 dark:text-red-400">{reason(operation)}</p>
 										{/if}
 									</div>
