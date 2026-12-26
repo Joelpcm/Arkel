@@ -7,6 +7,7 @@ use crate::{
     files,
     live::Event,
     ops::{self, Operation, Progress},
+    servers,
 };
 use serde::Serialize;
 use tokio::sync::OwnedRwLockReadGuard;
@@ -67,6 +68,9 @@ pub fn disk_free(app: &App) -> u64 {
 
 pub async fn status(app: &App) -> Result<Game> {
     let (memory_total, memory_free) = memory();
+    // Inside an LXC container the free figure leaves out the maps.
+    let maps = servers::list(app)?.iter().filter_map(|server| servers::view(app, server).memory).sum();
+    let memory_free = memory_free.min(memory_total.saturating_sub(maps));
     Ok(Game {
         installed: installed(app),
         build: build(app),
