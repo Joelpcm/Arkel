@@ -25,6 +25,10 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 16. Editores de engramas, criaturas, objetos y niveles | Terminada |
 | 17. Cajas de botín y zonas | Terminada |
 | 18. Eventos de temporada y registro de tribus | Terminada |
+| 19. Menú de configuración, cabecera y orden de las listas | Terminada |
+| 20. Historial de la configuración | Terminada |
+| 21. Plantillas | Terminada |
+| 22. Página pública de estado | Terminada |
 
 ## Sin verificar
 
@@ -43,7 +47,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Restaurar un jugador o tribu reales: probado con archivos de prueba. Que lo que lleva encima no vuelva y el nivel sí se deduce de cómo guarda el juego, no se ha visto con un personaje de verdad; tampoco la lectura de su nombre (si falla, sale su identificador).
 - El efecto de cada editor dentro del juego. Comprobado: ASA arranca con todas las listas puestas y la sustitución de criaturas funciona. Botín, recetas, pilas, engramas, niveles, topes y fuerza de las criaturas necesitan un jugador.
 - Líneas reales del registro de tribus: hace falta una tribu. El formato y las frases salen del ejecutable de ASA; la prueba es con el juego simulado.
-- Los otros cinco eventos de temporada (solo se probó el de Navidad); sus números están comprobados en CurseForge.
+- La página pública detrás de un proxy real: se probó cortando en el navegador las rutas que la guía dice que no pasan.
 - Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
 
 ## Dudas para el usuario
@@ -199,6 +203,16 @@ Probado: envío, credenciales malas y contenedor inexistente contra S3 y WebDAV 
 - El registro de tribus guarda 90 días y 50 000 entradas por servidor. Solo cuentan las líneas que empiezan por la hora, para que nadie las imite desde el chat. Las frases del juego se traducen al mostrarlas.
 
 Probado con ASA real: arranque con reglas en todas las listas; Winter Wonderland se descarga y carga, y al renovar los dinos aparecen 29 Gacha Claus y 6 renos; al acabar se carga como pasivo y, tras renovar los dinos, ya no aparecen. Al sustituir dilofosaurios por dodos, el guardado pasa de 248 a 0 dilofosaurios y de 329 a 646 dodos.
+
+## Decisiones de las fases 19 a 22
+
+- «Lo más buscado» de cada editor es una lista fija en `web/src/lib/classes.ts`, escogida a mano.
+- El historial se anota al escribir los archivos, venga el cambio de donde venga (formulario, editor de texto, igualar). Guarda 100 por servidor y nunca contraseñas, nombre ni puertos. Deshacer vuelve al estado anterior a ese cambio, no quita solo ese.
+- Una plantilla guardada sustituye las partes que lleva; las ya hechas (`web/src/lib/templates.ts`) añaden a lo que hay. Las dos rellenan el formulario sin guardar. Son de todo el panel y se validan como los ajustes de un servidor.
+- «Sin gigantes» sustituye cada uno por nada (`ToClassName=""`).
+- La página pública es de solo lectura, con un enlace de 256 bits que se puede cambiar. Un enlace malo y la página apagada responden lo mismo. No enseña direcciones, identificadores ni errores. El próximo reinicio sale de las tareas y los eventos; una actualización automática no se sabe de antemano.
+
+Probado con ASA real: los otros cinco eventos de temporada (Love Evolved, Eggcellent Adventure, Summer Bash, Fear Ascended y Turkey Trial) se descargan y cargan, y al renovar los dinos aparecen criaturas suyas; el mapa arranca con las cinco plantillas ya hechas a la vez. Sustituir por nada funciona: con los dodos, el guardado pasa de 117 a 0. En ese mundo no había gigantes con los que comprobar la plantilla tal cual.
 
 ## Más adelante
 

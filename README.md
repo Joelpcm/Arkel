@@ -17,6 +17,8 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Un servidor por mapa**, cada uno en su contenedor de Podman sin root. La instalación del juego (14 GB) se comparte entre todos.
 - **Asistente de creación** con puntos de partida (oficial, solo o con amigos…) y 185 ajustes explicados. También se puede editar el INI a mano.
 - **Editores como los del Ark Server Manager**: engramas, criaturas, zonas de aparición, objetos y recetas, cajas de botín, niveles y puntos por nivel. Se elige de listas sacadas del juego instalado y de tus mods, sin escribir clases a mano.
+- **Historial de la configuración**, con vuelta atrás, y **plantillas** para llevar tu botín, tus niveles o tus criaturas a otro servidor.
+- **Página para tus amigos**: un enlace, sin cuenta, con el mapa, quién juega y el próximo reinicio.
 - **Jugadores**: historial, tiempo jugado, vetos, lista blanca y administradores.
 - **Consola en vivo**, mensajes y órdenes habituales a un clic.
 - **Apagado seguro**: no para un mapa hasta que el juego confirma que ha guardado.
