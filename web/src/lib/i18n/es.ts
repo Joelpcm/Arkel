@@ -844,9 +844,9 @@ export const es = {
 	'audit.server.wipe_dinos': 'renovó los dinos salvajes',
 	'events.title': 'Eventos',
 	'events.text':
-		'Multiplicadores que se ponen y se quitan solos, como un fin de semana de doble experiencia.',
+		'Cosas que se ponen y se quitan solas: la Navidad del juego o un fin de semana de doble experiencia.',
 	'events.dialog_text':
-		'El mapa se reinicia al empezar y al acabar, porque ARK solo lee los multiplicadores al arrancar.',
+		'El mapa se reinicia al empezar y al acabar, porque ARK solo lee los multiplicadores y los mods al arrancar.',
 	'events.none': 'No hay eventos.',
 	'events.new': 'Nuevo evento',
 	'events.edit': 'Editar evento',
@@ -877,7 +877,7 @@ export const es = {
 	'events.active_now': 'Evento activo: {names}',
 	'error.event_active': 'Desactiva primero el evento y espera a que se reinicie.',
 	'error.bad_dates': 'Tiene que terminar después de empezar.',
-	'error.bad_effects': 'Elige qué mejora el evento.',
+	'error.bad_effects': 'Elige qué mejora el evento o qué mod trae.',
 	'error.too_many': 'Hay demasiados.',
 
 	'players.title': 'Jugadores del servidor',
@@ -1313,5 +1313,48 @@ export const es = {
 	'areas.remove_group': 'Quitar grupo',
 	'areas.limits': 'Lo máximo que puede ocupar cada criatura en la zona (%)',
 	'areas.help':
-		'Los nombres son los internos del juego. Una misma criatura puede salir en varias zonas.'
+		'Los nombres son los internos del juego. Una misma criatura puede salir en varias zonas.',
+
+	'server.tribes': 'Tribus',
+	'tribes.title': 'Registro de tribus',
+	'tribes.text':
+		'Lo que pasa en cada tribu: domas, muertes, destrozos y miembros. El panel lo guarda 90 días.',
+	'tribes.none': 'Aún no hay nada apuntado',
+	'tribes.none_text': 'Aparecerá en cuanto una tribu dome o pierda algo con el mapa en marcha.',
+	'tribes.nothing': 'Nada coincide con esos filtros.',
+	'tribes.tribe': 'Tribu',
+	'tribes.all': 'Todas las tribus',
+	'tribes.kind': 'Qué ha pasado',
+	'tribes.any': 'Todo lo que pasa',
+	'tribes.kind.tame': 'Domas',
+	'tribes.kind.death': 'Muertes',
+	'tribes.kind.kill': 'Enemigos matados',
+	'tribes.kind.destroyed': 'Destrucciones',
+	'tribes.kind.member': 'Miembros y alianzas',
+	'tribes.kind.other': 'Otras cosas',
+	'tribes.search': 'Buscar un nombre…',
+	'tribes.day': 'día {day} del juego, {time}',
+	'season.title': 'Evento de temporada',
+	'season.help':
+		'Los eventos oficiales del juego. El panel pone y quita su mod en las fechas que elijas.',
+	'season.none': 'Ninguno: solo multiplicadores',
+	'season.winter': 'Navidad (Winter Wonderland)',
+	'season.love': 'San Valentín (Love Ascended)',
+	'season.easter': 'Pascua (Eggcellent Adventure)',
+	'season.summer': 'Verano (Summer Bash)',
+	'season.fear': 'Halloween (Fear Ascended)',
+	'season.turkey': 'Acción de Gracias (Turkey Trial)',
+	'season.dates':
+		'Hemos puesto las fechas aproximadas de los servidores oficiales; cámbialas si quieres.',
+	'events.mods': 'Mods del evento',
+	'events.add_mod': 'Añadir otro mod',
+	'events.mods_help':
+		'Se cargan solo mientras dura el evento. Los que ya tiene el servidor no hace falta ponerlos.',
+	'events.keep': 'Conservar lo conseguido',
+	'events.keep_help':
+		'Al acabar, los objetos y criaturas del evento siguen existiendo. Si lo quitas, desaparecen.',
+	'events.kept': 'Terminado, pero se conserva lo que trajo',
+	'events.delete_kept':
+		'Los objetos y criaturas que trajo este evento desaparecerán en el próximo arranque. Para conservarlos, déjalo en la lista.',
+	'error.too_many_event_mods': 'Usa 10 mods como mucho en cada evento.'
 };

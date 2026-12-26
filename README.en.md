@@ -15,14 +15,16 @@ Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser.
 ## What it does
 
 - **One server per map**, each in its own rootless Podman container. The game installation (14 GB) is shared by all of them.
-- **Creation wizard** with starting points (official, solo or with friends…) and 184 explained settings. You can also edit the INI files by hand.
+- **Creation wizard** with starting points (official, solo or with friends…) and 185 explained settings. You can also edit the INI files by hand.
+- **Editors like the ones in Ark Server Manager**: engrams, creatures, spawn areas, items and recipes, loot crates, levels and points per level. You pick from lists taken from the installed game and your mods, without typing classes.
 - **Players**: history, time played, bans, whitelist and admins.
 - **Live console**, messages and the usual commands one click away.
 - **Safe shutdown**: a map is not stopped until the game confirms that it has saved.
 - **Backups** by hand, scheduled and before every delicate change, restored with one click, whole or just one player or tribe. Import saves from another server or from single player.
 - **Backups elsewhere**: another disk, a NAS, Nextcloud (WebDAV) or any S3-compatible cloud. The panel itself is backed up too, encrypted.
 - **Updates** by hand or automatic, with a countdown in the chat, a backup first and a restart.
-- **Events** with multipliers that come and go by themselves, and scheduled tasks: backups, restarts, messages, wild dino renewal.
+- **Tribe log**: tames, deaths, destruction and members of each one.
+- **Events** that come and go by themselves: multipliers and the seasonal ones of the game (Christmas, Halloween…), and scheduled tasks: backups, restarts, messages, wild dino renewal.
 - **Mods** from CurseForge and modded maps: search, sort and update.
 - **Clusters** to travel between maps, with messages, backups and settings for all of them at once.
 - **Duplicate a server**, with or without its world.

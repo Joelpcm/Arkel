@@ -15,14 +15,16 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 ## Qué hace
 
 - **Un servidor por mapa**, cada uno en su contenedor de Podman sin root. La instalación del juego (14 GB) se comparte entre todos.
-- **Asistente de creación** con puntos de partida (oficial, solo o con amigos…) y 184 ajustes explicados. También se puede editar el INI a mano.
+- **Asistente de creación** con puntos de partida (oficial, solo o con amigos…) y 185 ajustes explicados. También se puede editar el INI a mano.
+- **Editores como los del Ark Server Manager**: engramas, criaturas, zonas de aparición, objetos y recetas, cajas de botín, niveles y puntos por nivel. Se elige de listas sacadas del juego instalado y de tus mods, sin escribir clases a mano.
 - **Jugadores**: historial, tiempo jugado, vetos, lista blanca y administradores.
 - **Consola en vivo**, mensajes y órdenes habituales a un clic.
 - **Apagado seguro**: no para un mapa hasta que el juego confirma que ha guardado.
 - **Copias** a mano, programadas y antes de cada cambio delicado, con restauración en un clic, entera o de un solo jugador o tribu. Importa partidas de otro servidor o de un jugador.
 - **Copias en otro sitio**: otro disco, un NAS, Nextcloud (WebDAV) o una nube compatible con S3. El propio panel también se copia, cifrado.
 - **Actualizaciones** a mano o automáticas, con cuenta atrás en el chat, copia previa y rearranque.
-- **Eventos** con multiplicadores que se ponen y se quitan solos, y tareas programadas: copias, reinicios, mensajes, renovar dinos salvajes.
+- **Registro de tribus**: domas, muertes, destrozos y miembros de cada una.
+- **Eventos** que se ponen y se quitan solos: multiplicadores y los de temporada del juego (Navidad, Halloween…), y tareas programadas: copias, reinicios, mensajes, renovar dinos salvajes.
 - **Mods** de CurseForge y mapas de mods: buscar, ordenar y actualizar.
 - **Clústeres** para viajar entre mapas, con mensajes, copias y ajustes para todos a la vez.
 - **Duplicar un servidor**, con o sin su mundo.

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { PartyPopper, Pencil, Plus, Trash2 } from '@lucide/svelte';
+	import { PartyPopper, Pencil, Plus, Puzzle, Trash2 } from '@lucide/svelte';
 	import { api } from '$lib/api/client';
-	import type { Effect, GameEvent, Server } from '$lib/api/types';
+	import type { Effect, GameEvent, NewGameEvent, Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
 	import Section from '$lib/components/section.svelte';
 	import { Badge } from '$lib/components/ui/badge';
@@ -11,6 +11,7 @@
 	import { date } from '$lib/format';
 	import { language, t } from '$lib/i18n';
 	import { attempt } from '$lib/live.svelte';
+	import { modName } from '$lib/seasons';
 	import { clockTime, dayName } from '$lib/schedule';
 	import EventDialog from './event-dialog.svelte';
 
@@ -53,15 +54,21 @@
 
 	const effects = (event: GameEvent) => Object.entries(event.effects) as [Effect, number][];
 
-	async function toggle({ id, name, effects, when, minutes }: GameEvent, enabled: boolean) {
-		await attempt(() => api.put(`${path}/${id}`, { name, effects, when, minutes, enabled }));
+	async function toggle(event: GameEvent, enabled: boolean) {
+		const { name, effects, mods, keep, when, minutes } = event;
+		const body: NewGameEvent = { name, effects, mods, keep, when, minutes, enabled };
+		await attempt(() => api.put(`${path}/${event.id}`, body));
 		await load();
 	}
 
 	async function remove(event: GameEvent) {
 		const yes = await confirm({
 			title: t('events.delete_title', { name: event.name }),
-			text: t('events.delete_text'),
+			text: t(
+				event.ran && event.keep && event.mods.length > 0
+					? 'events.delete_kept'
+					: 'events.delete_text'
+			),
 			action: t('events.delete'),
 			danger: true
 		});
@@ -94,6 +101,9 @@
 					<div class="min-w-0 flex-1 basis-60 space-y-1">
 						<p class="flex flex-wrap items-center gap-2 font-medium">
 							{event.name}
+							{#each event.mods as mod, index (mod)}
+								<Badge variant="outline"><Puzzle />{modName(mod, event.mod_names[index])}</Badge>
+							{/each}
 							{#each effects(event) as [effect, times] (effect)}
 								<Badge variant="secondary">{t(`events.effect.${effect}`)} ×{times}</Badge>
 							{/each}
@@ -106,6 +116,9 @@
 						>
 							{status(event)}
 						</p>
+						{#if event.ran && event.keep && !event.active && event.mods.length > 0}
+							<p class="text-xs text-muted-foreground">{t('events.kept')}</p>
+						{/if}
 					</div>
 					{#if editable}
 						<div class="flex gap-1">

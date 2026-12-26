@@ -6,6 +6,7 @@ use crate::{
     auth::{User, audit},
     error::Result,
     events::{self, GameEvent, NewEvent},
+    mods,
 };
 use axum::{
     Json, Router,
@@ -13,11 +14,20 @@ use axum::{
     http::StatusCode,
     routing::{get, put},
 };
+use serde::Serialize;
 
 pub fn routes() -> Router<App> {
     Router::new()
         .route("/servers/{id}/events", get(list).post(create))
         .route("/servers/{id}/events/{event}", put(update).delete(remove))
+}
+
+#[derive(Serialize)]
+struct Listed {
+    #[serde(flatten)]
+    event: GameEvent,
+    /// In the same order as the mods; the number of the unknown ones.
+    mod_names: Vec<String>,
 }
 
 /// An event changes the settings and restarts the map.
@@ -27,9 +37,10 @@ fn allowed(app: &App, user: &User, id: &str) -> Result<()> {
     user.require_on("servers.power", id)
 }
 
-async fn list(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Vec<GameEvent>>> {
+async fn list(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Vec<Listed>>> {
     authorize(&app, &user, "tasks.view", &id)?;
-    Ok(Json(events::list(&app, &id)?))
+    let named = |event: GameEvent| Listed { mod_names: mods::names(&app, &event.new.mods), event };
+    Ok(Json(events::list(&app, &id)?.into_iter().map(named).collect()))
 }
 
 async fn create(

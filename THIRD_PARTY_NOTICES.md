@@ -10,6 +10,12 @@ their own MIT licenses, reproduced below.
 | [Ark-Survival-Ascended-Server (POK)](https://github.com/Acekorneya/Ark-Survival-Ascended-Server) | Proton launch and verified shutdown logic in `image/` |
 | [Obelisk ARK Panel](https://github.com/TimonNL2/obelisk-ark-panel) | List of game settings in `src/catalog.json` |
 
+The names in `src/names/` (which name goes with each internal class of the
+game) were compiled with the help of the [ARK Official Community
+Wiki](https://ark.wiki.gg), whose text is under CC BY-SA 4.0. No text or
+images of the wiki are included. Arkel is not affiliated with it, nor with
+Studio Wildcard.
+
 ## DiscoPanel
 
 ```text
