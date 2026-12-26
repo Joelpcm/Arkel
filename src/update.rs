@@ -211,7 +211,7 @@ async fn reopen(
 }
 
 /// Whether this is a moment to update by itself.
-fn is_time(settings: &Settings, at: i64) -> bool {
+pub fn is_time(settings: &Settings, at: i64) -> bool {
     let Some(from) = settings.hour else { return true };
     let zone = chrono_tz::Tz::from_str(&settings.timezone).unwrap_or(chrono_tz::UTC);
     let hour = DateTime::<Utc>::from_timestamp(at, 0).unwrap_or_default().with_timezone(&zone).hour();

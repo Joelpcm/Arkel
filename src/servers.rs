@@ -11,6 +11,7 @@ use crate::{
     files, game,
     ini::{self, Ini},
     live::{Event, Failure, Phase},
+    mods,
     ops::{self, Operation, Progress},
     rcon::{self, Player},
 };
@@ -53,6 +54,9 @@ pub struct Config {
     pub extra_args: Vec<String>,
     #[serde(default)]
     pub cluster: Option<String>,
+    /// Mod the map comes from, when it is not an official one.
+    #[serde(default)]
+    pub map_mod: Option<u64>,
     /// Identifiers in load order.
     #[serde(default)]
     pub mods: Vec<u64>,
@@ -131,13 +135,17 @@ pub struct New {
     pub language: String,
     #[serde(default)]
     pub cluster: Option<String>,
+    #[serde(default)]
+    pub map_mod: Option<u64>,
 }
 
 /// Fields that can be changed later; missing ones stay as they are.
 #[derive(Default, Deserialize)]
 pub struct Change {
     pub name: Option<String>,
+    /// Together with `map_mod`: without it, the map is official.
     pub map: Option<String>,
+    pub map_mod: Option<u64>,
     pub max_players: Option<u16>,
     pub game_port: Option<u16>,
     pub memory_mb: Option<u32>,
@@ -189,8 +197,17 @@ impl Config {
         if !(1..=63).contains(&name) || self.name.trim() != self.name || self.name.chars().any(char::is_control) {
             return Err(Error::invalid("bad_name", "The name needs 1 to 63 characters"));
         }
-        if !catalog::MAPS.iter().any(|map| map.id == self.map) {
-            return Err(Error::invalid("bad_map", "Unknown map"));
+        match self.map_mod {
+            None if catalog::MAPS.iter().any(|map| map.id == self.map) => {}
+            None => return Err(Error::invalid("bad_map", "Unknown map")),
+            Some(id) => {
+                mods::check_id(id)?;
+                // It becomes part of paths and of the command line.
+                let clean = self.map.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+                if !clean || !(1..=60).contains(&self.map.len()) {
+                    return Err(Error::invalid("bad_map_name", "Use the name of the map as its mod page gives it"));
+                }
+            }
         }
         if !(1..=127).contains(&self.max_players) {
             return Err(Error::invalid("bad_players", "Use 1 to 127 players"));
@@ -307,7 +324,7 @@ pub fn create(app: &App, new: New) -> Result<Server> {
     used.insert(game_port);
     let config = Config {
         name: new.name.trim().to_owned(),
-        map: new.map,
+        map: map_name(new.map, new.map_mod),
         max_players: new.max_players,
         game_port,
         rcon_port: free_port(&used, FIRST_RCON_PORT),
@@ -318,6 +335,7 @@ pub fn create(app: &App, new: New) -> Result<Server> {
         auto_restart: new.auto_restart,
         extra_args: Vec::new(),
         cluster: new.cluster,
+        map_mod: new.map_mod,
         mods: Vec::new(),
         keep_backups: ten(),
         language: new.language,
@@ -357,6 +375,12 @@ pub fn create(app: &App, new: New) -> Result<Server> {
     Ok(server)
 }
 
+/// Mod pages give the name with the ending the panel adds by itself.
+fn map_name(name: String, map_mod: Option<u64>) -> String {
+    let name = name.trim();
+    if map_mod.is_none() { name.to_owned() } else { name.strip_suffix("_WP").unwrap_or(name).to_owned() }
+}
+
 pub fn change(app: &App, id: &str, change: Change) -> Result<Server> {
     let mut server = get(app, id)?;
     let config = &mut server.config;
@@ -364,9 +388,12 @@ pub fn change(app: &App, id: &str, change: Change) -> Result<Server> {
         ($($field:ident),*) => { $(if let Some(value) = change.$field { config.$field = value; })* };
     }
     let port = change.game_port;
+    if let Some(map) = change.map {
+        config.map = map_name(map, change.map_mod);
+        config.map_mod = change.map_mod;
+    }
     take!(
         name,
-        map,
         max_players,
         game_port,
         memory_mb,
@@ -544,8 +571,8 @@ fn arguments(config: &Config) -> Vec<String> {
     if let Some(cluster) = &config.cluster {
         args.push(format!("-clusterid={cluster}"));
     }
-    if !config.mods.is_empty() {
-        let mods: Vec<String> = config.mods.iter().map(u64::to_string).collect();
+    let mods: Vec<String> = mods::ids(config).iter().map(u64::to_string).collect();
+    if !mods.is_empty() {
         args.push(format!("-mods={}", mods.join(",")));
     }
     args.extend(config.extra_args.iter().cloned());

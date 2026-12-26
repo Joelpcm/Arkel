@@ -13,7 +13,8 @@ const config = {
 				'script-src': ['self'],
 				// Components place menus and bars with style attributes.
 				'style-src': ['self', 'unsafe-inline'],
-				'img-src': ['self', 'data:'],
+				// Pictures of the mods.
+				'img-src': ['self', 'data:', 'https://*.forgecdn.net'],
 				'connect-src': ['self', 'ws:', 'wss:'],
 				'object-src': ['none'],
 				'base-uri': ['none'],

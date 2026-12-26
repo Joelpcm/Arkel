@@ -1,11 +1,21 @@
 <script lang="ts">
-	import { ArrowLeft, ArrowRight, Check, Plus, Shield, Swords, Trees } from '@lucide/svelte';
+	import {
+		ArrowLeft,
+		ArrowRight,
+		Check,
+		Plus,
+		Puzzle,
+		Shield,
+		Swords,
+		Trees
+	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { api } from '$lib/api/client';
 	import type { Catalog, Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
 	import Field from '$lib/components/field.svelte';
+	import MapMod from '$lib/components/mods/map-mod.svelte';
 	import Page from '$lib/components/page.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
 	import Pick from '$lib/components/pick.svelte';
@@ -29,6 +39,9 @@
 	let sending = $state(false);
 
 	let map = $state('TheIsland');
+	let mapMod = $state<number | null>(null);
+	/** The map comes from a mod. */
+	let custom = $state(false);
 	let name = $state('');
 	let joinPassword = $state('');
 	let cluster = $state('');
@@ -77,6 +90,7 @@
 			const server = await api.post<Server>('/servers', {
 				name,
 				map,
+				map_mod: custom ? mapMod : null,
 				max_players: Number(players),
 				join_password: joinPassword,
 				admin_password: adminPassword,
@@ -154,9 +168,29 @@
 				{#if step === 0}
 					<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						{#each catalog?.maps ?? [] as item (item.id)}
-							{@render choice(map === item.id, () => (map = item.id), item.name, '', Trees)}
+							{@render choice(
+								!custom && map === item.id,
+								() => {
+									custom = false;
+									map = item.id;
+								},
+								item.name,
+								'',
+								Trees
+							)}
 						{/each}
+						{@render choice(
+							custom,
+							() => {
+								if (!custom) map = '';
+								custom = true;
+							},
+							t('mods.other_map'),
+							'',
+							Puzzle
+						)}
 					</div>
+					{#if custom}<MapMod bind:map bind:mod={mapMod} />{/if}
 				{:else if step === 1}
 					<div class="grid gap-6 md:grid-cols-2">
 						<Field id="name" label={t('options.name')} help={t('options.name_help')}>

@@ -6,6 +6,7 @@
 	import { can } from '$lib/auth.svelte';
 	import CopyButton from '$lib/components/copy-button.svelte';
 	import Field from '$lib/components/field.svelte';
+	import MapMod from '$lib/components/mods/map-mod.svelte';
 	import Pick from '$lib/components/pick.svelte';
 	import SaveBar from '$lib/components/save-bar.svelte';
 	import Section from '$lib/components/section.svelte';
@@ -21,6 +22,7 @@
 	const read = (from: Server) => ({
 		name: from.name,
 		map: from.map,
+		map_mod: from.map_mod,
 		max_players: from.max_players,
 		game_port: from.game_port,
 		memory_mb: from.memory_mb,
@@ -35,6 +37,10 @@
 	// Edited apart from the live copy, which changes every few seconds.
 	// svelte-ignore state_referenced_locally
 	let form = $state(read(server));
+	/** Option of the list for the maps of mods. */
+	const OTHER = '*';
+	// svelte-ignore state_referenced_locally
+	let custom = $state(server.map_mod !== null);
 	let dirty = $derived(JSON.stringify(form) !== JSON.stringify(read(server)));
 	let catalog = $state<Catalog | null>(null);
 	let passwords = $state<{ admin: string; join: string } | null>(null);
@@ -86,9 +92,20 @@
 			<Field id="map" label={t('server.map')} help={t('options.map_help')}>
 				<Pick
 					id="map"
-					bind:value={form.map}
+					bind:value={
+						() => (custom ? OTHER : form.map),
+						(value) => {
+							custom = value === OTHER;
+							// Back to the one it has, or to choose.
+							form.map = !custom ? value : server.map_mod ? server.map : '';
+							form.map_mod = custom ? server.map_mod : null;
+						}
+					}
 					disabled={!editable}
-					options={(catalog?.maps ?? []).map((map) => ({ value: map.id, label: map.name }))}
+					options={[
+						...(catalog?.maps ?? []).map((map) => ({ value: map.id, label: map.name })),
+						{ value: OTHER, label: t('mods.other_map') }
+					]}
 				/>
 			</Field>
 			<Field id="players" label={t('options.max_players')}>
@@ -100,6 +117,11 @@
 				/>
 			</Field>
 		</div>
+		{#if custom}
+			<div class="mt-6">
+				<MapMod bind:map={form.map} bind:mod={form.map_mod} disabled={!editable} />
+			</div>
+		{/if}
 	</Section>
 	<Section icon={Settings} title={t('options.resources')}>
 		<div class="grid gap-6 md:grid-cols-2">
@@ -224,5 +246,12 @@
 			</Section>
 		</div>
 	</div>
-	<SaveBar {dirty} onsave={save} ondiscard={() => (form = read(server))} />
+	<SaveBar
+		{dirty}
+		onsave={save}
+		ondiscard={() => {
+			form = read(server);
+			custom = server.map_mod !== null;
+		}}
+	/>
 </div>

@@ -39,7 +39,10 @@ export const showsProgress = (operation?: Operation) =>
 export function failureText(server: Server, now: number): string {
 	const failure = server.failure;
 	if (!failure) return '';
-	const why = t(`failure.${failure.reason}` as Key, { code: failure.exit_code });
+	const why = t(`failure.${failure.reason}` as Key, {
+		code: failure.exit_code,
+		mods: failure.mods.join(', ')
+	});
 	const next =
 		failure.retry_at === null
 			? t('failure.gave_up')

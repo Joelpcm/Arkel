@@ -11,6 +11,7 @@
 	import PowerButtons from '$lib/components/power-buttons.svelte';
 	import Backups from '$lib/components/server/backups.svelte';
 	import Console from '$lib/components/server/console.svelte';
+	import Mods from '$lib/components/server/mods.svelte';
 	import Options from '$lib/components/server/options.svelte';
 	import Overview from '$lib/components/server/overview.svelte';
 	import Settings from '$lib/components/server/settings.svelte';
@@ -30,6 +31,7 @@
 			{ id: 'overview', label: t('server.overview'), show: true },
 			{ id: 'console', label: t('server.console'), show: can('console.view', id) },
 			{ id: 'settings', label: t('server.settings'), show: can('config.view', id) },
+			{ id: 'mods', label: t('server.mods'), show: true },
 			{ id: 'backups', label: t('server.backups'), show: can('backups.view', id) },
 			{ id: 'tasks', label: t('server.tasks'), show: can('tasks.view', id) },
 			{ id: 'options', label: t('server.options'), show: true }
@@ -93,7 +95,9 @@
 							{server}
 						/>{:else if tab === 'console'}<Console {server} />{:else if tab === 'backups'}<Backups
 							{server}
-						/>{:else if tab === 'tasks'}<Tasks {server} />{:else}<Overview {server} />{/if}
+						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<Tasks
+							{server}
+						/>{:else}<Overview {server} />{/if}
 				{/key}
 			</div>
 		</Tabs.Root>

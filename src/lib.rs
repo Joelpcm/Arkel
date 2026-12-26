@@ -15,6 +15,7 @@ pub mod files;
 pub mod game;
 pub mod ini;
 pub mod live;
+pub mod mods;
 pub mod monitor;
 pub mod notify;
 pub mod ops;

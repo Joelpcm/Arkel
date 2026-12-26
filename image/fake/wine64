@@ -4,6 +4,7 @@
 Meant for tests and for trying the panel without 15 GB of game and 11 GB of
 memory. Environment: FAKE_LOAD_SECONDS (3), FAKE_CRASH_AFTER (never).
 """
+import json
 import os
 import re
 import socket
@@ -65,6 +66,35 @@ def save():
             file.write(b"fake")
     time.sleep(0.5)
     stamp("World Save Complete. Took: 0.500000")
+
+
+def install_mods(mods):
+    """Any number is a mod, except the ones that start with 999."""
+    folder = "/ark/server/ShooterGame/Binaries/Win64/ShooterGame/ModsUserData/83374"
+    os.makedirs(folder, exist_ok=True)
+    found = [mod for mod in mods if not str(mod).startswith("999")]
+    entries = [
+        {
+            "pathOnDisk": f"83374/{mod}_{mod + 1}",
+            "details": {
+                "iD": mod,
+                "name": f"Fake mod {mod}",
+                "summary": "Not a real one.",
+                "authors": [{"name": "nobody"}],
+                "links": {"websiteUrl": f"https://www.curseforge.com/ark-survival-ascended/mods/fake-{mod}"},
+                "mainFileId": mod + 1,
+            },
+        }
+        for mod in found
+    ]
+    with open(f"{folder}/library.json", "w", encoding="utf-8-sig") as file:
+        json.dump({"installedMods": entries}, file)
+    if found != mods:
+        missing = ",".join(str(mod) for mod in mods if mod not in found)
+        with lock, open(f"{SAVED}/Logs/ShooterGame.log", "a", encoding="utf-8") as out:
+            out.write(f"Mods not installed: {missing}\n")
+        time.sleep(1)
+        leave(10)
 
 
 def leave(code=0):
@@ -138,7 +168,9 @@ def serve(client):
 log("Log file open")
 log("ARK Version: 104.13")
 print("a line on the console that is not in the log", flush=True)
-log("UShooterEngine::LoadGameMods with %d mods" % len([m for m in ARGS.get("mods", "").split(",") if m]))
+mods = [int(m) for m in ARGS.get("mods", "").split(",") if m]
+log("UShooterEngine::LoadGameMods with %d mods" % len(mods))
+install_mods(mods)
 rewrite_ini()
 time.sleep(float(os.environ.get("FAKE_LOAD_SECONDS", "3")))
 log(f'Server: "{setting("SessionName")}" has successfully started!')

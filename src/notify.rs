@@ -129,8 +129,12 @@ fn name(app: &App, server: &str) -> String {
 pub fn down(app: &App, server: &str, failure: &Failure) {
     let name = name(app, server);
     let (es, en) = match failure.reason {
-        "out_of_memory" => ("se quedó sin memoria", "ran out of memory"),
-        _ => ("se cerró por su cuenta", "stopped by itself"),
+        "out_of_memory" => ("se quedó sin memoria".into(), "ran out of memory".into()),
+        "mods" => {
+            let mods = plain(&failure.mods.join(", "));
+            (format!("no pudo instalar estos mods: {mods}"), format!("could not install these mods: {mods}"))
+        }
+        _ => ("se cerró por su cuenta".to_owned(), "stopped by itself".to_owned()),
     };
     let (then_es, then_en) = if failure.retry_at.is_some() {
         ("El panel lo volverá a arrancar.", "The panel will start it again.")

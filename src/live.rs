@@ -27,8 +27,10 @@ pub enum Phase {
 /// Why a map that should be running is not.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Failure {
-    /// `out_of_memory`, `not_installed`, `ended`; translated by the interface.
+    /// `out_of_memory`, `not_installed`, `mods`, `ended`; translated by the interface.
     pub reason: &'static str,
+    /// Mods the game could not install, for `mods`.
+    pub mods: Vec<String>,
     pub exit_code: i64,
     pub at: i64,
     /// When the panel will try again.
@@ -60,6 +62,8 @@ pub struct Runtime {
     /// Configuration the running container was created with.
     pub fingerprint: String,
     pub failure: Option<Failure>,
+    /// Mods the game said it could not install.
+    pub missing_mods: Vec<u64>,
     /// Times of the latest crashes.
     pub crashes: Vec<i64>,
     /// Seen running since the panel started.
@@ -80,6 +84,7 @@ impl Runtime {
         self.players_at = 0;
         self.usage = None;
         self.saved_at = None;
+        self.missing_mods.clear();
     }
 
     /// Stopped on purpose.
