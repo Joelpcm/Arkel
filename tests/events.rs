@@ -85,3 +85,27 @@ async fn wild_dinos_are_renewed_after_telling_the_players() {
     assert!(sent.iter().any(|text| text.starts_with("ServerChat Wild dinos")), "{sent:?}");
     assert_eq!(sent.last().unwrap(), "DestroyWildDinos");
 }
+
+#[tokio::test]
+async fn the_players_are_told_once_about_the_event() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let id = create(&client, json!({ "name": "A", "map": "TheIsland", "max_players": 5 })).await;
+    let now = chrono::Utc::now().timestamp();
+    let event = json!({
+        "name": "Fiesta", "effects": { "xp": 2, "harvest": 1.5 }, "minutes": 0,
+        "when": { "kind": "once", "start": now - 60, "end": now + 5 * 3600 + 60 },
+    });
+    client.post(&format!("/servers/{id}/events"), event).await;
+    tokio::spawn(events::run(panel.app.clone()));
+    until(&client, &id, |view| view["events"] == json!(["Fiesta"])).await;
+    client.post(&format!("/servers/{id}/start"), Value::Null).await;
+    until(&client, &id, |view| view["phase"] == "running").await;
+    *panel.engine.players.lock() = "0. Bob, 0002aabbccddeeff00112233445566".into();
+    panel.app.live.with(&id, |live| (live.ready_at, live.players_at) = (Some(now - 100), 0));
+    // Two turns.
+    tokio::time::sleep(std::time::Duration::from_secs(12)).await;
+    let sent = panel.engine.commands.lock().clone();
+    let told: Vec<_> = sent.iter().filter(|text| text.contains("Fiesta")).collect();
+    assert_eq!(told, ["ServerChat Fiesta: experiencia x2, recoleccion x1.5. Termina en 5 horas."], "{sent:?}");
+}

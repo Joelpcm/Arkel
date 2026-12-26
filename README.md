@@ -20,6 +20,7 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Apagado seguro**: no para un mapa hasta que el juego confirma que ha guardado.
 - **Copias** a mano, programadas y antes de cada cambio delicado, con restauración en un clic. Importa partidas de otro servidor o de un jugador.
 - **Actualizaciones** a mano o automáticas, con cuenta atrás en el chat, copia previa y rearranque.
+- **Eventos** con multiplicadores que se ponen y se quitan solos, y tareas programadas: copias, reinicios, mensajes, renovar dinos salvajes.
 - **Mods** de CurseForge y mapas de mods: buscar, ordenar y actualizar.
 - **Clústeres** para viajar entre mapas.
 - **Vigilancia**: levanta los mapas que se caen y avisa en Discord.
