@@ -14,6 +14,7 @@ pub mod error;
 pub mod events;
 pub mod files;
 pub mod game;
+pub mod history;
 pub mod ini;
 pub mod live;
 pub mod mods;

@@ -125,6 +125,17 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX players_id ON players(player_id, last_at);
     ",
+    // 8: use over time, one row each minute
+    "
+    CREATE TABLE usage (
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        at        INTEGER NOT NULL,
+        cpu       REAL NOT NULL,
+        memory    INTEGER NOT NULL,
+        players   INTEGER NOT NULL,
+        PRIMARY KEY (server_id, at)
+    ) WITHOUT ROWID;
+    ",
 ];
 
 #[derive(Clone)]

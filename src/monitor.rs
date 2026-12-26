@@ -5,7 +5,7 @@ use crate::{
     db::now,
     engine::ContainerState,
     error::Result,
-    game,
+    game, history,
     live::{Event, Failure, Phase},
     mods, notify, players as people, rcon,
     servers::{self, Server},
@@ -114,7 +114,7 @@ async fn running(app: &App, server: &Server, state: ContainerState) -> Result<()
     };
     let (usage, players) = tokio::join!(usage, players);
     let mut online = Vec::new();
-    app.live.with(id, |live| {
+    let sample = app.live.with(id, |live| {
         live.usage = usage.ok();
         if let Some(answer) = players {
             live.players_at = now();
@@ -125,7 +125,11 @@ async fn running(app: &App, server: &Server, state: ContainerState) -> Result<()
                 online = live.players.clone();
             }
         }
+        history::due(live)
     });
+    if let Some(sample) = sample {
+        history::note(app, id, sample)?;
+    }
     if !online.is_empty() {
         people::seen(app, id, &online)?;
     }

@@ -19,8 +19,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 10. Mods | Terminada |
 | 11. Extra | Terminada |
 | 12. Jugadores | Terminada |
-| 13. Interfaz | En curso |
-| 14. Clonar, clústeres y copias externas | Pendiente |
+| 13. Interfaz | Terminada |
+| 14. Clonar, clústeres y copias externas | En curso |
 | 15. Verificación en dos pasos y restaurar un jugador | Pendiente |
 
 ## Sin verificar
@@ -36,7 +36,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - CurseForge de verdad: falta la clave. Probado contra uno simulado; el real solo respondió rechazando una clave falsa. Puede que no acepte claves de terceros para ASA; entonces los mods se añaden por número.
 - Actualizar un mod real a una versión nueva y un mapa de mod real (probados con el juego simulado).
 - El anuncio de un evento en el chat con jugadores reales (pasa la prueba automática).
-- El resultado de la CI en GitHub: desde aquí no hay acceso a la API del repositorio.
+- Que un jugador real vetado sea rechazado (con ASA real se comprobó que el veto queda guardado).
 
 ## Dudas para el usuario
 
@@ -153,6 +153,13 @@ Probado con ASA real: renovar los dinos salvajes, y un evento que empieza (exper
 - Una copia del mundo no lleva las listas: restaurarla no quita vetos.
 
 Probado con ASA real: vetar, lista blanca y administradores con el mapa parado y en marcha, y que siguen tras reiniciar. Falta ver a un jugador real rechazado.
+
+## Decisiones de la fase 13
+
+- Las ilustraciones de los mapas son formas dibujadas en `web/src/lib/map-art.ts`. No hay ninguna imagen del juego.
+- Consumo: una fila por minuto con el mapa en marcha, 30 días, en la base de datos (unas 43 000 filas por servidor).
+- Un ajuste cuenta como cambiado si su valor no es el del juego, aunque esté escrito en el archivo.
+- Las ayudas salen de lo que se sabe de cada ajuste; no se ha probado el efecto de los 184 dentro del juego. Tres etiquetas que decían otra cosa están corregidas (balsas y plataformas, daño en cuevas, caída sin daño).
 
 ## Entorno de desarrollo (CT 800)
 

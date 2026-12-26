@@ -5,6 +5,7 @@ mod backups;
 mod clusters;
 mod console;
 mod events;
+mod history;
 mod mods;
 mod panel;
 mod players;
@@ -39,6 +40,7 @@ pub fn router(app: App) -> Router {
         .merge(backups::routes())
         .merge(clusters::routes())
         .merge(events::routes())
+        .merge(history::routes())
         .merge(mods::routes())
         .merge(panel::routes())
         .merge(players::routes())

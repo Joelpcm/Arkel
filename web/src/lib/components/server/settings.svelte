@@ -14,15 +14,17 @@
 	import { attempt, live, loadCatalog } from '$lib/live.svelte';
 	import { presets, type Values } from '$lib/presets';
 	import IniFile from './ini-file.svelte';
+	import Options from './options.svelte';
 	import StatsTable from './stats-table.svelte';
 
 	let { server }: { server: Server } = $props();
 
-	const VIEWS = ['form', 'stats', 'user', 'game'] as const;
+	const VIEWS = ['form', 'stats', 'server', 'user', 'game'] as const;
 	const NAMES = { user: 'GameUserSettings.ini', game: 'Game.ini' };
 
 	let fileDirty = $state(false);
-	let view = $state<(typeof VIEWS)[number]>('form');
+	// svelte-ignore state_referenced_locally
+	let view = $state<(typeof VIEWS)[number]>(can('config.view', server.id) ? 'form' : 'server');
 	let catalog = $state<Catalog | null>(null);
 	let saved = $state<Values | null>(null);
 	let values = $state<Values>({});
@@ -49,7 +51,9 @@
 		[catalog, saved] = await Promise.all([loadCatalog(), api.get<Values>(path)]);
 		values = { ...saved };
 	}
-	onMount(() => void attempt(load));
+	onMount(() => {
+		if (view === 'form') void attempt(load);
+	});
 
 	async function save() {
 		await attempt(async () => {
@@ -88,7 +92,7 @@
 
 <div class="space-y-6">
 	<div class="flex flex-wrap items-center gap-2">
-		{#each VIEWS as id (id)}
+		{#each VIEWS.filter((id) => id === 'server' || can('config.view', server.id)) as id (id)}
 			<Button
 				variant={view === id ? 'secondary' : 'ghost'}
 				size="sm"
@@ -100,7 +104,7 @@
 			</Button>
 		{/each}
 	</div>
-	{#if !editable}
+	{#if !editable && view !== 'server'}
 		<p class="rounded-lg border p-3 text-sm text-muted-foreground">{t('config.read_only')}</p>
 	{/if}
 
@@ -160,6 +164,8 @@
 			</Section>
 		{/if}
 		<SaveBar {dirty} onsave={save} ondiscard={() => (values = { ...saved })} />
+	{:else if view === 'server'}
+		<Options {server} bind:dirty={fileDirty} />
 	{:else}
 		{#key view}<IniFile {server} file={view} bind:dirty={fileDirty} />{/key}
 	{/if}

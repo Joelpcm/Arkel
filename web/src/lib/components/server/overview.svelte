@@ -3,6 +3,7 @@
 	import type { Server } from '$lib/api/types';
 	import Section from '$lib/components/section.svelte';
 	import StatCard from '$lib/components/stat-card.svelte';
+	import Usage from './usage.svelte';
 	import Players from './players.svelte';
 	import { clock } from '$lib/clock.svelte';
 	import { ago, bytes, date, duration, percent } from '$lib/format';
@@ -53,6 +54,7 @@
 			tone={share > 90 ? 'red' : share > 75 ? 'amber' : 'teal'}
 		/>
 	</div>
+	<Usage {server} />
 	<div class="grid gap-6 lg:grid-cols-2">
 		<Players {server} />
 		<div class="space-y-6">

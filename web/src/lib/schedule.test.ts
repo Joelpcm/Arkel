@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dayName, fromCron, toCron } from './schedule';
+import { dayName, fromCron, fromMoment, toCron, toMoment } from './schedule';
 
 test('schedules survive the round trip', () => {
 	for (const cron of [
@@ -11,6 +11,10 @@ test('schedules survive the round trip', () => {
 	]) {
 		expect(toCron(fromCron(cron)!)).toBe(cron);
 	}
+});
+
+test('moments survive the round trip', () => {
+	for (const at of [1_798_258_500, 1_782_000_000]) expect(fromMoment(toMoment(at))).toBe(at);
 });
 
 test('other expressions are left alone', () => {

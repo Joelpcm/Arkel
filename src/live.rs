@@ -59,6 +59,8 @@ pub struct Runtime {
     pub players: Vec<Player>,
     pub players_at: i64,
     pub usage: Option<Usage>,
+    /// When its use was last noted.
+    pub sampled_at: i64,
     /// Configuration the running container was created with.
     pub fingerprint: String,
     pub failure: Option<Failure>,

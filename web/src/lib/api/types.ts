@@ -85,11 +85,27 @@ export interface Line {
 export interface Setting {
 	key: string;
 	category: string;
-	kind: 'bool' | 'number' | 'text';
+	kind: 'bool' | 'number' | 'text' | 'lines';
 	file: 'user' | 'game';
 	label: { es: string; en: string };
 	help?: { es: string; en: string };
 	default?: string;
+}
+
+/** Averages of an interval; the most players there were at once. */
+export interface Usage {
+	at: number;
+	cpu: number;
+	memory: number;
+	players: number;
+}
+
+export interface History {
+	from: number;
+	to: number;
+	/** Seconds between points. */
+	step: number;
+	points: Usage[];
 }
 
 export interface Catalog {

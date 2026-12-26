@@ -7,7 +7,7 @@
 3. Pulsa **Crear un servidor** y responde al asistente. Casi todo tiene ya un valor normal.
 4. Cuando el servidor diga **En marcha**, búscalo en ARK en *Unirse a partida*, con *Servidores no oficiales* marcado. Un mapa tarda un par de minutos en cargar.
 
-Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`. La contraseña está en la pestaña *Opciones*.
+Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`. La contraseña está en *Configuración → Servidor*.
 
 ## Ajustes
 
@@ -18,7 +18,7 @@ Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`
 ## Copias
 
 - Llevan mundo, personajes, tribus y configuración. Se pueden hacer con el servidor en marcha.
-- Las automáticas viejas se borran al pasar del límite (en *Opciones*). Las que haces tú, no.
+- Las automáticas viejas se borran al pasar del límite (en *Configuración → Servidor*). Las que haces tú, no.
 - **Restaurar** cierra el mapa, hace antes una copia de lo que hay y lo vuelve a arrancar.
 - **Importar** acepta un `.zip` con la partida o el `.ark` suelto. En un jugador, está en `ShooterGame/Saved/SavedArksLocal` de la carpeta del juego.
 - Están en la misma máquina que el juego. Descarga alguna de vez en cuando.
@@ -70,7 +70,7 @@ En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza so
 
 **El servidor no sale en la lista del juego.** Comprueba que pone *En marcha*, que buscas con *Servidores no oficiales* marcado y que el puerto UDP está abierto en el router. A veces tarda unos minutos en aparecer.
 
-**Se cierra solo.** Si pone *El mapa se quedó sin memoria*, sube el límite en *Opciones* o apaga otro mapa. Si se cae tres veces en diez minutos, el panel deja de intentarlo; mira el final de la consola.
+**Se cierra solo.** Si pone *El mapa se quedó sin memoria*, sube el límite en *Configuración → Servidor* o apaga otro mapa. Si se cae tres veces en diez minutos, el panel deja de intentarlo; mira el final de la consola.
 
 **«No se pudieron instalar estos mods».** El número está mal, el mod ya no existe o no sirve para consolas. Quítalo de la lista y el mapa volverá a arrancar.
 

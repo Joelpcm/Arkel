@@ -9,6 +9,7 @@
 	import Page from '$lib/components/page.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
 	import Section from '$lib/components/section.svelte';
+	import MapArt from '$lib/components/map-art.svelte';
 	import StatusBadge from '$lib/components/status-badge.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import WarnDialog from '$lib/components/warn-dialog.svelte';
@@ -116,6 +117,9 @@
 					<ul class="divide-y rounded-lg border">
 						{#each members(cluster) as server (server.id)}
 							<li class="flex items-center gap-3 p-3">
+								<div class="h-10 w-14 shrink-0 overflow-hidden rounded-md">
+									<MapArt map={server.map} />
+								</div>
 								<a href="/servers/{server.id}" class="min-w-0 flex-1 hover:underline">
 									<span class="block truncate font-medium">{server.name}</span>
 									<span class="block truncate text-xs text-muted-foreground">
