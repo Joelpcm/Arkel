@@ -241,6 +241,13 @@ const MIGRATIONS: &[&str] = &[
         PRIMARY KEY (server_id, map, saved_at)
     );
     ",
+    "
+    CREATE TABLE welcome (
+        server_id TEXT PRIMARY KEY REFERENCES servers(id) ON DELETE CASCADE,
+        settings  TEXT NOT NULL
+    );
+    ALTER TABLE players ADD COLUMN greeted_at INTEGER;
+    ",
 ];
 
 #[derive(Clone)]

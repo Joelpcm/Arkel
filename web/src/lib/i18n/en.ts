@@ -1543,5 +1543,47 @@ export const en: Record<keyof typeof es, string> = {
 	'census.baby': 'Baby',
 	'census.unnamed': 'Unnamed',
 	'error.world_unknown':
-		'This version of the game saves its world in a way the panel does not understand yet.'
+		'This version of the game saves its world in a way the panel does not understand yet.',
+
+	'greeting.title': 'Welcome and rules',
+	'greeting.text':
+		'The panel writes it in the chat when a player comes in. Everybody online can see it.',
+	'greeting.enabled': 'Greet whoever comes in',
+	'greeting.example': 'Start with an example',
+	'greeting.choose': 'Choose…',
+	'greeting.first': 'The first time they come',
+	'greeting.first_help': 'One message in each line. A good place for the rules.',
+	'greeting.known': 'All the other times',
+	'greeting.known_help': 'One message in each line. Leave it empty to greet only the new ones.',
+	'greeting.insert': 'Add something that fills itself in',
+	'greeting.blank.player': 'Player',
+	'greeting.blank.player_help': 'The name of who comes in',
+	'greeting.blank.server': 'Server',
+	'greeting.blank.server_help': 'The name of the server',
+	'greeting.blank.map': 'Map',
+	'greeting.blank.map_help': 'The map of the server',
+	'greeting.blank.online': 'Online',
+	'greeting.blank.online_help': 'How many players there are at that moment',
+	'greeting.blank.restart': 'Next restart',
+	'greeting.blank.restart_help':
+		'How long until then. If there is none planned, that line is not sent',
+	'greeting.preview': 'This is how it looks in the game',
+	'greeting.same': 'The same as all the other times.',
+	'greeting.silent': 'It says nothing.',
+	'greeting.often': 'To each player',
+	'greeting.daily': 'Once a day at most',
+	'greeting.always': 'Every time they come in',
+	'greeting.delay': 'Wait before writing',
+	'greeting.seconds': '{count} seconds',
+	'greeting.delay_help':
+		'Whoever comes in takes a moment to see the map: if the message comes out before, they may miss it. If they lose the connection and come right back, it is not repeated.',
+	'greeting.try': 'Try it in the chat',
+	'greeting.tried': 'Sent to the chat',
+	'greeting.all': 'Copy to the other maps',
+	'greeting.all_text': 'It replaces the welcome of {names}.',
+	'greeting.too_many': '{count} lines at most.',
+	'greeting.too_long': 'Each line can have {count} letters at most.',
+	'error.bad_welcome': 'Up to 8 lines of 200 letters each.',
+	'error.empty_welcome': 'Write something to say, or turn it off.',
+	'audit.server.welcome': 'changed the welcome'
 };

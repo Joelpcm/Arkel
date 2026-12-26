@@ -106,6 +106,12 @@ En la pestaña *Chat* de cada servidor se lee el chat global del juego y se cont
 - El chat de tribu y el de cercanía no pasan por el servidor de forma que se puedan leer.
 - Para tenerlo también en Discord, activa *Un jugador escribe en el chat* en *Ajustes → Avisos en Discord*.
 
+### Bienvenida y normas
+
+Debajo del chat puedes escribir lo que dice el panel cuando entra un jugador: una cosa la primera vez que viene (buen sitio para las normas) y otra las demás. Hay ejemplos para empezar y botones para añadir el nombre del jugador, el mapa, cuántos hay conectados o cuánto falta para el próximo reinicio. A la derecha se ve cómo saldrá, y **Probar en el chat** lo envía de verdad sin guardar nada.
+
+Lo ve todo el mundo, no solo quien entra: por eso, si no lo cambias, a cada jugador se le saluda una vez al día como mucho. Quien ya había jugado antes de que lo activaras no cuenta como nuevo.
+
 ## Tribus
 
 La pestaña *Tribus* guarda 90 días de lo que el juego apunta de cada tribu: domas, muertes, destrozos, miembros y alianzas. Se puede filtrar por tribu, por lo que ha pasado o por un nombre. Empieza a contar desde que se instala esta versión. La ve quien tiene permiso para ver la consola.

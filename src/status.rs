@@ -104,6 +104,11 @@ fn show(app: &App, server: Server, names: bool) -> Result<Shown> {
     })
 }
 
+/// When the map will close and open again, if it is planned.
+pub fn next_restart(app: &App, server: &str) -> Result<Option<i64>> {
+    Ok(next(app, server, true)?.filter(|next| next.kind == "restart").map(|next| next.at))
+}
+
 fn next(app: &App, server: &str, up: bool) -> Result<Option<Next>> {
     let tasks = tasks::list(app, server)?.into_iter().filter(|task| task.enabled).filter_map(|task| {
         let kind = match task.action {

@@ -42,3 +42,4 @@ pub mod two_factor;
 pub mod update;
 pub mod users;
 pub mod versions;
+pub mod welcome;

@@ -36,6 +36,8 @@ pub struct Inner {
     pub notices: notify::Queue,
     pub classes: classes::Cache,
     pub census: census::Cache,
+    /// Only one welcome at a time in the chat.
+    pub greeting: tokio::sync::Mutex<()>,
 }
 
 pub type App = Arc<Inner>;
@@ -62,5 +64,6 @@ pub fn build(config: Config, engine: Arc<dyn Engine>) -> Result<App> {
         notices: Default::default(),
         classes: Default::default(),
         census: Default::default(),
+        greeting: Default::default(),
     }))
 }

@@ -34,6 +34,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 25. Chat del juego en la web | Terminada |
 | 26. Aviso de versión nueva de Arkel | Terminada |
 | 27. Censo del mapa | Terminada |
+| 28. Bienvenida y normas | Terminada |
 
 ## Sin verificar
 
@@ -57,6 +58,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 
 - El chat de un jugador real: el panel entiende las dos formas en que lo escribe el juego (log y `GetChat`), sacadas del ejecutable, pero aquí solo se han visto los mensajes del servidor.
 - Las criaturas domadas del censo: los campos se conocen por `ark-save-parser` y se probaron escribiéndolos en una copia de un mundo real; aquí no hay ninguna domada de verdad.
+- La bienvenida con un jugador real: con ASA real se comprobó que los mensajes salen en el chat, y la entrada, con el juego simulado.
 
 ## Dudas para el usuario
 
@@ -239,6 +241,12 @@ Repaso de seguridad: `npm audit` y `cargo audit` sin vulnerabilidades. `cargo au
 - Cuenta sobre una copia, la misma que hacen las copias de seguridad, para no leer mientras el juego escribe. Solo guarda en memoria el último censo.
 - No se sabe qué especies *debería* tener cada mapa (está dentro de archivos comprimidos del juego), así que se compara con lo que hubo: una cuenta diaria por mapa, 30 días.
 - Si una versión del juego cambia el formato, el panel lo dice y nada más deja de funcionar.
+
+## Decisiones de la fase 28
+
+- El mensaje va por `ServerChat`, que ven todos. ASA admite `ServerChatTo` y `ServerChatToPlayer` (salen en el log como `SERVER: …`), pero contesta y anota lo mismo aunque ese jugador no exista: sin uno real no se sabe si solo lo ve él.
+- «Nuevo» es quien el panel ve por primera vez después de activar la bienvenida. Se espera a que salga en la lista de jugadores; si se ha ido, no se dice nada.
+- Los datos (`{jugador}`, `{mapa}`…) se rellenan de una sola pasada, para que un nombre con llaves no cambie el mensaje. Con ASA real se comprobó que `|` no separa órdenes por RCON.
 
 ## Más adelante
 
