@@ -1385,5 +1385,41 @@ export const es = {
 	'versions.undo_later':
 		'Se deshacen este cambio y los {count} posteriores. Se aplicará en el próximo arranque, y también podrás deshacerlo.',
 	'versions.undone': 'Configuración recuperada',
-	'audit.config.restore': 'volvió a una configuración anterior'
+	'audit.config.restore': 'volvió a una configuración anterior',
+
+	'templates.title': 'Plantillas',
+	'templates.text':
+		'Partes de la configuración guardadas para usarlas en cualquier servidor. Al usarlas verás los cambios antes de guardarlos.',
+	'templates.mine': 'Guardadas',
+	'templates.none': 'Todavía no hay ninguna. Guarda una aquí abajo.',
+	'templates.by': 'de {name}',
+	'templates.use': 'Usar',
+	'templates.delete': 'Borrar plantilla',
+	'templates.delete_title': '¿Borrar «{name}»?',
+	'templates.delete_text': 'Los servidores que la usaron siguen como están.',
+	'templates.ready': 'Ya hechas',
+	'templates.giants': 'Sin gigantes',
+	'templates.giants_text':
+		'No aparecen giganotosaurios, carcarodontosaurios ni titanosaurios salvajes.',
+	'templates.beacons': 'Balizas con recursos',
+	'templates.beacons_text':
+		'Añade un lote de recursos a lo que ya puede salir en cada baliza, mejor cuanto más nivel.',
+	'templates.tek': 'Tek sin jefes',
+	'templates.tek_text': 'Los engramas Tek se aprenden solos al llegar al nivel 100.',
+	'templates.breeding': 'Cría rápida',
+	'templates.breeding_text': 'Huevos y crías diez veces más rápidos, con mimos más seguidos.',
+	'templates.stacks': 'Montones grandes',
+	'templates.stacks_text': 'En cada montón caben cinco veces más objetos.',
+	'templates.save': 'Guardar lo de este servidor',
+	'templates.nothing': 'Este servidor tiene todo como en el juego: no hay nada que guardar.',
+	'templates.name': 'Nombre de la plantilla',
+	'templates.parts': 'Qué guardar',
+	'error.empty_template': 'Elige qué guardar.',
+	'audit.group.template': 'Plantillas',
+	'audit.template.create': 'guardó la plantilla',
+	'audit.template.delete': 'borró la plantilla',
+	'versions.undo_one':
+		'Se deshacen este cambio y el siguiente. Se aplicará en el próximo arranque, y también podrás deshacerlo.',
+
+	'templates.same': 'Este servidor ya lo tiene así.'
 };

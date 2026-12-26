@@ -31,6 +31,7 @@ pub mod rcon;
 pub mod rules;
 pub mod servers;
 pub mod tasks;
+pub mod templates;
 pub mod tribes;
 pub mod two_factor;
 pub mod update;

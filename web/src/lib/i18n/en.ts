@@ -1382,5 +1382,40 @@ export const en: Record<keyof typeof es, string> = {
 	'versions.undo_later':
 		'This change and the {count} after it are undone. It applies on the next start, and you can undo it too.',
 	'versions.undone': 'Settings brought back',
-	'audit.config.restore': 'went back to earlier settings'
+	'audit.config.restore': 'went back to earlier settings',
+
+	'templates.title': 'Templates',
+	'templates.text':
+		'Pieces of the settings saved for any server. When you use one, you see the changes before saving them.',
+	'templates.mine': 'Saved',
+	'templates.none': 'None yet. Save one below.',
+	'templates.by': 'by {name}',
+	'templates.use': 'Use',
+	'templates.delete': 'Delete template',
+	'templates.delete_title': 'Delete "{name}"?',
+	'templates.delete_text': 'The servers that used it stay as they are.',
+	'templates.ready': 'Ready made',
+	'templates.giants': 'No giants',
+	'templates.giants_text': 'No wild giganotosaurs, carcharodontosaurs or titanosaurs.',
+	'templates.beacons': 'Beacons with resources',
+	'templates.beacons_text':
+		'Adds a lot of resources to what each beacon can already carry, better with its level.',
+	'templates.tek': 'Tek without bosses',
+	'templates.tek_text': 'Tek engrams are learned by themselves at level 100.',
+	'templates.breeding': 'Fast breeding',
+	'templates.breeding_text': 'Eggs and babies ten times faster, with cuddles more often.',
+	'templates.stacks': 'Big stacks',
+	'templates.stacks_text': 'Each stack holds five times as many items.',
+	'templates.save': 'Save the settings of this server',
+	'templates.nothing': 'This server has everything as in the game: there is nothing to save.',
+	'templates.name': 'Name of the template',
+	'templates.parts': 'What to save',
+	'error.empty_template': 'Choose what to save.',
+	'audit.group.template': 'Templates',
+	'audit.template.create': 'saved the template',
+	'audit.template.delete': 'deleted the template',
+	'versions.undo_one':
+		'This change and the next one are undone. It applies on the next start, and you can undo it too.',
+
+	'templates.same': 'This server already has it.'
 };
