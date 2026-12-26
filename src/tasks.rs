@@ -183,14 +183,28 @@ pub fn delete(app: &App, server: &str, id: &str) -> Result<()> {
 }
 
 fn finish(app: &App, task: &Task, status: &str, error: Option<&str>) -> Result<()> {
-    let at = next(&task.schedule, &task.timezone, now()).ok();
     app.db.with(|c| {
         c.execute(
-            "UPDATE tasks SET last_at = ?2, last_status = ?3, last_error = ?4, next_at = ?5 WHERE id = ?1",
-            params![task.id, now(), status, error, at],
+            "UPDATE tasks SET last_at = ?2, last_status = ?3, last_error = ?4 WHERE id = ?1",
+            params![task.id, now(), status, error],
         )
     })?;
     Ok(())
+}
+
+/// Leave a task for its next time. Fails if somebody changed it meanwhile.
+fn put_off(app: &App, task: &Task) -> Result<Option<i64>> {
+    let at = next(&task.schedule, &task.timezone, now()).ok();
+    set_next(app, task, task.next_at, at)?;
+    Ok(at)
+}
+
+fn set_next(app: &App, task: &Task, from: Option<i64>, to: Option<i64>) -> Result<()> {
+    let sql = "UPDATE tasks SET next_at = ?3 WHERE id = ?1 AND next_at IS ?2";
+    match app.db.with(|c| c.execute(sql, params![task.id, from, to]))? {
+        0 => Err(Error::not_found("Task")),
+        _ => Ok(()),
+    }
 }
 
 /// Do what a task says. Returns whether there was something to do.
@@ -222,11 +236,15 @@ async fn perform(app: &App, task: &Task) -> Result<bool> {
     Ok(true)
 }
 
-pub async fn run_task(app: &App, task: &Task) {
+pub async fn run_task(app: &App, task: &Task) -> Result<()> {
+    // Before doing it: with a full disk nothing can be written down
+    // afterwards, and the task would be done again and again.
+    // One that somebody runs by hand keeps its time.
+    let next_at = if task.next_at.is_some() { put_off(app, task)? } else { None };
     let result = perform(app, task).await;
     // Another operation was running: try again in the next turn.
     if result.as_ref().is_err_and(|error| error.code == "busy") && task.next_at.is_some_and(|at| now() - at < LATE) {
-        return;
+        return set_next(app, task, next_at, task.next_at);
     }
     let (status, error) = match &result {
         Ok(true) => ("done", None),
@@ -234,13 +252,10 @@ pub async fn run_task(app: &App, task: &Task) {
         Err(error) if error.code == "cancelled" => ("cancelled", None),
         Err(error) => ("failed", Some(error.code)),
     };
-    if let Err(error) = finish(app, task, status, error) {
-        tracing::error!("task: {error}");
-    }
+    finish(app, task, status, error)
 }
 
 pub async fn run(app: App) {
-    backup::clean_partial(&app);
     if let Err(error) = users::trim_audit_log(&app, now()) {
         tracing::error!("audit log: {error}");
     }
@@ -256,10 +271,13 @@ pub async fn run(app: App) {
                     }
                     let (app, active) = (app.clone(), active.clone());
                     tokio::spawn(async move {
-                        if task.next_at.is_some_and(|at| now() - at > LATE) {
-                            let _ = finish(&app, &task, "missed", None);
+                        let result = if task.next_at.is_some_and(|at| now() - at > LATE) {
+                            put_off(&app, &task).and_then(|_| finish(&app, &task, "missed", None))
                         } else {
-                            run_task(&app, &task).await;
+                            run_task(&app, &task).await
+                        };
+                        if let Err(error) = result {
+                            tracing::error!("task: {error}");
                         }
                         active.lock().remove(&task.id);
                     });

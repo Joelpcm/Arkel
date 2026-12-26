@@ -97,6 +97,8 @@ pub trait Engine: Send + Sync {
         mounts: &[Mount],
         line: &mut (dyn for<'a> FnMut(&'a str) + Send),
     ) -> Result<i64>;
+    /// End a job that was left running when the panel was cut off.
+    async fn end_job(&self, name: &str) -> Result<()>;
     /// Where the panel reaches a server's RCON.
     fn rcon_address(&self, id: &str, port: u16) -> String;
 }
@@ -114,6 +116,10 @@ const OWNER_LABEL: &str = "arkel.managed";
 
 fn container_name(id: &str) -> String {
     format!("arkel-{id}")
+}
+
+fn job_name(name: &str) -> String {
+    format!("arkel-job-{name}")
 }
 
 impl From<DockerError> for Error {
@@ -407,7 +413,7 @@ impl Engine for Podman {
         mounts: &[Mount],
         line: &mut (dyn for<'a> FnMut(&'a str) + Send),
     ) -> Result<i64> {
-        let name = format!("arkel-job-{name}");
+        let name = job_name(name);
         let body = ContainerCreateBody {
             image: Some(self.config.image.clone()),
             cmd: Some(args.iter().map(|arg| (*arg).to_owned()).collect()),
@@ -430,6 +436,10 @@ impl Engine for Podman {
         };
         self.remove(&name).await?;
         Ok(code)
+    }
+
+    async fn end_job(&self, name: &str) -> Result<()> {
+        self.remove(&job_name(name)).await
     }
 
     fn rcon_address(&self, id: &str, port: u16) -> String {

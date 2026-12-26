@@ -22,6 +22,7 @@ use axum::{
 };
 use futures_util::StreamExt;
 use serde::Deserialize;
+use std::path::PathBuf;
 use tokio::io::AsyncWriteExt;
 use tokio_util::io::ReaderStream;
 
@@ -133,12 +134,14 @@ async fn upload(
     let room = game::disk_free(&app).saturating_sub(RESERVE);
     let declared = headers.get(header::CONTENT_LENGTH).and_then(|size| size.to_str().ok()?.parse::<u64>().ok());
     if declared.is_some_and(|size| size > room) {
-        return Err(backup::too_big());
+        return Err(Error::disk_full());
     }
     let folder = backup::uploads(&app);
     std::fs::create_dir_all(&folder)?;
     let upload = crypto::new_id();
     let path = folder.join(&upload);
+    // Also when the browser goes away and nobody is left to finish this.
+    let unfinished = Unfinished(Some(path.clone()));
     let receive = async {
         let mut file = tokio::fs::File::create_new(&path).await?;
         let (mut body, mut received) = (body.into_data_stream(), 0);
@@ -146,7 +149,7 @@ async fn upload(
             let chunk = chunk.map_err(|_| Error::invalid("bad_upload", "The upload was cut"))?;
             received += chunk.len() as u64;
             if received > room {
-                return Err(backup::too_big());
+                return Err(Error::disk_full());
             }
             file.write_all(&chunk).await?;
         }
@@ -154,11 +157,26 @@ async fn upload(
         let (owned, upload) = (app.0.clone(), upload.clone());
         tokio::task::spawn_blocking(move || backup::analyze(&owned, &upload)).await?
     };
-    let result = receive.await;
-    if result.is_err() {
-        let _ = std::fs::remove_file(&path);
+    let result = receive.await?;
+    unfinished.keep();
+    Ok(Json(result))
+}
+
+/// Deletes the file unless told otherwise.
+struct Unfinished(Option<PathBuf>);
+
+impl Unfinished {
+    fn keep(mut self) {
+        self.0 = None;
     }
-    Ok(Json(result?))
+}
+
+impl Drop for Unfinished {
+    fn drop(&mut self) {
+        if let Some(path) = &self.0 {
+            let _ = std::fs::remove_file(path);
+        }
+    }
 }
 
 async fn import(
@@ -230,6 +248,10 @@ async fn run_task(app: Shared, user: User, Path((id, task)): Path<(String, Strin
     user.require_on(task.action.permission(), &id)?;
     audit(&app.db, Some(&user), "task.run", Some(&id), "");
     let owned = app.0.clone();
-    tokio::spawn(async move { tasks::run_task(&owned, &Task { next_at: None, ..task }).await });
+    tokio::spawn(async move {
+        if let Err(error) = tasks::run_task(&owned, &Task { next_at: None, ..task }).await {
+            tracing::error!("task: {error}");
+        }
+    });
     Ok(StatusCode::ACCEPTED)
 }

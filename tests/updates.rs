@@ -180,10 +180,42 @@ async fn tasks_do_other_things() {
         assert_eq!(status, StatusCode::CREATED, "{task}");
         until(&client, &id, |view| view["phase"] != "starting").await;
         let task = tasks::get(&panel.app, &id, task["id"].as_str().unwrap()).unwrap();
-        tasks::run_task(&panel.app, &task).await;
+        tasks::run_task(&panel.app, &task).await.unwrap();
         last.push(tasks::get(&panel.app, &id, &task.id).unwrap().last_status.unwrap());
     }
     assert_eq!(last, ["done", "skipped", "done", "done", "skipped"]);
     assert_eq!(*panel.engine.commands.lock(), ["ServerChat Hola"]);
     assert!(!panel.engine.running(&id));
+}
+
+/// With a full disk nothing can be written down: a restart must not come
+/// every ten seconds.
+#[tokio::test]
+async fn a_task_that_cannot_be_put_off_is_not_done() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let id = started(&client, "A").await;
+    finished(&client).await;
+    until(&client, &id, |view| view["phase"] != "starting").await;
+    let new = |action: Value| json!({ "action": action, "schedule": "0 5 * * *", "timezone": "UTC" });
+    let path = format!("/servers/{id}/tasks");
+    let (_, message) = client.post(&path, new(json!({ "kind": "message", "text": "Hola" }))).await;
+    let (_, stop) = client.post(&path, new(json!({ "kind": "stop", "minutes": 0 }))).await;
+    let due = chrono::Utc::now().timestamp() - 5;
+    panel.app.db.with(|c| c.execute("UPDATE tasks SET next_at = ?1", [due])).unwrap();
+    let get = |task: &Value| tasks::get(&panel.app, &id, task["id"].as_str().unwrap()).unwrap();
+
+    let full = "CREATE TRIGGER full BEFORE UPDATE ON tasks BEGIN SELECT RAISE(ABORT, 'full'); END";
+    panel.app.db.with(|c| c.execute_batch(full)).unwrap();
+    assert!(tasks::run_task(&panel.app, &get(&message)).await.is_err());
+    assert!(panel.engine.commands.lock().is_empty());
+    panel.app.db.with(|c| c.execute_batch("DROP TRIGGER full")).unwrap();
+    tasks::run_task(&panel.app, &get(&message)).await.unwrap();
+    assert_eq!(*panel.engine.commands.lock(), ["ServerChat Hola"]);
+    assert!(get(&message).next_at.unwrap() > due + 5);
+
+    // While something else is going on it waits for its turn.
+    arkel::ops::start(&panel.app, "backup", Some(&id), |_| std::future::pending()).unwrap();
+    tasks::run_task(&panel.app, &get(&stop)).await.unwrap();
+    assert_eq!((get(&stop).next_at, get(&stop).last_status), (Some(due), None));
 }

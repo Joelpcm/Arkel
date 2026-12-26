@@ -21,7 +21,6 @@ use crate::{
     people::{self, Person, Wanted},
     servers::{self, Server},
 };
-use axum::http::StatusCode;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -287,7 +286,7 @@ fn build(app: &App, server: &Server, target: &Path, progress: &Progress) -> Resu
     found.sort();
     let total: u64 = found.iter().map(|(_, size)| size).sum();
     if game::disk_free(app) < total * 2 + (1 << 30) {
-        return Err(Error::conflict("disk_full", "There is not enough free disk space"));
+        return Err(Error::disk_full());
     }
 
     // Stream output: the size of each entry goes after its data.
@@ -507,7 +506,7 @@ fn extract(
         wanted.push((index, path, entry.size()));
     }
     if game::disk_free(app) < total + (1 << 30) {
-        return Err(Error::conflict("disk_full", "There is not enough free disk space"));
+        return Err(Error::disk_full());
     }
     let (mut done, mut written) = (0, Vec::new());
     for (index, path, size) in wanted {
@@ -538,20 +537,30 @@ fn read_ini(archive: &mut Archive, name: &str) -> Result<Option<Ini>> {
     Ok(ini::decode(&raw).map(|text| Ini::parse(&text)))
 }
 
+/// What a replacement is about to change and whether it was there before.
+/// While this file exists the replacement is halfway.
+const PLAN: &str = "plan.json";
+type Plan = Vec<(PathBuf, bool)>;
+
 /// Put extracted folders in place of the current ones, or leave everything as
-/// it was.
+/// it was. If the machine goes off in the middle, `recover` puts it back.
 fn swap(app: &App, saved: &Path, staging: &Path, names: &[PathBuf]) -> Result<()> {
     let old = tempfile::Builder::new().prefix("replaced-").tempdir_in(saved.parent().unwrap_or(saved))?;
-    let mut moved: Vec<&PathBuf> = Vec::new();
+    let plan: Plan = names
+        .iter()
+        .map(|name| Ok((name.clone(), files::exists(&files::no_links(saved, name)?))))
+        .collect::<Result<_>>()?;
+    files::write(&old.path().join(PLAN), &serde_json::to_vec(&plan)?)?;
+    // The new files must be on the disk before the old ones leave their place.
+    rustix::fs::syncfs(File::open(old.path())?).map_err(io::Error::from)?;
     let result = (|| -> Result<()> {
-        for name in names {
+        for (name, there) in &plan {
             let current = files::no_links(saved, name)?;
-            if files::exists(&current) {
-                let aside = old.path().join(name);
+            if *there {
+                let aside = old.path().join("old").join(name);
                 fs::create_dir_all(aside.parent().unwrap_or(old.path()))?;
                 fs::rename(&current, &aside)?;
             }
-            moved.push(name);
             let new = staging.join(name);
             if files::exists(&new) {
                 fs::create_dir_all(current.parent().unwrap_or(saved))?;
@@ -560,23 +569,70 @@ fn swap(app: &App, saved: &Path, staging: &Path, names: &[PathBuf]) -> Result<()
                 files::own(app, current.parent().unwrap_or(saved))?;
             }
         }
-        Ok(())
+        Ok(fs::remove_file(old.path().join(PLAN))?)
     })();
-    if result.is_err() {
-        for name in moved.into_iter().rev() {
-            let current = saved.join(name);
-            let _ = fs::remove_dir_all(&current).or_else(|_| fs::remove_file(&current));
-            if files::exists(&old.path().join(name))
-                && let Err(error) = fs::rename(old.path().join(name), &current)
-            {
-                tracing::error!("could not put {} back: {error}", current.display());
-                // Keep the folder: it holds the only copy.
-                std::mem::forget(old);
-                break;
+    if result.is_err()
+        && let Err(error) = undo(saved, old.path())
+    {
+        // Keep the folder: it holds the only copy.
+        tracing::error!("could not put back {}: {error}", old.keep().display());
+    }
+    result
+}
+
+/// Put back what a replacement that did not finish had moved. It can be cut
+/// too and done again.
+fn undo(saved: &Path, old: &Path) -> Result<()> {
+    let plan: Plan = match fs::read(old.join(PLAN)) {
+        Ok(raw) => serde_json::from_slice(&raw)?,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error.into()),
+    };
+    for (name, there) in plan.iter().rev() {
+        let (current, aside) = (files::no_links(saved, name)?, old.join("old").join(name));
+        let moved = files::exists(&aside);
+        if (moved || !there) && files::exists(&current) {
+            fs::remove_dir_all(&current).or_else(|_| fs::remove_file(&current))?;
+        }
+        if moved {
+            fs::rename(aside, current)?;
+        }
+    }
+    Ok(fs::remove_file(old.join(PLAN))?)
+}
+
+/// Finish what was halfway when the panel was cut off. Before anything else
+/// starts: a server could be without its world.
+pub fn recover(app: &App) {
+    let folders = |path: PathBuf| fs::read_dir(path).into_iter().flatten().flatten();
+    for server in folders(app.config.data_dir.join("servers")) {
+        for entry in folders(server.path()) {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.starts_with("replaced-") {
+                let halfway = files::exists(&entry.path().join(PLAN));
+                if let Err(error) = undo(&server.path().join("saved"), &entry.path()) {
+                    tracing::error!("could not put back {}: {error}", entry.path().display());
+                    continue;
+                }
+                if halfway {
+                    tracing::warn!("{} has its world again: replacing it was cut", server.path().display());
+                }
+            } else if !name.starts_with("restoring-") && !name.starts_with("importing-") {
+                continue;
+            }
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+    for server in folders(app.config.data_dir.join("backups")) {
+        for entry in folders(server.path()) {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.ends_with(".partial") {
+                let _ = fs::remove_file(entry.path());
+            } else if name.starts_with("copying-") {
+                let _ = fs::remove_dir_all(entry.path());
             }
         }
     }
-    result
 }
 
 /// Stop the server, make a backup, let `work` replace the files, and leave it
@@ -587,7 +643,8 @@ where
 {
     let running = app.engine.inspect_server(id).await?.is_some_and(|state: ContainerState| state.running);
     if running {
-        servers::stop_now(app, id, progress).await?;
+        // It stays wanted: if the panel is cut off it opens it on its return.
+        servers::pause(app, id, progress).await?;
     }
     let result = async {
         make(app, id, Reason::BeforeRestore, "", progress).await?;
@@ -597,8 +654,9 @@ where
     }
     .await;
     servers::announce(app, &servers::get(app, id)?);
-    if running {
-        // Also after an error: the old world is still there.
+    // Also after an error: the old world is still there. Somebody may have
+    // closed it by force meanwhile.
+    if running && servers::get(app, id)?.desired {
         servers::start_now(app, id, progress).await?;
     }
     result
@@ -774,7 +832,7 @@ pub fn discard(app: &App, id: &str) -> Result<()> {
     Ok(fs::remove_file(upload_path(app, id)?)?)
 }
 
-/// Remove uploads nobody finished importing and copies cut by a power loss.
+/// Remove uploads nobody finished importing.
 pub fn clean(app: &App, older_than: Duration) {
     let Ok(entries) = fs::read_dir(uploads(app)) else { return };
     for entry in entries.flatten() {
@@ -784,20 +842,6 @@ pub fn clean(app: &App, older_than: Duration) {
             .is_ok_and(|at| at.elapsed().is_ok_and(|age| age >= older_than));
         if old {
             let _ = fs::remove_file(entry.path());
-        }
-    }
-}
-
-/// Files left halfway when the panel was cut off.
-pub fn clean_partial(app: &App) {
-    for server in fs::read_dir(app.config.data_dir.join("backups")).into_iter().flatten().flatten() {
-        for entry in fs::read_dir(server.path()).into_iter().flatten().flatten() {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if name.ends_with(".partial") {
-                let _ = fs::remove_file(entry.path());
-            } else if name.starts_with("copying-") {
-                let _ = fs::remove_dir_all(entry.path());
-            }
         }
     }
 }
@@ -965,11 +1009,6 @@ fn apply_import(
     Ok(())
 }
 
-/// Error for uploads over the free space.
-pub fn too_big() -> Error {
-    Error::new(StatusCode::PAYLOAD_TOO_LARGE, "disk_full", "There is not enough free disk space")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -984,6 +1023,30 @@ mod tests {
         for bad in ["../a", "/etc/passwd", "a/../../b", "C:\\x", "..\\x", "a\0b"] {
             assert_eq!(entry_path(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn a_replacement_that_was_cut_is_undone() {
+        let home = tempfile::tempdir().unwrap();
+        let (saved, old) = (home.path().join("saved"), home.path().join("replaced-x"));
+        let put = |path: PathBuf, text: &str| {
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        // Three folders: one replaced, one new and one that was still waiting.
+        let plan: Plan = vec![("A".into(), true), ("B".into(), false), ("C".into(), true)];
+        put(old.join(PLAN), &serde_json::to_string(&plan).unwrap());
+        put(old.join("old/A/world"), "old");
+        put(saved.join("A/world"), "new");
+        put(saved.join("B/world"), "new");
+        put(saved.join("C/world"), "old");
+        undo(&saved, &old).unwrap();
+        let read = |name: &str| fs::read_to_string(saved.join(name).join("world")).ok();
+        assert_eq!([read("A"), read("B"), read("C")], [Some("old".into()), None, Some("old".into())]);
+        // Without the plan it had finished.
+        put(old.join("old/A/world"), "older");
+        undo(&saved, &old).unwrap();
+        assert_eq!(read("A").as_deref(), Some("old"));
     }
 
     #[test]

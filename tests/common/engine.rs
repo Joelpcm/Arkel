@@ -211,6 +211,9 @@ impl Engine for FakeEngine {
         Ok(Usage { cpu_percent: 42.0, memory: 11 << 30 })
     }
 
+    async fn end_job(&self, _: &str) -> Result<()> {
+        Ok(())
+    }
     async fn job(
         &self,
         name: &str,

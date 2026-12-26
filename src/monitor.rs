@@ -25,6 +25,9 @@ const LOG_TAIL: u32 = 3000;
 pub async fn run(app: App) {
     let mut engine_up = None;
     let mut turn = 0_u32;
+    // A download that was going on when the panel was cut off keeps changing
+    // the game: no map can open until it is over.
+    let mut files = app.game_lock.clone().try_write_owned().ok();
     loop {
         let up = app.engine.ping().await.is_ok();
         if engine_up != Some(up) {
@@ -39,6 +42,12 @@ pub async fn run(app: App) {
         }
         engine_up = Some(up);
         turn = turn.wrapping_add(1);
+        if up && files.is_some() {
+            if let Err(error) = app.engine.end_job("install").await {
+                tracing::warn!("a download left behind: {error}");
+            }
+            files = None;
+        }
         if up {
             match servers::list(&app) {
                 Ok(list) => {
