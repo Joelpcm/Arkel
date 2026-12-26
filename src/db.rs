@@ -106,6 +106,12 @@ pub fn now() -> i64 {
 
 impl Db {
     pub fn open(path: &Path) -> Result<Self> {
+        // Password hashes are nobody else's business. SQLite gives its other
+        // files the same mode.
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let file = std::fs::OpenOptions::new().append(true).create(true).mode(0o600).open(path)?;
+        file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+        drop(file);
         Self::prepare(Connection::open(path)?)
     }
 

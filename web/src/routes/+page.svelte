@@ -22,6 +22,7 @@
 	import ServerCard from '$lib/components/server-card.svelte';
 	import StatCard from '$lib/components/stat-card.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import Welcome from '$lib/components/welcome.svelte';
 	import { ago, bytes } from '$lib/format';
 	import { maybe, t } from '$lib/i18n';
 	import { live, reason, running } from '$lib/live.svelte';
@@ -87,15 +88,11 @@
 		{#if shared}<OperationBar operation={shared} />{/if}
 
 		{#if live.servers.length === 0}
-			<Empty
-				icon={Server}
-				title={t('servers.none')}
-				text={can('servers.create') ? t('servers.none_text') : t('servers.none_visible')}
-			>
-				{#if can('servers.create')}
-					<Button href="/servers/new"><Plus />{t('servers.create')}</Button>
-				{/if}
-			</Empty>
+			{#if can('servers.create')}
+				<Welcome />
+			{:else}
+				<Empty icon={Server} title={t('servers.none')} text={t('servers.none_visible')} />
+			{/if}
 		{:else}
 			<div class="grid gap-6 xl:grid-cols-3">
 				<div class="grid content-start gap-6 md:grid-cols-2 xl:col-span-2">

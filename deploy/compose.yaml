@@ -1,7 +1,8 @@
 # Podman without root:
 #   systemctl --user enable --now podman.socket
 #   cp .env.example .env   (and edit it)
-#   podman compose up -d
+#   podman build -t localhost/arkel-server:latest ../image
+#   podman compose up -d --build
 #
 # Never run this with the root socket: the panel controls whatever the socket
 # controls.
@@ -9,7 +10,10 @@ name: arkel
 
 services:
   panel:
-    image: ${ARKEL_PANEL_IMAGE:-ghcr.io/joelpcm/arkel:latest}
+    image: localhost/arkel:latest
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile
     container_name: arkel
     restart: always
     ports:
@@ -17,14 +21,20 @@ services:
     environment:
       ARKEL_HOST_DATA_DIR: ${ARKEL_DATA:?set ARKEL_DATA in .env}
       ARKEL_PODMAN_SOCKET: /run/podman/podman.sock
-      ARKEL_IMAGE: ${ARKEL_SERVER_IMAGE:-ghcr.io/joelpcm/arkel-server:latest}
+      ARKEL_IMAGE: localhost/arkel-server:latest
       ARKEL_NETWORK: arkel
       ARKEL_SECURE_COOKIES: ${ARKEL_SECURE_COOKIES:-false}
       ARKEL_TRUST_PROXY: ${ARKEL_TRUST_PROXY:-false}
     volumes:
       - ${ARKEL_DATA}:/data
       - ${XDG_RUNTIME_DIR}/podman/podman.sock:/run/podman/podman.sock
+      - /proc/meminfo:/run/host/meminfo:ro
     networks: [arkel]
+    healthcheck:
+      test: ["CMD", "arkel", "health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
     security_opt:
       - no-new-privileges
       # Lets the container use the socket when the host runs SELinux.

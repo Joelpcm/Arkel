@@ -15,12 +15,15 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 6. Actualizaciones, tareas y avisos | Terminada |
 | 7. Clústeres | Terminada |
 | 8. Usuarios, permisos y auditoría | Terminada |
-| 9. Acabado | En curso |
+| 9. Acabado | Terminada |
+| 10. Mods | En curso |
 
 ## Sin verificar
 
 - Red `arkel` de Podman (pasta): el LXC de desarrollo no tiene `/dev/net/tun`. Se prueba con `ARKEL_NETWORK=host`.
 - Arranque automático tras reiniciar la máquina.
+- `install.sh` con la red privada `arkel` (por el mismo motivo) y en otra distribución que no sea Debian 13.
+- `deploy/compose.yaml`: se instala y prueba con el Quadlet.
 - Entrada de un jugador real a un servidor.
 - Actualizar ASA de una compilación a otra: aquí solo está la última. El recorrido entero se probó con el juego simulado, y la consulta a Steam, de verdad.
 - Un aviso en un canal real de Discord (hace falta un webhook): se probó contra un Discord simulado.
@@ -99,6 +102,18 @@ Probado con ASA real: un mapa dentro de un clúster arranca, acepta el identific
 - El propio usuario cambia su contraseña en «Mi cuenta», que pide la actual; no se puede desactivar ni borrar a sí mismo.
 - El registro de actividad se conserva un año y guarda la dirección desde la que se entra.
 
+## Decisiones de la fase 9
+
+- `install.sh` construye las imágenes en la propia máquina: no hay ninguna publicada. Nunca usa `sudo`; dice qué falta.
+- Las opciones del instalador se leen del Quadlet ya instalado, así que actualizar no las pierde.
+- Desinstalar para los mapas con guardado y deja los datos.
+- `arkel reset-password USUARIO` solo se puede usar desde la máquina.
+- La base de datos se crea con permisos 0600.
+- En un LXC, la memoria total se lee del `/proc/meminfo` de la máquina y la libre descuenta lo que usan los mapas.
+- Con la red privada de Podman todos los clientes llegan con la misma dirección, así que el límite de intentos por IP es común. Un proxy inverso (`--behind-proxy`) lo evita.
+
+Probado con ASA real y red `host`: instalar desde cero (4 min; imágenes de 1,04 GB y 106 MB), primer arranque en el navegador, descarga del juego (8 min), crear y arrancar un mapa, copia en marcha, actualizar el panel con el mapa encendido (sigue jugando), recuperar la contraseña y desinstalar (27 s con guardado).
+
 ## Entorno de desarrollo (CT 800)
 
 - `target/` es un enlace a `/disk2/arkel-target`. Referencias en `/disk2/arkel-refs`.
@@ -106,3 +121,4 @@ Probado con ASA real: un mapa dentro de un clúster arranca, acepta el identific
 - Pruebas de navegador en `/disk2/arkel-tools` (`shot.mjs`), con Chromium propio.
 - `arkimg` construye `localhost/arkel-server:dev` y `:fake` (juego simulado, `image/fake`).
 - `arkbuild DATOS ETIQUETA PUERTO` compila y arranca el panel como `arkel`; por ejemplo `arkbuild /disk2/arkel-home/data/fake fake 8101`. ASA real instalado en `/disk2/arkel-home/data/real`.
+- `arksrc` copia el código para probar `install.sh`: `asark src/install.sh --host-network --port 8103 --data /disk2/arkel-home/inst`.

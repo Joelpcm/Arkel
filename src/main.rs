@@ -1,9 +1,12 @@
-use arkel::{api, app, config::Config, engine::Podman, monitor, notify, tasks, update};
+use arkel::{api, app, auth, config::Config, crypto, db::Db, engine::Podman, monitor, notify, tasks, update};
 use std::{net::SocketAddr, sync::Arc};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    if std::env::args().nth(1).as_deref() == Some("reset-password") {
+        return reset_password(std::env::args().nth(2)).await;
+    }
     // Used by the container health check: the image has no curl.
     if std::env::args().nth(1).as_deref() == Some("health") {
         let port = Config::from_env()?.listen.port();
@@ -29,6 +32,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     axum::serve(listener, api::router(app).into_make_service_with_connect_info::<SocketAddr>())
         .with_graceful_shutdown(shutdown())
         .await?;
+    Ok(())
+}
+
+/// The way back in for whoever forgot their password: only from the machine.
+async fn reset_password(username: Option<String>) -> Result<(), Box<dyn std::error::Error>> {
+    let username = username.ok_or("usage: arkel reset-password USER")?;
+    let path = Config::from_env()?.data_dir.join("arkel.db");
+    if !path.exists() {
+        return Err(format!("{} does not exist", path.display()).into());
+    }
+    let password = crypto::new_password();
+    auth::reset_password(&Db::open(&path)?, &username, &password).await.map_err(|error| error.to_string())?;
+    println!("New password for {username}: {password}\nIts open sessions were closed.");
     Ok(())
 }
 

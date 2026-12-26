@@ -1,0 +1,72 @@
+<div align="center">
+  <img src="web/static/icon.svg" alt="" width="112" height="112" />
+
+  # Arkel
+
+  **A self-hosted web panel for your ARK: Survival Ascended servers**
+
+  [Español](README.md)
+</div>
+
+---
+
+Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser. You choose the map, the name and how you want to play; the panel downloads the game, configures it, assigns the ports and starts it. No files to edit, no terminal.
+
+## What it does
+
+- **One server per map**, each in its own rootless Podman container. The game installation (14 GB) is shared by all of them.
+- **Creation wizard** with starting points (official, solo or with friends…) and 182 explained settings. You can also edit the INI files by hand.
+- **Live console**, connected players, messages, kicks and the usual commands one click away.
+- **Safe shutdown**: a map is not stopped until the game confirms that it has saved.
+- **Backups** by hand, scheduled and before every delicate change, restored with one click. Import saves from another server or from single player.
+- **Updates** by hand or automatic, with a countdown in the chat, a backup first and a restart.
+- **Clusters** to travel between maps.
+- **Watchdog**: brings crashed maps back and tells you on Discord.
+- **Users and roles**, for the whole panel or for a single server, with an activity log.
+- In Spanish and English, and made for phones too.
+
+## Requirements
+
+| | |
+| --- | --- |
+| System | x86-64 Linux with systemd. Tested on Debian 13 |
+| Podman | 4.9 or later (tested with 5.4), rootless |
+| Memory | About 11 GB per map without players; 16 GB or more is better |
+| Disk | 25 GB free to start, plus worlds and backups |
+
+## Install
+
+As a normal user, not root:
+
+```bash
+sudo apt install git podman uidmap passt netavark aardvark-dns dbus-user-session
+git clone https://github.com/Joelpcm/Arkel.git
+cd Arkel
+./install.sh
+```
+
+It ends by showing the address of the panel and a code to create the first user. To update: `git pull && ./install.sh`. Run `./install.sh --help` for the options. The longer guides in `docs/` are in Spanish.
+
+## Security
+
+- Nothing runs as root, and the game runs as a different user from the one that controls Podman.
+- The panel only creates containers from its own image, with folders it works out itself; no path ever comes from the web.
+- RCON is never published: only the panel uses it, over an internal network.
+- No default passwords. Sign-in attempts are limited.
+- Do not open the panel's port to the internet without HTTPS: use a VPN or a reverse proxy.
+
+## Development
+
+Rust (Axum, Tokio, SQLite) and Svelte 5. The binary carries the interface inside.
+
+```bash
+(cd web && npm ci && npm run build)
+cargo run
+scripts/check.sh   # the same checks as CI
+```
+
+## License
+
+Arkel is **source-available** under the [PolyForm Noncommercial License 1.0.0](LICENSE): you can use, study and modify it for any noncommercial purpose. Third-party code keeps its own license, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Not affiliated with Studio Wildcard, Snail Games or Valve. ARK: Survival Ascended belongs to its owners.
