@@ -1,0 +1,69 @@
+# Runtime image for one ARK: Survival Ascended map.
+#
+# It holds SteamCMD and a pinned GE-Proton, never the game itself: the server
+# files are downloaded once to a volume that every map shares.
+# Launch and shutdown logic adapted from POK (MIT), see THIRD_PARTY_NOTICES.md.
+FROM docker.io/library/debian:trixie-slim AS base
+
+ENV LANG=C.UTF-8 HOME=/home/ark
+
+# lib32gcc-s1 brings the 32-bit loader SteamCMD needs; python3 runs the
+# RCON helper; the rest are libraries Wine links against.
+# apt's own sandbox user needs UID 65534, which nested rootless setups lack.
+RUN echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/90sandbox \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl lib32gcc-s1 python3 \
+      libfreetype6 libfontconfig1 libgnutls30t64 libvulkan1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' > /etc/machine-id \
+ && useradd --uid 1000 --user-group --create-home --home-dir /home/ark ark \
+ && install -d -o ark -g ark /ark /ark/server /opt/steamcmd /opt/proton /opt/compat
+
+USER ark
+
+# Everything heavy happens here; the final image copies only the result.
+FROM base AS runtime
+
+ARG PROTON_VERSION=GE-Proton10-34
+ARG PROTON_SHA512=9fd0b2cfbd501c0b5c892239c392c7283a029b5e5d5a77d3f85b0ce190d555456241a18eebca16b53f094b403499201c13550a3f0b9b365e1a5eb5737cbb7303
+ARG STEAMCMD_SHA256=cebf0046bfd08cf45da6bc094ae47aa39ebf4155e5ede41373b579b8f1071e7c
+
+# The first run makes SteamCMD update itself (Valve signs those files), so
+# that every later one starts faster.
+RUN set -eu; cd /tmp; \
+    curl -fsSL -o steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz; \
+    echo "$STEAMCMD_SHA256  steamcmd.tar.gz" | sha256sum -c -; \
+    tar -xzf steamcmd.tar.gz -C /opt/steamcmd; rm steamcmd.tar.gz; \
+    bash /opt/steamcmd/steamcmd.sh +quit; \
+    rm -rf /opt/steamcmd/siteserverui /opt/steamcmd/package/*.zip.vz* 
+
+# Dropped, because this is a 64-bit server that draws and plays nothing: the
+# 32-bit half, Gecko and Mono (embedded browser and .NET), the prefix template,
+# Direct3D layers, media codecs, speech models and Asian fonts.
+RUN set -eu; cd /tmp; \
+    curl -fsSL -o proton.tar.gz "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/$PROTON_VERSION/$PROTON_VERSION.tar.gz"; \
+    echo "$PROTON_SHA512  proton.tar.gz" | sha512sum -c -; \
+    tar -xzf proton.tar.gz -C /opt/proton --strip-components=1; rm proton.tar.gz; \
+    cd /opt/proton/files; \
+    rm -rf bin-wow64 lib/i386-* lib/wine/i386-* \
+           lib/wine/dxvk lib/wine/vkd3d-proton lib/wine/nvapi lib/wine/icu \
+           lib/*/gstreamer-1.0 lib/*/libvosk* lib/*/libonnxruntime* \
+           share/default_pfx share/wine/gecko share/wine/mono share/xalia \
+           share/espeak-ng-data share/libtashkeel_model.ort \
+           share/fonts/msgothic.ttc share/fonts/malgun.ttf share/fonts/msyh.ttf share/fonts/simsun.ttc; \
+    echo "$PROTON_VERSION" > /opt/proton/.arkel-version
+
+COPY --chown=ark:ark arkel-server.sh rcon.py /opt/arkel/
+
+# Build the Wine prefix now so that the first start of a map is not slower.
+RUN bash /opt/arkel/arkel-server.sh init-prefix
+
+FROM base
+
+COPY --from=runtime --chown=ark:ark /opt /opt
+
+WORKDIR /ark
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["bash", "/opt/arkel/arkel-server.sh"]
+CMD ["run"]

@@ -29,3 +29,4 @@ id_*
 .vscode/
 .idea/
 *.log
+__pycache__/
