@@ -11,7 +11,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 2. Un mapa | Terminada |
 | 3. Consola | Terminada |
 | 4. Configuración | Terminada |
-| 5. Copias | En curso |
+| 5. Copias | Terminada |
+| 6. Actualizaciones, tareas y avisos | En curso |
 
 ## Sin verificar
 
@@ -54,6 +55,17 @@ Probado con ASA real desde el panel: crear, arrancar (100 s), reiniciar con guar
 - Guardar un INI exige la versión que se leyó: si alguien lo cambió antes, avisa en vez de pisarlo.
 - Cambiar `SessionName` en el archivo cambia también el nombre en el panel.
 - El archivo que usa el juego (con sus ~300 valores por defecto) se puede ver, pero no editar: el juego lo reescribe.
+
+## Decisiones de la fase 5
+
+- Una copia es un `.zip` con `SavedArks`, `SaveGames`, los INI (sin contraseñas) y `arkel.json`. Con el servidor en marcha, primero se pide un guardado verificado; el mundo se copia cuando nadie lo escribe y se comprueba con SQLite antes de darla por buena.
+- La retención solo borra copias automáticas. Borrar un servidor borra también sus copias, y el diálogo lo dice.
+- Restaurar e importar hacen siempre una copia antes. Si algo falla, los archivos vuelven a como estaban y el servidor vuelve a arrancar si lo estaba.
+- Importar admite `.zip` o un `.ark` suelto. Los mundos de mapas que no son oficiales quedan para la fase de mods.
+- Las tareas usan la zona horaria del navegador que las crea. Si el panel estaba apagado más de 10 minutos, se espera a la siguiente vez.
+- Una copia programada se salta si el servidor está parado y nada cambió desde la última.
+
+Probado con ASA real: copia en marcha (9 s, 52 MB que quedan en 7,7 MB) y restauración con copia previa y rearranque (30 s más la carga del mapa); el juego cargó el mundo restaurado. La importación se probó con ese mundo real en el servidor simulado, no con una partida de un jugador traída de Windows.
 
 ## Entorno de desarrollo (CT 800)
 

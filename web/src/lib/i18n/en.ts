@@ -380,7 +380,7 @@ export const en: Record<keyof typeof es, string> = {
 	'backups.note_help': 'For example: “before trying mods”.',
 	'backups.none': 'No backups yet',
 	'backups.none_text': 'Make one now, or schedule automatic ones in the Tasks tab.',
-	'backups.total': '{count} backups, {size} in total',
+	'backups.total': 'Kept: {count}. They take {size}',
 	'backups.reason.manual': 'Manual',
 	'backups.reason.scheduled': 'Scheduled',
 	'backups.reason.before_restore': 'Before restoring',

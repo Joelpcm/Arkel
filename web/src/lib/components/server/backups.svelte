@@ -121,8 +121,7 @@
 								</Badge>
 							</p>
 							<p class="text-sm break-words text-muted-foreground">
-								{mapName(backup.map)} · {bytes(backup.size)}{#if backup.note}
-									· {backup.note}{/if}
+								{[mapName(backup.map), bytes(backup.size), backup.note].filter(Boolean).join(' · ')}
 							</p>
 						</div>
 						<div class="flex gap-1">

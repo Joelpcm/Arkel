@@ -380,7 +380,7 @@ export const es = {
 	'backups.note_help': 'Por ejemplo: «antes de probar los mods».',
 	'backups.none': 'Todavía no hay copias',
 	'backups.none_text': 'Haz una ahora, o programa copias automáticas en la pestaña Tareas.',
-	'backups.total': '{count} copias, {size} en total',
+	'backups.total': 'Guardadas: {count}. Ocupan {size}',
 	'backups.reason.manual': 'Manual',
 	'backups.reason.scheduled': 'Programada',
 	'backups.reason.before_restore': 'Antes de restaurar',
