@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { Search } from '@lucide/svelte';
+	import { ListFilter, Search } from '@lucide/svelte';
 	import type { Setting } from '$lib/api/types';
+	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { t, type Key } from '$lib/i18n';
-	import { CATEGORIES, type Values } from '$lib/presets';
+	import { CATEGORIES, isChanged, type Values } from '$lib/presets';
 	import Pick from './pick.svelte';
 	import SettingRow from './setting-row.svelte';
 
@@ -21,28 +22,29 @@
 
 	let query = $state('');
 	let category = $state('general');
+	let mine = $state(false);
 
 	const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+	let changed = $derived(
+		settings.filter((setting) => isChanged(values[setting.key], setting.default))
+	);
 	let shown = $derived.by(() => {
 		const words = plain(query).split(/\s+/).filter(Boolean);
+		const from = mine ? changed : settings;
 		if (words.length === 0) {
-			return settings.filter((setting) =>
-				category === 'changed' ? values[setting.key] : setting.category === category
-			);
+			return mine ? from : from.filter((setting) => setting.category === category);
 		}
-		return settings.filter((setting) => {
+		return from.filter((setting) => {
 			const text = plain(
 				`${setting.label.es} ${setting.label.en} ${setting.help?.es ?? ''} ${setting.key}`
 			);
 			return words.every((word) => text.includes(word));
 		});
 	});
-	let changed = $derived(settings.filter((setting) => values[setting.key]).length);
-	let options = $derived([
-		{ value: 'changed', label: `${t('category.changed')} (${changed})` },
-		...CATEGORIES.map((name) => ({ value: name, label: t(`category.${name}` as Key) }))
-	]);
+	let options = $derived(
+		CATEGORIES.map((name) => ({ value: name, label: t(`category.${name}` as Key) }))
+	);
 </script>
 
 <div class="flex flex-col gap-3 sm:flex-row">
@@ -56,7 +58,20 @@
 			bind:value={query}
 		/>
 	</div>
-	<Pick bind:value={category} {options} label={t('settings.category')} class="w-full sm:w-64" />
+	<Pick
+		bind:value={category}
+		{options}
+		label={t('settings.category')}
+		class="w-full sm:w-64"
+		disabled={mine}
+	/>
+	<Button
+		variant={mine ? 'secondary' : 'outline'}
+		aria-pressed={mine}
+		onclick={() => (mine = !mine)}
+	>
+		<ListFilter />{t('settings.only_changed', { count: changed.length })}
+	</Button>
 </div>
 <div class="divide-y">
 	{#each shown as setting (setting.key)}

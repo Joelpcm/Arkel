@@ -52,8 +52,19 @@ export function dayName(day: number, language: string, style: 'long' | 'short' =
 export const clockTime = (hour: number, minute: number) =>
 	`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 
-/** Unix time as a `datetime-local` input writes it. */
-export function localInput(at: number): string {
-	const date = new Date(at * 1000);
-	return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+/** A moment as the pickers handle it, in the time of whoever looks. */
+export interface Moment {
+	/** `2026-12-31` */
+	date: string;
+	hour: number;
+	minute: number;
 }
+
+export function toMoment(at: number): Moment {
+	const date = new Date(at * 1000);
+	const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString();
+	return { date: local.slice(0, 10), hour: date.getHours(), minute: date.getMinutes() };
+}
+
+export const fromMoment = ({ date, hour, minute }: Moment) =>
+	Math.floor(new Date(`${date}T${clockTime(hour, minute)}`).getTime() / 1000);

@@ -1,6 +1,14 @@
 /** Starting points for the multipliers. Based on Obelisk ARK Panel (MIT). */
 export type Values = Record<string, string>;
 
+/** Whether a value is there and is not the game's own. */
+export function isChanged(value: string | undefined, standard?: string): boolean {
+	if (!value) return false;
+	if (standard === undefined) return true;
+	const same = value.toLowerCase() === standard.toLowerCase();
+	return !same && !(standard !== '' && Number(value) === Number(standard));
+}
+
 export const presets: Record<string, Values> = {
 	official: { OverrideOfficialDifficulty: '5', DifficultyOffset: '1' },
 	...Object.fromEntries([2, 3, 5, 10].map((times) => [`x${times}`, boosted(times)])),

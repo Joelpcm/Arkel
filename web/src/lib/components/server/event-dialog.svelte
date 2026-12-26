@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { api } from '$lib/api/client';
 	import type { Effect, GameEvent, NewGameEvent, Server } from '$lib/api/types';
+	import DatePick from '$lib/components/date-pick.svelte';
 	import Field from '$lib/components/field.svelte';
 	import Pick from '$lib/components/pick.svelte';
 	import TimePick from '$lib/components/time-pick.svelte';
@@ -11,7 +12,7 @@
 	import WarnField from '$lib/components/warn-field.svelte';
 	import { language, t } from '$lib/i18n';
 	import { attempt } from '$lib/live.svelte';
-	import { dayName, DAYS, localInput } from '$lib/schedule';
+	import { dayName, DAYS, fromMoment, toMoment, type Moment } from '$lib/schedule';
 
 	let {
 		server,
@@ -44,14 +45,13 @@
 	const timezone = weekly?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 	/** The next whole hour, tomorrow. */
 	const tomorrow = Math.ceil(Date.now() / 3_600_000) * 3600 + 86400;
-	let start = $state(localInput(once?.start ?? tomorrow));
-	let end = $state(localInput(once?.end ?? tomorrow + 86400));
+	let start = $state(toMoment(once?.start ?? tomorrow));
+	let end = $state(toMoment(once?.end ?? tomorrow + 86400));
 
-	const seconds = (local: string) => Math.floor(new Date(local).getTime() / 1000);
 	let better = $derived(
 		Object.fromEntries(Object.entries(effects).filter(([, times]) => times > 1))
 	);
-	let backwards = $derived(kind === 'once' && !(seconds(end) > seconds(start)));
+	let backwards = $derived(kind === 'once' && fromMoment(end) <= fromMoment(start));
 
 	async function save(submit: SubmitEvent) {
 		submit.preventDefault();
@@ -62,7 +62,7 @@
 			enabled: old?.enabled ?? true,
 			when:
 				kind === 'once'
-					? { kind, start: seconds(start), end: seconds(end) }
+					? { kind, start: fromMoment(start), end: fromMoment(end) }
 					: {
 							kind,
 							start_day: from.day,
@@ -94,6 +94,16 @@
 					label: dayName(day, language.current)
 				}))}
 			/>
+			<TimePick bind:hour={at.hour} bind:minute={at.minute} />
+		</div>
+	</div>
+{/snippet}
+
+{#snippet exact(id: string, label: string, at: Moment)}
+	<div class="space-y-2">
+		<Label for={id}>{label}</Label>
+		<div class="flex flex-wrap items-center gap-2">
+			<DatePick {id} {label} class="w-48" bind:value={at.date} />
 			<TimePick bind:hour={at.hour} bind:minute={at.minute} />
 		</div>
 	</div>
@@ -147,14 +157,8 @@
 					{t('tasks.timezone', { zone: timezone.replace('_', ' ') })}
 				</p>
 			{:else}
-				<div class="grid gap-4 sm:grid-cols-2">
-					<Field id="event-start" label={t('events.from')}>
-						<Input id="event-start" type="datetime-local" bind:value={start} required />
-					</Field>
-					<Field id="event-end" label={t('events.to')}>
-						<Input id="event-end" type="datetime-local" bind:value={end} required />
-					</Field>
-				</div>
+				{@render exact('event-start', t('events.from'), start)}
+				{@render exact('event-end', t('events.to'), end)}
 				{#if backwards}
 					<p class="text-xs text-red-600 dark:text-red-400" role="alert">{t('error.bad_dates')}</p>
 				{/if}

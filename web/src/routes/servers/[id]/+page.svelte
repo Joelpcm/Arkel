@@ -7,23 +7,21 @@
 	import Empty from '$lib/components/empty.svelte';
 	import OperationBar from '$lib/components/operation-bar.svelte';
 	import Page from '$lib/components/page.svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
-	import PowerButtons from '$lib/components/power-buttons.svelte';
+	import Pick from '$lib/components/pick.svelte';
 	import Backups from '$lib/components/server/backups.svelte';
 	import Console from '$lib/components/server/console.svelte';
 	import Events from '$lib/components/server/events.svelte';
+	import Header from '$lib/components/server/header.svelte';
 	import Mods from '$lib/components/server/mods.svelte';
-	import Options from '$lib/components/server/options.svelte';
 	import People from '$lib/components/server/people.svelte';
 	import Overview from '$lib/components/server/overview.svelte';
 	import Settings from '$lib/components/server/settings.svelte';
 	import Tasks from '$lib/components/server/tasks.svelte';
 	import { failureText } from '$lib/components/status';
-	import StatusBadge from '$lib/components/status-badge.svelte';
 	import { tick } from 'svelte';
 	import * as Tabs from '$lib/components/ui/tabs';
 	import { language, t } from '$lib/i18n';
-	import { live, mapName, running } from '$lib/live.svelte';
+	import { live, running } from '$lib/live.svelte';
 
 	let id = $derived(page.params.id!);
 	let server = $derived(live.servers.find((other) => other.id === id));
@@ -33,14 +31,14 @@
 			{ id: 'overview', label: t('server.overview'), show: true },
 			{ id: 'console', label: t('server.console'), show: can('console.view', id) },
 			{ id: 'players', label: t('server.players'), show: true },
-			{ id: 'settings', label: t('server.settings'), show: can('config.view', id) },
+			{ id: 'settings', label: t('server.settings'), show: true },
 			{ id: 'mods', label: t('server.mods'), show: true },
 			{ id: 'backups', label: t('server.backups'), show: can('backups.view', id) },
-			{ id: 'tasks', label: t('server.tasks'), show: can('tasks.view', id) },
-			{ id: 'options', label: t('server.options'), show: true }
+			{ id: 'tasks', label: t('server.events_tasks'), show: can('tasks.view', id) }
 		].filter((other) => other.show)
 	);
-	// On a phone the chosen tab may be out of sight.
+	const open = (value: string) => goto(`?tab=${value}`, { keepFocus: true, noScroll: true });
+	// The chosen tab may be out of sight.
 	$effect(() => {
 		void tab;
 		void tick().then(() =>
@@ -56,12 +54,7 @@
 
 <Page>
 	{#if server}
-		<PageHeader icon={Trees} title={server.name} subtitle={mapName(server.map)}>
-			{#snippet actions()}
-				<StatusBadge phase={server.phase} />
-				<PowerButtons {server} />
-			{/snippet}
-		</PageHeader>
+		<Header {server} />
 
 		{#if operation}<OperationBar {operation} />{/if}
 		{#if server.failure && !operation}
@@ -92,11 +85,14 @@
 			</p>
 		{/if}
 
-		<Tabs.Root
-			value={tab}
-			onValueChange={(value) => goto(`?tab=${value}`, { keepFocus: true, noScroll: true })}
-		>
-			<div class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+		<Tabs.Root value={tab} onValueChange={open}>
+			<Pick
+				class="w-full md:hidden"
+				label={t('server.section')}
+				bind:value={() => tab, open}
+				options={tabs.map((item) => ({ value: item.id, label: item.label }))}
+			/>
+			<div class="hidden overflow-x-auto md:block">
 				<Tabs.List>
 					{#each tabs as item (item.id)}
 						<Tabs.Trigger value={item.id}>{item.label}</Tabs.Trigger>
@@ -105,15 +101,15 @@
 			</div>
 			<div class="pt-4">
 				{#key server.id}
-					{#if tab === 'options'}<Options {server} />{:else if tab === 'settings'}<Settings
+					{#if tab === 'settings'}<Settings {server} />{:else if tab === 'console'}<Console
 							{server}
-						/>{:else if tab === 'console'}<Console {server} />{:else if tab === 'backups'}<Backups
+						/>{:else if tab === 'backups'}<Backups {server} />{:else if tab === 'players'}<People
 							{server}
-						/>{:else if tab === 'players'}<People {server} />{:else if tab === 'mods'}<Mods
-							{server}
-						/>{:else if tab === 'tasks'}<div class="space-y-6">
-							<Tasks {server} />
+						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
+							class="space-y-6"
+						>
 							<Events {server} />
+							<Tasks {server} />
 						</div>{:else}<Overview {server} />{/if}
 				{/key}
 			</div>

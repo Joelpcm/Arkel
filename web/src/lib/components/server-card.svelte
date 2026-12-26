@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { Cpu, MemoryStick, Trees, Users, Wifi } from '@lucide/svelte';
+	import { Cpu, MemoryStick, Users, Wifi } from '@lucide/svelte';
 	import type { Server } from '$lib/api/types';
 	import * as Card from '$lib/components/ui/card';
 	import { clock } from '$lib/clock.svelte';
 	import { bytes, percent } from '$lib/format';
 	import { t } from '$lib/i18n';
 	import { mapName, running } from '$lib/live.svelte';
+	import MapArt from './map-art.svelte';
 	import OperationBar from './operation-bar.svelte';
 	import PowerButtons from './power-buttons.svelte';
 	import StatusBadge from './status-badge.svelte';
@@ -19,16 +20,15 @@
 	class="group relative gap-0 overflow-hidden py-0 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
 >
 	<div
-		class="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-transparent {PHASE_COLOR[server.phase]
-			.line} to-transparent"
+		class="h-24 transition-[filter] duration-300 {server.phase === 'stopped' ? 'saturate-50' : ''}"
+	>
+		<MapArt map={server.map} />
+	</div>
+	<div
+		class="h-1 bg-linear-to-r from-transparent {PHASE_COLOR[server.phase].line} to-transparent"
 	></div>
 	<Card.Content class="flex h-full flex-col gap-4 p-5">
 		<div class="flex items-start gap-3">
-			<div
-				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-teal-500/20 to-teal-600/10"
-			>
-				<Trees class="h-5 w-5 text-teal-600 dark:text-teal-400" />
-			</div>
 			<div class="min-w-0 flex-1">
 				<a href="/servers/{server.id}" class="block after:absolute after:inset-0">
 					<h3 class="truncate text-lg leading-tight font-semibold">{server.name}</h3>

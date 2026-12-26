@@ -17,7 +17,7 @@
 	import { attempt, loadCatalog } from '$lib/live.svelte';
 	import { memoryOptions, playerOptions, START_ARGS } from './choices';
 
-	let { server }: { server: Server } = $props();
+	let { server, dirty = $bindable(false) }: { server: Server; dirty?: boolean } = $props();
 
 	const read = (from: Server) => ({
 		name: from.name,
@@ -41,7 +41,9 @@
 	const OTHER = '*';
 	// svelte-ignore state_referenced_locally
 	let custom = $state(server.map_mod !== null);
-	let dirty = $derived(JSON.stringify(form) !== JSON.stringify(read(server)));
+	$effect(() => {
+		dirty = JSON.stringify(form) !== JSON.stringify(read(server));
+	});
 	let catalog = $state<Catalog | null>(null);
 	let passwords = $state<{ admin: string; join: string } | null>(null);
 	let saved = $state({ admin: '', join: '' });

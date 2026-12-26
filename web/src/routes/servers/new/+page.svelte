@@ -1,20 +1,12 @@
 <script lang="ts">
-	import {
-		ArrowLeft,
-		ArrowRight,
-		Check,
-		Plus,
-		Puzzle,
-		Shield,
-		Swords,
-		Trees
-	} from '@lucide/svelte';
+	import { ArrowLeft, ArrowRight, Check, Plus, Puzzle, Shield, Swords } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { api } from '$lib/api/client';
 	import type { Catalog, Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
 	import Field from '$lib/components/field.svelte';
+	import MapArt from '$lib/components/map-art.svelte';
 	import MapMod from '$lib/components/mods/map-mod.svelte';
 	import Page from '$lib/components/page.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
@@ -168,16 +160,21 @@
 				{#if step === 0}
 					<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						{#each catalog?.maps ?? [] as item (item.id)}
-							{@render choice(
-								!custom && map === item.id,
-								() => {
+							<button
+								type="button"
+								aria-pressed={!custom && map === item.id}
+								class="overflow-hidden rounded-xl border-2 text-left transition-colors {!custom &&
+								map === item.id
+									? 'border-teal-500 bg-teal-500/10'
+									: 'hover:border-teal-500/40'}"
+								onclick={() => {
 									custom = false;
 									map = item.id;
-								},
-								item.name,
-								'',
-								Trees
-							)}
+								}}
+							>
+								<span class="block h-20"><MapArt map={item.id} /></span>
+								<span class="block px-4 py-2 font-semibold">{item.name}</span>
+							</button>
 						{/each}
 						{@render choice(
 							custom,
