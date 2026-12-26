@@ -75,7 +75,7 @@
 	/>
 </div>
 
-<ClassList classes={classes.engrams} {used}>
+<ClassList kind="engrams" classes={classes.engrams} {used}>
 	{#snippet tools(shown)}
 		{#if !disabled && shown.length > 0}
 			<Button variant="outline" size="sm" onclick={() => allow(namesOf(shown), true)}>

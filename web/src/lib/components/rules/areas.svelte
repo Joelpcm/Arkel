@@ -162,7 +162,7 @@
 	{/if}
 {/snippet}
 
-<ClassList classes={classes.areas} {used}>
+<ClassList kind="areas" classes={classes.areas} {used}>
 	{#snippet row(item)}
 		{@const name = item.class}
 		{@const replaced = areas.replace.has(name)}

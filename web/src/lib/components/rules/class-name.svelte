@@ -13,7 +13,11 @@
 				title={t('settings.changed')}
 			></span><span class="sr-only">({t('settings.changed')})</span>{/if}
 	</span>
-	<span class="block truncate font-mono text-[11px] text-muted-foreground/70">
-		{item.from ? `${item.from} · ` : ''}{item.class}
+	<span class="block truncate text-xs text-muted-foreground" title={item.class}>
+		{item.from}<span
+			class="hidden font-mono text-[11px] text-muted-foreground/80 group-hover/row:inline group-has-aria-expanded/row:inline group-data-search/list:inline"
+		>
+			{item.from ? ' · ' : ''}{item.class}
+		</span>&nbsp;
 	</span>
 </span>

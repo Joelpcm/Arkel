@@ -81,7 +81,7 @@
 	}
 </script>
 
-<ClassList classes={classes.items} {used} by="group" start="Resource">
+<ClassList kind="items" classes={classes.items} {used} by="group" start="Resource">
 	{#snippet row(item)}
 		{@const name = item.class}
 		{@const about = label(item)}

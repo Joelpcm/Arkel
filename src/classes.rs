@@ -189,6 +189,8 @@ fn names(text: &'static str) -> Names {
 static CREATURES: LazyLock<Names> = LazyLock::new(|| names(include_str!("names/creatures.txt")));
 /// Class and names.
 static CRATES: LazyLock<Names> = LazyLock::new(|| names(include_str!("names/crates.txt")));
+/// Spawn areas, without what all of them share.
+static AREAS: LazyLock<Names> = LazyLock::new(|| names(include_str!("names/areas.txt")));
 /// End of the class, shared by an item and its engram, and its names.
 static ITEMS: LazyLock<Names> = LazyLock::new(|| names(include_str!("names/items.txt")));
 
@@ -327,12 +329,20 @@ fn describe(path: &str) -> Option<(Kind, Class)> {
     }
     if stem.contains("DinoSpawnEntries") {
         let name = words(&stem.replace("DinoSpawnEntries", "_"));
-        let name = if name.is_empty() { words(stem) } else { name };
-        return Some((Kind::Areas, class(name, None, None, None)?));
+        let (name, es) = match AREAS.get(stem.trim_start_matches("DinoSpawnEntries").trim_start_matches('_')) {
+            Some((name, es)) => ((*name).to_owned(), es.map(str::to_owned)),
+            None if name.is_empty() => (words(stem), None),
+            None => (name, None),
+        };
+        return Some((Kind::Areas, class(name, es, None, None)?));
     }
     if ["SupplyCrate", "SupplyCreate", "ArtifactCrate"].iter().any(|part| stem.contains(part)) {
-        // Explosions, spawners and models are not crates.
-        if ["Explo", "Spawn", "Icon", "Destr", "Emitter", "Material"].iter().any(|part| stem.contains(part)) {
+        // Explosions, models, sounds and animations are not crates.
+        const PARTS: [&str; 10] =
+            ["Explo", "Spawn", "Icon", "Destr", "Emitter", "Material", "FlyBy", "BaseBP", "InventoryBP", "MT_"];
+        const ENDS: [&str; 10] =
+            ["_Idle", "_Land", "_Open", "_Physics", "_Skeleton", "_Layered", "_N", "_BC", "_BASE", "_Test"];
+        if PARTS.iter().any(|part| stem.contains(part)) || ENDS.iter().any(|end| stem.ends_with(end)) {
             return None;
         }
         let (name, es) = match CRATES.get(stem) {

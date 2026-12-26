@@ -56,7 +56,7 @@
 
 <Page>
 	{#if server}
-		<Header {server} />
+		<Header {server} compact={tab !== 'overview'} />
 
 		{#if operation}<OperationBar {operation} />{/if}
 		{#if server.failure && !operation}
