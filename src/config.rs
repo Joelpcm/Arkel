@@ -31,6 +31,8 @@ pub struct Config {
     /// Free disk needed to install the game: the download plus the staging
     /// copy SteamCMD makes.
     pub install_space: u64,
+    /// Another disk or a network share for copies, as the panel sees it.
+    pub backup_dir: Option<PathBuf>,
     /// Where Discord is; only tests change it.
     pub discord: String,
     /// Where CurseForge is; same.
@@ -72,6 +74,7 @@ impl Config {
             trust_proxy: flag("ARKEL_TRUST_PROXY"),
             game_user: Some(1000),
             install_space: 20 << 30,
+            backup_dir: var("ARKEL_BACKUP_DIR").map(PathBuf::from),
             discord: "https://discord.com".into(),
             curseforge: "https://api.curseforge.com".into(),
         })

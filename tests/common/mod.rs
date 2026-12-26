@@ -35,6 +35,8 @@ pub fn config(dir: &TempDir) -> Config {
         trust_proxy: false,
         game_user: None,
         install_space: 0,
+        // Not there until a test creates it.
+        backup_dir: Some(dir.path().join("elsewhere")),
         discord: format!("http://127.0.0.1:{}", free_port()),
         curseforge: format!("http://127.0.0.1:{}", free_port()),
     }

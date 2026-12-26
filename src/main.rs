@@ -1,5 +1,6 @@
 use arkel::{
-    api, app, auth, config::Config, crypto, db::Db, engine::Podman, events, mods, monitor, notify, tasks, update,
+    api, app, auth, config::Config, copies, crypto, db::Db, engine::Podman, events, mods, monitor, notify,
+    panel_backup, tasks, update,
 };
 use std::{net::SocketAddr, sync::Arc};
 use tracing_subscriber::EnvFilter;
@@ -8,6 +9,9 @@ use tracing_subscriber::EnvFilter;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::args().nth(1).as_deref() == Some("reset-password") {
         return reset_password(std::env::args().nth(2)).await;
+    }
+    if std::env::args().nth(1).as_deref() == Some("restore-panel") {
+        return restore_panel(std::env::args().nth(2));
     }
     // Used by the container health check: the image has no curl.
     if std::env::args().nth(1).as_deref() == Some("health") {
@@ -26,6 +30,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(tasks::run(app.clone()));
     tokio::spawn(update::run(app.clone()));
     tokio::spawn(mods::run(app.clone()));
+    tokio::spawn(copies::run(app.clone()));
     tokio::spawn(events::run(app.clone()));
     tokio::spawn(notify::run(app.clone()));
     if let Some(code) = app.setup_code.lock().as_deref() {
@@ -49,6 +54,27 @@ async fn reset_password(username: Option<String>) -> Result<(), Box<dyn std::err
     let password = crypto::new_password();
     auth::reset_password(&Db::open(&path)?, &username, &password).await.map_err(|error| error.to_string())?;
     println!("New password for {username}: {password}\nIts open sessions were closed.");
+    Ok(())
+}
+
+/// Bring back accounts and settings on a new machine, with the panel stopped.
+fn restore_panel(file: Option<String>) -> Result<(), Box<dyn std::error::Error>> {
+    let raw = std::fs::read(file.ok_or("usage: arkel restore-panel FILE")?)?;
+    let config = Config::from_env()?;
+    if std::net::TcpStream::connect(("127.0.0.1", config.listen.port())).is_ok() {
+        return Err("stop the panel first".into());
+    }
+    let mut password = String::new();
+    if panel_backup::is_sealed(&raw) {
+        eprint!("Recovery password: ");
+        std::io::stdin().read_line(&mut password)?;
+    }
+    let aside = panel_backup::restore(&config, &raw, password.trim_end_matches(['\r', '\n']))
+        .map_err(|error| error.to_string())?;
+    println!("Done. Start the panel and sign in with the same accounts.");
+    if let Some(aside) = aside {
+        println!("What was there before is in {}", aside.display());
+    }
     Ok(())
 }
 

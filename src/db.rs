@@ -136,6 +136,35 @@ const MIGRATIONS: &[&str] = &[
         PRIMARY KEY (server_id, at)
     ) WITHOUT ROWID;
     ",
+    // 9: other places for the backups
+    "
+    CREATE TABLE targets (
+        id         TEXT PRIMARY KEY,
+        name       TEXT NOT NULL,
+        place      TEXT NOT NULL, -- encrypted
+        enabled    INTEGER NOT NULL,
+        keep       INTEGER NOT NULL,
+        last_at    INTEGER,
+        last_error TEXT
+    );
+    -- What each place holds. An empty server is a copy of the panel. They
+    -- outlive the backup here: that is what they are for.
+    CREATE TABLE copies (
+        target_id  TEXT NOT NULL REFERENCES targets(id) ON DELETE CASCADE,
+        backup_id  TEXT NOT NULL,
+        server_id  TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        reason     TEXT NOT NULL,
+        size       INTEGER NOT NULL,
+        sha256     TEXT NOT NULL,
+        map        TEXT NOT NULL,
+        build      TEXT,
+        note       TEXT NOT NULL,
+        key        TEXT NOT NULL,
+        PRIMARY KEY (target_id, backup_id)
+    );
+    CREATE INDEX copies_server ON copies(server_id);
+    ",
 ];
 
 #[derive(Clone)]

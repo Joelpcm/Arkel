@@ -6,12 +6,14 @@ use crate::{
     auth::{User, audit},
     catalog::IniFile,
     error::Result,
+    mods,
     servers::{self, FileText},
 };
 use axum::{
     Json, Router,
     extract::{Path, Query},
-    routing::get,
+    http::StatusCode,
+    routing::{get, post},
 };
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -19,6 +21,7 @@ use std::collections::BTreeMap;
 pub fn routes() -> Router<App> {
     Router::new()
         .route("/servers/{id}/settings", get(read).patch(write))
+        .route("/servers/{id}/settings/copy", post(copy))
         .route("/servers/{id}/files/{file}", get(read_file).put(write_file))
 }
 
@@ -39,6 +42,34 @@ async fn write(
         changes.iter().map(|(key, value)| format!("{key}={}", value.as_deref().unwrap_or(""))).collect();
     audit(&app.db, Some(&user), "config.edit", Some(&id), &detail.join(", "));
     Ok(Json(servers::read_files(&app, &id)?.settings()))
+}
+
+#[derive(Deserialize)]
+struct Targets {
+    to: Vec<String>,
+    /// The list of mods too.
+    #[serde(default)]
+    mods: bool,
+}
+
+/// Leave other servers with the same settings as this one.
+async fn copy(app: Shared, user: User, Path(id): Path<String>, Body(body): Body<Targets>) -> Result<StatusCode> {
+    let source = authorize(&app, &user, "config.view", &id)?;
+    // All or nothing: check everything first.
+    for to in &body.to {
+        authorize(&app, &user, "config.edit", to)?;
+        if body.mods {
+            user.require_on("mods.edit", to)?;
+        }
+    }
+    for to in body.to.iter().filter(|to| **to != id) {
+        servers::copy_settings(&app, &id, to)?;
+        if body.mods {
+            mods::set(&app, to, source.config.mods.clone()).await?;
+        }
+        audit(&app.db, Some(&user), "config.copy", Some(to), &source.config.name);
+    }
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[derive(Deserialize)]

@@ -237,6 +237,14 @@ pub fn create(app: &App, server: &str, mut new: NewEvent) -> Result<GameEvent> {
     get(app, server, &id)
 }
 
+/// Give a server the events of another one. They start when they should.
+pub fn copy(app: &App, from: &str, to: &str) -> Result<()> {
+    for event in list(app, from)? {
+        create(app, to, event.new)?;
+    }
+    Ok(())
+}
+
 pub fn update(app: &App, server: &str, id: &str, mut new: NewEvent) -> Result<GameEvent> {
     get(app, server, id)?;
     new.check()?;

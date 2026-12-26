@@ -7,7 +7,7 @@ use crate::{
     catalog,
     error::Result,
     game, monitor, ops,
-    servers::{self, Change, New, Passwords, Server, View},
+    servers::{self, Change, Copy, New, Passwords, Server, View},
     update,
 };
 use axum::{
@@ -30,6 +30,7 @@ pub fn routes() -> Router<App> {
         .route("/operations", get(operations))
         .route("/servers", get(list).post(create))
         .route("/servers/{id}", get(show).patch(change).delete(remove))
+        .route("/servers/{id}/copy", post(copy))
         .route("/servers/{id}/passwords", get(passwords).put(set_passwords))
         .route("/servers/{id}/start", post(start))
         .route("/servers/{id}/stop", post(stop))
@@ -112,6 +113,30 @@ async fn create(app: Shared, user: User, Body(new): Body<New>) -> Result<(Status
     }
     let server = servers::create(&app, new)?;
     audit(&app.db, Some(&user), "server.create", Some(&server.id), &server.config.name);
+    Ok((StatusCode::CREATED, Json(servers::view(&app, &server))))
+}
+
+/// Make a server like this one.
+async fn copy(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Body(new): Body<Copy>,
+) -> Result<(StatusCode, Json<View>)> {
+    user.require("servers.create")?;
+    // It takes the passwords along.
+    let source = authorize(&app, &user, "config.edit", &id)?;
+    if source.config.cluster.is_some() && !new.world {
+        user.require("clusters.edit")?;
+    }
+    for (wanted, permission) in [(new.world, "backups.create"), (new.lists, "servers.edit"), (new.tasks, "tasks.edit")]
+    {
+        if wanted {
+            user.require_on(permission, &id)?;
+        }
+    }
+    let server = servers::copy(&app, &id, new)?;
+    audit(&app.db, Some(&user), "server.copy", Some(&server.id), &source.config.name);
     Ok((StatusCode::CREATED, Json(servers::view(&app, &server))))
 }
 

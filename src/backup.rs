@@ -149,6 +149,8 @@ pub fn delete_all(app: &App, server: &str) -> Result<()> {
         _ => {}
     }
     app.db.with(|c| c.execute("DELETE FROM backups WHERE server_id = ?1", [server]))?;
+    // The files in other places stay there, for whoever regrets it.
+    app.db.with(|c| c.execute("DELETE FROM copies WHERE server_id = ?1", [server]))?;
     Ok(())
 }
 
@@ -376,27 +378,35 @@ pub async fn make(app: &App, id: &str, reason: Reason, note: &str, progress: &Pr
         }
     };
     fs::rename(&partial, &target)?;
+    let backup = Backup { size, sha256, ..backup };
+    insert(app, &backup)?;
+    app.copying.notify_one();
+    if reason != Reason::Manual {
+        prune(app, id)?;
+    }
+    Ok(backup)
+}
+
+/// Note down a file that is already in its place.
+pub fn insert(app: &App, backup: &Backup) -> Result<()> {
     app.db.with(|c| {
         c.execute(
-            "INSERT INTO backups (id, server_id, created_at, reason, size, sha256, map, build, note)
+            "INSERT OR REPLACE INTO backups (id, server_id, created_at, reason, size, sha256, map, build, note)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             params![
                 backup.id,
-                id,
+                backup.server,
                 backup.created_at,
                 backup.reason,
-                size as i64,
-                sha256,
+                backup.size as i64,
+                backup.sha256,
                 backup.map,
                 backup.build,
                 backup.note
             ],
         )
     })?;
-    if reason != Reason::Manual {
-        prune(app, id)?;
-    }
-    Ok(Backup { size, sha256, ..backup })
+    Ok(())
 }
 
 /// Drop the oldest automatic backups. The ones made by hand stay.
@@ -593,6 +603,38 @@ where
     result
 }
 
+/// Open a backup after making sure that it is the one that was made.
+pub fn check_file(file: &Path, expected: &str) -> Result<File> {
+    let mut hash = Hashing { inner: io::sink(), hash: Sha256::new(), size: 0 };
+    let mut open = File::open(file).map_err(|_| Error::not_found("Backup file"))?;
+    io::copy(&mut open, &mut hash)?;
+    if hex::encode(hash.hash.finalize()) != expected {
+        return Err(Error::invalid("bad_archive", "The backup file is damaged"));
+    }
+    Ok(open)
+}
+
+/// Put the world of a server in another one that is stopped.
+pub async fn copy_world_to(app: &App, from: &Server, to: &Server, progress: &Progress) -> Result<()> {
+    if app.live.with(&from.id, |live| live.ready_at.is_some() && live.phase == crate::live::Phase::Running) {
+        progress.step("save");
+        servers::save_world(app, &from.id).await?;
+    }
+    let _one = app.backing_up.lock().await;
+    progress.step("backup");
+    let (app, from, to, progress) = (app.clone(), from.clone(), to.clone(), progress.clone());
+    tokio::task::spawn_blocking(move || {
+        let folder = folder(&app, &to.id);
+        fs::create_dir_all(&folder)?;
+        let work = tempfile::Builder::new().prefix("copying-").tempdir_in(folder)?;
+        let file = work.path().join("world.zip");
+        build(&app, &from, &file, &progress)?;
+        progress.step("restore");
+        apply_backup(&app, &to, &mut open(&file)?, false, &progress)
+    })
+    .await?
+}
+
 pub fn restore(app: &App, id: &str, backup: &str, settings: bool) -> Result<Operation> {
     let backup = get(app, id, backup)?;
     let (owned, server) = (app.clone(), id.to_owned());
@@ -601,16 +643,7 @@ pub fn restore(app: &App, id: &str, backup: &str, settings: bool) -> Result<Oper
         let file = path(&owned, &backup);
         let expected = backup.sha256.clone();
         // The backup made before restoring could push this one out.
-        let held = tokio::task::spawn_blocking(move || -> Result<File> {
-            let mut hash = Hashing { inner: io::sink(), hash: Sha256::new(), size: 0 };
-            let mut open = File::open(&file).map_err(|_| Error::not_found("Backup file"))?;
-            io::copy(&mut open, &mut hash)?;
-            if hex::encode(hash.hash.finalize()) != expected {
-                return Err(Error::invalid("bad_archive", "The backup file is damaged"));
-            }
-            Ok(open)
-        })
-        .await??;
+        let held = tokio::task::spawn_blocking(move || check_file(&file, &expected)).await??;
         let work = move |app: App, server: Server, progress: Progress| {
             use std::os::fd::AsRawFd;
             let mut archive = open(Path::new(&format!("/proc/self/fd/{}", held.as_raw_fd())))?;
@@ -643,7 +676,7 @@ fn apply_backup(app: &App, server: &Server, archive: &mut Archive, settings: boo
 }
 
 /// Use other INI files, keeping this server's passwords, name and ports.
-fn apply_settings(app: &App, server: &Server, user: Option<Ini>, game: Option<Ini>) -> Result<()> {
+pub fn apply_settings(app: &App, server: &Server, user: Option<Ini>, game: Option<Ini>) -> Result<()> {
     let mut content: Files = servers::read_files(app, &server.id)?;
     if let Some(mut user) = user {
         servers::keep_secrets(&content.user, &mut user);
