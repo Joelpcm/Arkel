@@ -23,6 +23,7 @@ pub fn routes() -> Router<App> {
     Router::new()
         .route("/servers/{id}/command", post(command))
         .route("/servers/{id}/save", post(save))
+        .route("/servers/{id}/wipe-dinos", post(wipe_dinos))
         .route("/servers/{id}/log", get(log))
 }
 
@@ -49,6 +50,13 @@ async fn save(app: Shared, user: User, Path(id): Path<String>) -> Result<(Status
     })?;
     audit(&app.db, Some(&user), "server.save", Some(&id), "");
     Ok((StatusCode::ACCEPTED, Json(operation)))
+}
+
+async fn wipe_dinos(app: Shared, user: User, Path(id): Path<String>) -> Result<StatusCode> {
+    authorize(&app, &user, "console.command", &id)?;
+    servers::wipe_dinos(&app, &id).await?;
+    audit(&app.db, Some(&user), "server.wipe_dinos", Some(&id), "");
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn log(app: Shared, user: User, Path(id): Path<String>) -> Result<Response> {

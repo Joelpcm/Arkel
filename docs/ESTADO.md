@@ -17,7 +17,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 8. Usuarios, permisos y auditoría | Terminada |
 | 9. Acabado | Terminada |
 | 10. Mods | Terminada |
-| 11. Extra | En curso |
+| 11. Extra | Terminada |
 
 ## Sin verificar
 
@@ -31,6 +31,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Un viaje real entre dos mapas de un clúster: necesita dos mapas a la vez (unos 22 GB de memoria; aquí hay 18) y un jugador.
 - CurseForge de verdad: falta la clave. Probado contra uno simulado; el real solo respondió rechazando una clave falsa. Puede que no acepte claves de terceros para ASA; entonces los mods se añaden por número.
 - Actualizar un mod real a una versión nueva y un mapa de mod real (probados con el juego simulado).
+- El anuncio de un evento en el chat con jugadores reales (pasa la prueba automática).
+- El resultado de la CI en GitHub: desde aquí no hay acceso a la API del repositorio.
 
 ## Dudas para el usuario
 
@@ -127,6 +129,17 @@ Probado con ASA real y red `host`: instalar desde cero (4 min; imágenes de 1,04
 - Si el juego dice que un mod no se pudo instalar, el error lo nombra en vez de mostrar «código 10».
 
 Probado con ASA real: un mod existente se descarga y carga (mapa listo en 65 s) y uno inexistente cierra el mapa con su explicación.
+
+## Decisiones de la fase 11
+
+- Un evento es una capa que se añade al arrancar el mapa; ni la configuración del servidor ni sus copias cambian.
+- Empezar y acabar reinicia el mapa. ASA tiene una configuración dinámica por URL que evitaría el reinicio, pero obligaría a publicar una dirección para el juego y no se puede comprobar desde fuera que la aplicó.
+- Si el servidor está parado, el evento no lo arranca.
+- Un evento activo no se borra: primero se desactiva, y así el reinicio lo quita.
+- Crear eventos exige permiso para tareas, configuración y encendido.
+- Las tareas solo se repiten cada pocos minutos si son mensajes u órdenes.
+
+Probado con ASA real: renovar los dinos salvajes, y un evento que empieza (experiencia de 3 a 6, reinicio de 63 s) y termina solo (vuelve a 3).
 
 ## Entorno de desarrollo (CT 800)
 

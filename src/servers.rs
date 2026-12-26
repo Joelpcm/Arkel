@@ -8,7 +8,7 @@ use crate::{
     db::now,
     engine::{Mount, ServerSpec},
     error::{Error, Result},
-    files, game,
+    events, files, game,
     ini::{self, Ini},
     live::{Event, Failure, Phase},
     mods,
@@ -105,6 +105,8 @@ pub struct View {
     pub memory: Option<u64>,
     /// The running map still uses an older configuration.
     pub needs_restart: bool,
+    /// Names of the active events.
+    pub events: Vec<String>,
     pub failure: Option<Failure>,
 }
 
@@ -593,7 +595,8 @@ fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
         mount(base.join("mods"), "/ark/server/ShooterGame/Binaries/Win64/ShooterGame", false),
     ];
     let args = arguments(&server.config);
-    let content = read_files(app, &server.id)?;
+    let mut content = read_files(app, &server.id)?;
+    events::apply(app, &server.id, &mut content)?;
     let everything = format!("{args:?}{mounts:?}{}{}", content.user.render(), content.game.render());
     Ok(ServerSpec {
         id: server.id.clone(),
@@ -607,6 +610,7 @@ fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
 
 pub fn view(app: &App, server: &Server) -> View {
     let current = spec(app, server).map(|spec| spec.fingerprint).unwrap_or_default();
+    let events = events::names(app, &server.id);
     app.live.with(&server.id, |live| {
         let up = matches!(live.phase, Phase::Starting | Phase::Running | Phase::Stopping);
         View {
@@ -622,6 +626,7 @@ pub fn view(app: &App, server: &Server) -> View {
             cpu: live.usage.filter(|_| up).map(|usage| (usage.cpu_percent * 10.0).round() / 10.0),
             memory: live.usage.filter(|_| up).map(|usage| usage.memory),
             needs_restart: up && current != live.fingerprint,
+            events,
             failure: live.failure.clone(),
         }
     })
@@ -656,6 +661,7 @@ fn install_config(app: &App, server: &Server) -> Result<()> {
         files::own(app, &path)?;
     }
     let mut content = read_files(app, &server.id)?;
+    events::apply(app, &server.id, &mut content)?;
     enforce(&server.config, &mut content);
     for file in IniFile::ALL {
         let path = target.join(file.name());
@@ -770,6 +776,8 @@ pub enum Why {
     Stop,
     Restart,
     Update,
+    /// To start or end an event.
+    Event,
 }
 
 pub fn check_minutes(minutes: u32) -> Result<()> {
@@ -790,6 +798,8 @@ fn warning(why: Why, language: &str, seconds: i64) -> String {
         (Why::Restart, false) => format!("El servidor se reiniciará en {time}."),
         (Why::Restart, true) => format!("The server will restart in {time}."),
         (Why::Update, false) => format!("El servidor se cerrará en {time} para actualizarse."),
+        (Why::Event, false) => format!("El servidor se reiniciará en {time} por un evento."),
+        (Why::Event, true) => format!("The server will restart in {time} for an event."),
         (Why::Update, true) => format!("The server will close in {time} to update."),
     }
 }
@@ -863,11 +873,15 @@ pub fn stop(app: &App, id: &str, minutes: u32) -> Result<Operation> {
 }
 
 pub fn restart(app: &App, id: &str, minutes: u32) -> Result<Operation> {
+    restart_for(app, id, minutes, Why::Restart)
+}
+
+pub fn restart_for(app: &App, id: &str, minutes: u32, why: Why) -> Result<Operation> {
     check_minutes(minutes)?;
     let (owned, id) = (app.clone(), id.to_owned());
     let server = id.clone();
     ops::start(app, "restart", Some(&server), |progress| async move {
-        warn(&owned, &id, Why::Restart, minutes, &progress).await?;
+        warn(&owned, &id, why, minutes, &progress).await?;
         pause(&owned, &id, &progress).await?;
         start_now(&owned, &id, &progress).await
     })
@@ -936,6 +950,17 @@ pub async fn command(app: &App, id: &str, text: &str) -> Result<String> {
     app.live.with(id, |live| live.players_at = 0);
     app.live.wake();
     Ok(answer)
+}
+
+/// Remove the wild dinos, so that new ones appear. Tamed ones stay.
+pub async fn wipe_dinos(app: &App, id: &str) -> Result<()> {
+    let text = match get(app, id)?.config.language.as_str() {
+        "en" => "Wild dinos are being renewed. Tamed ones are safe.",
+        _ => "Se renuevan los dinos salvajes. Los domados no se tocan.",
+    };
+    command(app, id, &format!("ServerChat {text}")).await?;
+    command(app, id, "DestroyWildDinos").await?;
+    Ok(())
 }
 
 pub async fn rcon_command(app: &App, server: &Server, text: &str, limit: Duration) -> Result<String> {

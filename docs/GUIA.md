@@ -27,6 +27,14 @@ Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`
 
 Todos los mapas comparten la instalación, así que actualizar los cierra todos a la vez y los vuelve a abrir. Los jugadores con el juego actualizado no pueden entrar hasta que el servidor también lo esté. En *Ajustes* puedes dejarlo automático y elegir a qué hora.
 
+## Tareas y eventos
+
+- Una **tarea** hace algo a su hora: copia, reinicio, mensaje en el chat (también cada pocos minutos), renovar los dinos salvajes o cualquier orden.
+- Un **evento** pone multiplicadores y los quita solo: cada semana (de viernes a lunes, por ejemplo) o una vez entre dos fechas. Multiplica lo que ya tiene el servidor y no cambia tu configuración.
+- El mapa se reinicia al empezar y al acabar un evento, porque ARK solo lee los multiplicadores al arrancar. La cuenta atrás empieza antes, para que el reinicio caiga a la hora. Si cancelas ese reinicio, el cambio queda para el siguiente arranque.
+- Con varios eventos a la vez cuenta el mayor multiplicador de cada cosa.
+- **Renovar los dinos salvajes** (menú ⋮ del servidor) los borra para que aparezcan otros, también los que alguien esté domando. Los domados no se tocan.
+
 ## Clústeres
 
 Un clúster une mapas para llevar personajes, objetos y dinos de uno a otro desde un obelisco. Para viajar tienen que estar encendidos los dos, y cada uno usa su memoria. Lo que un jugador ha subido y no ha recogido no entra en las copias.

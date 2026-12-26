@@ -27,6 +27,8 @@ pub enum Kind {
     Update,
     /// A backup or an update failed.
     Failed,
+    /// A multiplier event starts or ends.
+    Event,
     Join,
     Leave,
 }
@@ -39,7 +41,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { events: vec![Kind::Down, Kind::Update, Kind::Failed, Kind::Join], language: "es".into() }
+        Self { events: vec![Kind::Down, Kind::Update, Kind::Failed, Kind::Event, Kind::Join], language: "es".into() }
     }
 }
 
@@ -184,6 +186,12 @@ pub fn operation(app: &App, operation: &Operation) {
         ),
         _ => {}
     }
+}
+
+pub fn event(app: &App, server: &str, event: &str, on: bool) {
+    let (name, event) = (name(app, server), plain(event));
+    let (es, en) = if on { ("Empieza", "is starting") } else { ("Termina", "is ending") };
+    send(app, Kind::Event, format!("🎉 {es} **{event}** en **{name}**"), format!("🎉 **{event}** {en} on **{name}**"));
 }
 
 pub fn player(app: &App, server: &str, who: &str, joined: bool) {

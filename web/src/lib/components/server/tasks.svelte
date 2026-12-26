@@ -44,6 +44,7 @@
 		const schedule = fromCron(task.schedule);
 		if (!schedule) return task.schedule;
 		const { kind, every, hour, minute, days } = schedule;
+		if (kind === 'minutes') return t('tasks.on_minutes', { count: every });
 		if (kind === 'hourly') {
 			const hours = every === 1 ? t('tasks.hour_one') : t('tasks.hours', { count: every });
 			return t('tasks.on_hourly', { hours });

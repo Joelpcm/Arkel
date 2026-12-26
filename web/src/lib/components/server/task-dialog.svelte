@@ -5,6 +5,7 @@
 	import { COMMANDS } from '$lib/commands';
 	import Field from '$lib/components/field.svelte';
 	import Pick from '$lib/components/pick.svelte';
+	import TimePick from '$lib/components/time-pick.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import WarnField from '$lib/components/warn-field.svelte';
 	import * as Dialog from '$lib/components/ui/dialog';
@@ -12,7 +13,15 @@
 	import { Label } from '$lib/components/ui/label';
 	import { language, t } from '$lib/i18n';
 	import { attempt } from '$lib/live.svelte';
-	import { dayName, EVERY, fromCron, toCron, type Schedule } from '$lib/schedule';
+	import {
+		dayName,
+		DAYS,
+		EVERY,
+		EVERY_MINUTES,
+		fromCron,
+		toCron,
+		type Schedule
+	} from '$lib/schedule';
 
 	let {
 		server,
@@ -27,6 +36,7 @@
 			['stop', 'servers.power'],
 			['start', 'servers.power'],
 			['message', 'console.command'],
+			['wipe_dinos', 'console.command'],
 			['command', 'console.command']
 		] as const
 	).filter(([, permission]) => can(permission, server.id));
@@ -34,11 +44,8 @@
 		if (kind === 'stop' || kind === 'restart') return { kind, minutes: 10 };
 		if (kind === 'message') return { kind, text: '' };
 		if (kind === 'command') return { kind, command: '' };
-		return { kind: kind as 'backup' | 'start' };
+		return { kind: kind as 'backup' | 'start' | 'wipe_dinos' };
 	}
-	/** Monday first. */
-	const DAYS = [1, 2, 3, 4, 5, 6, 0];
-
 	// The dialog opens again for each task.
 	// svelte-ignore state_referenced_locally
 	let action = $state<Action>(task ? { ...task.action } : blank(KINDS[0]?.[0] ?? 'backup'));
@@ -49,16 +56,19 @@
 	// svelte-ignore state_referenced_locally
 	const timezone = task?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-	const two = (value: number) => ({
-		value: String(value),
-		label: String(value).padStart(2, '0')
-	});
-	const hours = Array.from({ length: 24 }, (_, hour) => two(hour));
-	let minutes = $derived(
-		[...new Set([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, schedule.minute])]
-			.sort((a, b) => a - b)
-			.map(two)
-	);
+	/** Only what is quick to do is worth repeating every few minutes. */
+	let quick = $derived(action.kind === 'message' || action.kind === 'command');
+	let repeats = $derived<Schedule['kind'][]>([
+		'daily',
+		'weekly',
+		'hourly',
+		...(quick ? (['minutes'] as const) : [])
+	]);
+
+	function choose(kind: string) {
+		action = blank(kind);
+		if (schedule.kind === 'minutes' && !quick) schedule.kind = 'daily';
+	}
 
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
@@ -82,7 +92,7 @@
 			<Field id="action" label={t('tasks.action')} help={t(`action.${action.kind}_help`)}>
 				<Pick
 					id="action"
-					bind:value={() => action.kind, (kind) => (action = blank(kind))}
+					bind:value={() => action.kind, choose}
 					options={KINDS.map(([kind]) => ({ value: kind, label: t(`action.${kind}`) }))}
 				/>
 			</Field>
@@ -112,8 +122,14 @@
 			<Field id="when" label={t('tasks.when')}>
 				<Pick
 					id="when"
-					bind:value={() => schedule.kind, (kind) => (schedule.kind = kind as Schedule['kind'])}
-					options={(['daily', 'weekly', 'hourly'] as const).map((kind) => ({
+					bind:value={
+						() => schedule.kind,
+						(kind) => {
+							schedule.kind = kind as Schedule['kind'];
+							schedule.every = kind === 'minutes' ? 30 : 6;
+						}
+					}
+					options={repeats.map((kind) => ({
 						value: kind,
 						label: t(`tasks.${kind}`)
 					}))}
@@ -127,6 +143,17 @@
 						options={EVERY.map((count) => ({
 							value: String(count),
 							label: count === 1 ? t('tasks.hour_one') : t('tasks.hours', { count })
+						}))}
+					/>
+				</Field>
+			{:else if schedule.kind === 'minutes'}
+				<Field id="every" label={t('tasks.every')}>
+					<Pick
+						id="every"
+						bind:value={() => String(schedule.every), (value) => (schedule.every = Number(value))}
+						options={EVERY_MINUTES.map((count) => ({
+							value: String(count),
+							label: t('tasks.minute_count', { count })
 						}))}
 					/>
 				</Field>
@@ -156,24 +183,7 @@
 				{/if}
 				<div class="space-y-2">
 					<Label for="hour">{t('tasks.at')}</Label>
-					<div class="flex items-center gap-2">
-						<Pick
-							id="hour"
-							class="w-24"
-							label={t('tasks.hour')}
-							bind:value={() => String(schedule.hour), (value) => (schedule.hour = Number(value))}
-							options={hours}
-						/>
-						<span aria-hidden="true">:</span>
-						<Pick
-							class="w-24"
-							label={t('tasks.minute')}
-							bind:value={
-								() => String(schedule.minute), (value) => (schedule.minute = Number(value))
-							}
-							options={minutes}
-						/>
-					</div>
+					<TimePick id="hour" bind:hour={schedule.hour} bind:minute={schedule.minute} />
 					<p class="text-xs text-muted-foreground">
 						{t('tasks.timezone', { zone: timezone.replace('_', ' ') })}
 					</p>

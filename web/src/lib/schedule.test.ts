@@ -2,13 +2,19 @@ import { expect, test } from 'vitest';
 import { dayName, fromCron, toCron } from './schedule';
 
 test('schedules survive the round trip', () => {
-	for (const cron of ['0 * * * *', '30 */6 * * *', '15 5 * * *', '0 22 * * 0,5,6']) {
+	for (const cron of [
+		'*/15 * * * *',
+		'0 * * * *',
+		'30 */6 * * *',
+		'15 5 * * *',
+		'0 22 * * 0,5,6'
+	]) {
 		expect(toCron(fromCron(cron)!)).toBe(cron);
 	}
 });
 
 test('other expressions are left alone', () => {
-	for (const cron of ['*/5 * * * *', '0 */5 * * *', '0 0 1 * *', '0 0 * * 1-5']) {
+	for (const cron of ['*/7 * * * *', '0 */5 * * *', '0 0 1 * *', '0 0 * * 1-5']) {
 		expect(fromCron(cron)).toBeNull();
 	}
 });

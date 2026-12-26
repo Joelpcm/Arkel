@@ -20,6 +20,7 @@ Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser.
 - **Safe shutdown**: a map is not stopped until the game confirms that it has saved.
 - **Backups** by hand, scheduled and before every delicate change, restored with one click. Import saves from another server or from single player.
 - **Updates** by hand or automatic, with a countdown in the chat, a backup first and a restart.
+- **Events** with multipliers that come and go by themselves, and scheduled tasks: backups, restarts, messages, wild dino renewal.
 - **Mods** from CurseForge and modded maps: search, sort and update.
 - **Clusters** to travel between maps.
 - **Watchdog**: brings crashed maps back and tells you on Discord.

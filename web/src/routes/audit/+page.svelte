@@ -21,6 +21,7 @@
 		'mods',
 		'backup',
 		'task',
+		'event',
 		'cluster',
 		'game',
 		'operation',

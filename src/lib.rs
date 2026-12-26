@@ -11,6 +11,7 @@ pub mod crypto;
 pub mod db;
 pub mod engine;
 pub mod error;
+pub mod events;
 pub mod files;
 pub mod game;
 pub mod ini;

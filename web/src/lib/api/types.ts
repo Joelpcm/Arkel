@@ -44,6 +44,8 @@ export interface Server {
 	cpu: number | null;
 	memory: number | null;
 	needs_restart: boolean;
+	/** Names of the active events. */
+	events: string[];
 	failure: Failure | null;
 }
 
@@ -128,7 +130,7 @@ export interface Upload {
 }
 
 export type Action =
-	| { kind: 'backup' | 'start' }
+	| { kind: 'backup' | 'start' | 'wipe_dinos' }
 	| { kind: 'stop' | 'restart'; minutes: number }
 	| { kind: 'message'; text: string }
 	| { kind: 'command'; command: string };
@@ -145,7 +147,35 @@ export interface Task {
 	last_error: string | null;
 }
 
-export type NoticeKind = 'down' | 'update' | 'failed' | 'join' | 'leave';
+export type Effect = 'xp' | 'harvest' | 'taming' | 'breeding';
+
+export interface NewGameEvent {
+	name: string;
+	/** How many times better each thing is. */
+	effects: Partial<Record<Effect, number>>;
+	when:
+		| {
+				kind: 'weekly';
+				/** 0 is Sunday; times are minutes of the day. */
+				start_day: number;
+				start: number;
+				end_day: number;
+				end: number;
+				timezone: string;
+		  }
+		| { kind: 'once'; start: number; end: number };
+	minutes: number;
+	enabled: boolean;
+}
+
+export interface GameEvent extends NewGameEvent {
+	id: string;
+	active: boolean;
+	/** When it starts or, if it is active, when it ends. */
+	next_at: number | null;
+}
+
+export type NoticeKind = 'down' | 'update' | 'failed' | 'event' | 'join' | 'leave';
 
 export interface PanelSettings {
 	updates: {
