@@ -11,6 +11,7 @@ pub mod config;
 pub mod copies;
 pub mod crypto;
 pub mod db;
+pub mod disk;
 pub mod engine;
 pub mod error;
 pub mod events;

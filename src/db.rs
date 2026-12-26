@@ -213,6 +213,10 @@ const MIGRATIONS: &[&str] = &[
         data   TEXT NOT NULL -- JSON
     );
     ",
+    // 14: a notice that did not exist when the others were chosen
+    "
+    UPDATE settings SET value = json_insert(value, '$.events[#]', 'disk') WHERE key = 'discord';
+    ",
 ];
 
 #[derive(Clone)]

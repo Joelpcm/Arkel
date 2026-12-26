@@ -6,6 +6,7 @@
 	import { goto } from '$app/navigation';
 	import {
 		CircleUser,
+		HardDrive,
 		House,
 		Lock,
 		LogOut,
@@ -31,6 +32,7 @@
 	import { PHASE_COLOR } from '$lib/components/status';
 	import { can, loadSession, logout, session } from '$lib/auth.svelte';
 	import { connect, disconnect, live } from '$lib/live.svelte';
+	import { bytes } from '$lib/format';
 	import { t } from '$lib/i18n';
 
 	let { children } = $props();
@@ -39,6 +41,7 @@
 		'/users': 'users.manage',
 		'/audit': 'audit.view',
 		'/settings': 'settings.manage',
+		'/disk': 'settings.manage',
 		'/servers/new': 'servers.create'
 	};
 	let allowed = $derived.by(() => {
@@ -201,6 +204,18 @@
 					role="alert"
 				>
 					<TriangleAlert class="h-4 w-4 shrink-0" />{t('live.no_engine')}
+				</p>
+			{:else if live.game && live.game.disk !== 'fine' && can('settings.manage') && page.url.pathname !== '/disk'}
+				<p
+					class="flex flex-wrap items-center justify-center gap-x-2 p-2 text-sm {live.game.disk ===
+					'critical'
+						? 'bg-red-500/15 text-red-700 dark:text-red-400'
+						: 'bg-amber-500/15 text-amber-700 dark:text-amber-400'}"
+					role="status"
+				>
+					<HardDrive class="h-4 w-4 shrink-0" />
+					{t(`disk.${live.game.disk}`, { free: bytes(live.game.disk_free) })}
+					<a class="font-medium underline" href="/disk">{t('disk.see')}</a>
 				</p>
 			{/if}
 			{#if allowed}

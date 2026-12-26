@@ -2,6 +2,7 @@
 
 use crate::{
     app::App,
+    disk::Level,
     error::{Error, Result},
     live::Failure,
     ops::Operation,
@@ -27,6 +28,8 @@ pub enum Kind {
     Update,
     /// A backup or an update failed.
     Failed,
+    /// The disk is filling up.
+    Disk,
     /// A multiplier event starts or ends.
     Event,
     Join,
@@ -41,7 +44,10 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { events: vec![Kind::Down, Kind::Update, Kind::Failed, Kind::Event, Kind::Join], language: "es".into() }
+        Self {
+            events: vec![Kind::Down, Kind::Update, Kind::Failed, Kind::Disk, Kind::Event, Kind::Join],
+            language: "es".into(),
+        }
     }
 }
 
@@ -186,6 +192,18 @@ pub fn operation(app: &App, operation: &Operation) {
         ),
         _ => {}
     }
+}
+
+pub fn disk(app: &App, level: Level, free: u64) {
+    let gb = format!("{:.1}", free as f64 / f64::from(1 << 30));
+    let (es, en) = match level {
+        Level::Critical => (
+            "🔴 Casi no queda sitio en el disco: {} GB. Las copias fallan y pronto el juego no podrá guardar.",
+            "🔴 The disk is almost full: {} GB left. Backups fail and soon the game will not be able to save.",
+        ),
+        _ => ("🟠 Queda poco sitio en el disco: {} GB.", "🟠 The disk is filling up: {} GB left."),
+    };
+    send(app, Kind::Disk, es.replace("{}", &gb.replace('.', ",")), en.replace("{}", &gb));
 }
 
 pub fn copy_failed(app: &App, place: &str) {

@@ -80,7 +80,9 @@
 					label={t('dashboard.disk')}
 					value={bytes(game.disk_free)}
 					detail={t('dashboard.disk_detail')}
-					tone={game.disk_free < 10 * 1024 ** 3 ? 'red' : 'teal'}
+					tone={{ fine: 'teal', low: 'amber', critical: 'red' }[game.disk] as
+						'teal' | 'amber' | 'red'}
+					href={can('settings.manage') ? '/disk' : undefined}
 				/>
 			{/if}
 		</div>

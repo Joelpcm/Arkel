@@ -30,7 +30,7 @@ Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser.
 - **Mods** from CurseForge and modded maps: search, sort and update.
 - **Clusters** to travel between maps, with messages, backups and settings for all of them at once.
 - **Duplicate a server**, with or without its world.
-- **Watchdog**: brings crashed maps back and tells you on Discord.
+- **Watchdog**: brings crashed maps back and tells you on Discord. It also warns before the disk fills up and shows what takes it.
 - **Users and roles**, for the whole panel or for a single server, with two-step verification and an activity log.
 - In Spanish and English, and made for phones too.
 

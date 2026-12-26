@@ -125,6 +125,12 @@ En *Ajustes → Página para tus amigos* activas un enlace que se abre sin cuent
 - Quien tenga el enlace puede verla. Si se te escapa, **Cambiar el enlace** deja el viejo sin servicio.
 - Tus amigos tienen que poder llegar al panel. Para no abrirlo entero, el proxy puede dejar pasar [solo esta página](INSTALL.md#solo-la-página-para-amigos).
 
+## Disco
+
+Pulsa *Disco libre* en el panel para ver qué ocupa cada servidor: su partida, sus mods y sus copias. Ahí eliges con cuánto sitio quieres que te avise (10 GB si no cambias nada): sale una franja arriba en todas las páginas y, si lo tienes activado, un mensaje en Discord. Avisa otra vez cuando casi no queda nada.
+
+Con el disco lleno las copias fallan y el juego no puede guardar. El panel no cierra un mapa que no ha podido guardar: haz sitio y vuelve a intentarlo.
+
 ## Problemas frecuentes
 
 **He olvidado la contraseña.** En la máquina, con el usuario del panel: `podman exec arkel arkel reset-password TU_USUARIO`. Muestra una nueva.

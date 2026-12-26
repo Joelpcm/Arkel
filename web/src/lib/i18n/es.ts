@@ -1452,5 +1452,29 @@ export const es = {
 	'status.next_stop': 'Se cierra dentro de {time} ({date})',
 	'status.next_restart': 'Próximo reinicio dentro de {time} ({date})',
 	'audit.settings.status': 'cambió la página para amigos',
-	'audit.settings.status_link': 'cambió el enlace de la página para amigos'
+	'audit.settings.status_link': 'cambió el enlace de la página para amigos',
+
+	'notice.disk': 'Queda poco sitio en el disco',
+	'audit.settings.disk': 'cambió el aviso de poco disco',
+	'disk.low': 'Queda poco sitio en el disco: {free}.',
+	'disk.critical':
+		'Casi no queda sitio en el disco: {free}. Las copias fallan y pronto el juego no podrá guardar.',
+	'disk.see': 'Ver qué ocupa',
+	'disk.title': 'Disco',
+	'disk.text': 'Quedan {free} libres de {total}.',
+	'disk.game': 'El juego',
+	'disk.worlds': 'partida {size}',
+	'disk.mods': 'mods {size}',
+	'disk.backups': 'copias {size}',
+	'disk.other': 'Todo lo demás',
+	'disk.other_help': 'El sistema, la imagen de Podman y otros programas de esta máquina.',
+	'disk.tip':
+		'Lo que más se nota es conservar menos copias: se elige en la pestaña Copias de cada servidor. También puedes enviarlas a otro sitio en Ajustes.',
+	'disk.warn': 'Avisar cuando quede menos de',
+	'disk.warn_help':
+		'Sale un aviso en el panel y, si está activado, en Discord. Una copia necesita sitio para la partida entera y actualizar ARK, unos {size}.',
+
+	'disk.notice': 'Aviso',
+
+	'disk.what': 'Qué ocupa'
 };

@@ -71,6 +71,7 @@ export interface Game {
 	/** Podman's version, or null when it does not answer. */
 	engine: string | null;
 	disk_free: number;
+	disk: 'fine' | 'low' | 'critical';
 	memory_total: number;
 	memory_free: number;
 }
@@ -270,7 +271,16 @@ export interface GameEvent extends NewGameEvent {
 	next_at: number | null;
 }
 
-export type NoticeKind = 'down' | 'update' | 'failed' | 'event' | 'join' | 'leave';
+export type NoticeKind = 'down' | 'update' | 'failed' | 'disk' | 'event' | 'join' | 'leave';
+
+/** What takes the disk, in bytes. */
+export interface DiskUsage {
+	free: number;
+	total: number;
+	game: number;
+	servers: { server: string; name: string; world: number; mods: number; backups: number }[];
+	other: number;
+}
 
 export interface PanelSettings {
 	updates: {
@@ -281,6 +291,7 @@ export interface PanelSettings {
 		timezone: string;
 	};
 	discord: { configured: boolean; events: NoticeKind[]; language: 'es' | 'en' };
+	disk: { warn_gb: number };
 	/** Whether there is a CurseForge key. */
 	curseforge: boolean;
 	/** The page for people without an account. */

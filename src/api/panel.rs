@@ -4,8 +4,9 @@ use super::{Body, Shared};
 use crate::{
     app::App,
     auth::{User, audit},
+    disk,
     error::{Error, Result},
-    mods, notify,
+    game, mods, notify,
     status::{self, Shown},
     update,
 };
@@ -24,6 +25,8 @@ pub fn routes() -> Router<App> {
         .route("/settings/discord", put(set_discord))
         .route("/settings/curseforge", put(set_curseforge))
         .route("/settings/discord/test", post(test_discord))
+        .route("/settings/disk", put(set_disk))
+        .route("/disk", get(disk_usage))
         .route("/settings/status", put(set_status))
         .route("/settings/status/link", post(renew_link))
         .route("/status/{link}", get(public_status))
@@ -41,6 +44,7 @@ struct Discord {
 struct Settings {
     updates: update::Settings,
     discord: Discord,
+    disk: disk::Settings,
     /// Whether there is a key: it is never sent back.
     curseforge: bool,
     status: status::Settings,
@@ -52,6 +56,7 @@ async fn show(app: Shared, user: User) -> Result<Json<Settings>> {
     Ok(Json(Settings {
         updates: update::settings(&app)?,
         discord,
+        disk: disk::settings(&app)?,
         curseforge: mods::configured(&app)?,
         status: status::settings(&app)?,
     }))
@@ -80,6 +85,19 @@ async fn set_discord(app: Shared, user: User, Body(new): Body<NewDiscord>) -> Re
     notify::save(&app, &new.settings, new.webhook.as_deref())?;
     audit(&app.db, Some(&user), "settings.discord", None, "");
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn set_disk(app: Shared, user: User, Body(new): Body<disk::Settings>) -> Result<StatusCode> {
+    user.require("settings.manage")?;
+    disk::save(&app, &new)?;
+    game::announce(&app).await;
+    audit(&app.db, Some(&user), "settings.disk", None, "");
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn disk_usage(app: Shared, user: User) -> Result<Json<disk::Usage>> {
+    user.require("settings.manage")?;
+    Ok(Json(disk::usage(&app).await?))
 }
 
 async fn test_discord(app: Shared, user: User) -> Result<StatusCode> {

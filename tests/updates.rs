@@ -1,11 +1,10 @@
 mod common;
 
-use arkel::{notify, tasks, update};
-use common::{Client, Panel, code, create, finished, panel, until};
-use parking_lot::Mutex;
+use arkel::{tasks, update};
+use common::{Client, code, create, discord, finished, panel, until};
 use reqwest::{Method, StatusCode};
 use serde_json::{Value, json};
-use std::{sync::Arc, time::Duration};
+use std::time::Duration;
 
 async fn started(client: &Client, name: &str) -> String {
     let id = create(client, json!({ "name": name, "map": "TheIsland", "max_players": 5 })).await;
@@ -26,21 +25,6 @@ async fn update_ended(client: &Client) -> Value {
         tokio::time::sleep(Duration::from_millis(25)).await;
     }
     panic!("never ended: {:#}", client.get("/operations").await.1);
-}
-
-/// Stands in for Discord.
-async fn discord(panel: &Panel) -> Arc<Mutex<Vec<(String, Value)>>> {
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let copy = seen.clone();
-    let listener =
-        tokio::net::TcpListener::bind(panel.app.config.discord.strip_prefix("http://").unwrap()).await.unwrap();
-    let router = axum::Router::new().fallback(move |uri: axum::http::Uri, axum::Json(body): axum::Json<Value>| {
-        copy.lock().push((uri.path().to_owned(), body));
-        async { StatusCode::NO_CONTENT }
-    });
-    tokio::spawn(async move { axum::serve(listener, router).await });
-    tokio::spawn(notify::run(panel.app.clone()));
-    seen
 }
 
 #[tokio::test]
