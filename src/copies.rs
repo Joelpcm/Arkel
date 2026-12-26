@@ -352,6 +352,8 @@ pub fn list(app: &App, server: &str) -> Result<Vec<Entry>> {
             }
         }
     }
+    // After recovering the panel on another machine, some are nowhere.
+    all.retain(|entry| entry.here || !entry.places.is_empty());
     all.sort_by_key(|entry| std::cmp::Reverse(entry.backup.created_at));
     Ok(all)
 }

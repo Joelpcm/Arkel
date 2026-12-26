@@ -1,10 +1,20 @@
 <script lang="ts">
-	import { EllipsisVertical, Play, RotateCw, Skull, Sprout, Square, Trash2 } from '@lucide/svelte';
+	import {
+		CopyPlus,
+		EllipsisVertical,
+		Play,
+		RotateCw,
+		Skull,
+		Sprout,
+		Square,
+		Trash2
+	} from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { api } from '$lib/api/client';
 	import type { Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import CopyDialog from '$lib/components/server/copy-dialog.svelte';
 	import WarnDialog from '$lib/components/warn-dialog.svelte';
 	import * as Menu from '$lib/components/ui/dropdown-menu';
 	import { confirm } from '$lib/confirm.svelte';
@@ -65,6 +75,8 @@
 	let size = $derived<'icon' | 'default'>(compact ? 'icon' : 'default');
 	let powers = $derived(can('servers.power', server.id));
 	let commands = $derived(can('console.command', server.id));
+	let copying = $state(false);
+	let copies = $derived(!compact && can('servers.create') && can('config.edit', server.id));
 	let deletes = $derived(!compact && can('servers.delete', server.id));
 </script>
 
@@ -104,7 +116,7 @@
 			</Button>
 		{/if}
 	{/if}
-	{#if !compact && (powers || commands || deletes)}
+	{#if !compact && (powers || commands || copies || deletes)}
 		<Menu.Root>
 			<Menu.Trigger>
 				{#snippet child({ props })}
@@ -119,6 +131,9 @@
 						<Sprout />{t('power.wipe')}
 					</Menu.Item>
 				{/if}
+				{#if copies}
+					<Menu.Item onclick={() => (copying = true)}><CopyPlus />{t('copy.action')}</Menu.Item>
+				{/if}
 				{#if powers}
 					<Menu.Item disabled={!up} onclick={kill}><Skull />{t('power.kill')}</Menu.Item>
 				{/if}
@@ -132,6 +147,7 @@
 	{/if}
 </div>
 
+{#if copying}<CopyDialog {server} onclose={() => (copying = false)} />{/if}
 {#if asking}
 	{@const action = asking}
 	<WarnDialog

@@ -4,6 +4,7 @@
 #   ./install.sh                     install, or update after `git pull`
 #   ./install.sh --port 9000         another port for the panel (8080)
 #   ./install.sh --data /mnt/ark     another folder for everything (~/arkel-data)
+#   ./install.sh --backups /mnt/nas  another disk or NAS, to keep backups there too
 #   ./install.sh --host-network      no private network; see docs/INSTALL.md
 #   ./install.sh --behind-proxy      it is served over HTTPS by a reverse proxy
 #   ./install.sh --uninstall         stop and remove it, keeping the data
@@ -14,7 +15,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 
 units="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
 unit="$units/arkel.container"
-port='' data='' network='' proxy='' uninstall=''
+port='' data='' backups='' network='' proxy='' uninstall=''
 
 say() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
 fail() { printf '\033[1;31mError:\033[0m %s\n' "$*" >&2; exit 1; }
@@ -25,12 +26,13 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --port) port="${2:?--port needs a number}"; shift 2 ;;
     --data) data="${2:?--data needs a folder}"; shift 2 ;;
+    --backups) backups="${2:?--backups needs a folder}"; shift 2 ;;
     --host-network) network=host; shift ;;
     --private-network) network=arkel; shift ;;
     --behind-proxy) proxy=true; shift ;;
     --no-proxy) proxy=false; shift ;;
     --uninstall) uninstall=1; shift ;;
-    -h | --help) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit ;;
+    -h | --help) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit ;;
     *) fail "unknown option: $1 (see --help)" ;;
   esac
 done
@@ -81,6 +83,15 @@ fi
 data="${data:-$(current 'Volume=(.*):/data$')}"
 data=$(realpath -m "${data:-$HOME/arkel-data}")
 [[ "$data" =~ ^/[A-Za-z0-9._/-]+$ ]] || fail "use a folder without spaces or symbols: $data"
+backups="${backups:-$(current 'Volume=(.*):/backups$')}"
+if [ -n "$backups" ]; then
+  backups=$(realpath -m "$backups")
+  [[ "$backups" =~ ^/[A-Za-z0-9._/-]+$ ]] || fail "use a folder without spaces or symbols: $backups"
+  # Not created: a disk that is not mounted would go unnoticed.
+  if [ ! -d "$backups" ] || [ ! -w "$backups" ]; then
+    fail "$backups does not exist or your user cannot write in it"
+  fi
+fi
 network="${network:-$(current 'Environment=ARKEL_NETWORK=(.*)$')}"
 network="${network:-arkel}"
 proxy="${proxy:-$(current 'Environment=ARKEL_TRUST_PROXY=(.*)$')}"
@@ -136,6 +147,9 @@ else
 fi
 if [ "$proxy" = true ]; then
   sed -i '/^Environment=ARKEL_NETWORK=/a Environment=ARKEL_TRUST_PROXY=true\nEnvironment=ARKEL_SECURE_COOKIES=true' "$unit"
+fi
+if [ -n "$backups" ]; then
+  sed -i "/^Environment=ARKEL_NETWORK=/a Volume=$backups:/backups\nEnvironment=ARKEL_BACKUP_DIR=/backups" "$unit"
 fi
 systemctl --user daemon-reload
 since=$(date +%s)

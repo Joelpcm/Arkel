@@ -23,12 +23,15 @@ services:
       ARKEL_PODMAN_SOCKET: /run/podman/podman.sock
       ARKEL_IMAGE: localhost/arkel-server:latest
       ARKEL_NETWORK: arkel
+      # ARKEL_BACKUP_DIR: /backups
       ARKEL_SECURE_COOKIES: ${ARKEL_SECURE_COOKIES:-false}
       ARKEL_TRUST_PROXY: ${ARKEL_TRUST_PROXY:-false}
     volumes:
       - ${ARKEL_DATA}:/data
       - ${XDG_RUNTIME_DIR}/podman/podman.sock:/run/podman/podman.sock
       - /proc/meminfo:/run/host/meminfo:ro
+      # Another disk or a NAS, to keep backups there too (with ARKEL_BACKUP_DIR):
+      # - /mnt/nas/arkel:/backups
     networks: [arkel]
     healthcheck:
       test: ["CMD", "arkel", "health"]
