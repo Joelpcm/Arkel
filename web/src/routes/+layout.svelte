@@ -7,6 +7,7 @@
 	import {
 		CircleUser,
 		House,
+		Lock,
 		LogOut,
 		Moon,
 		Network,
@@ -14,7 +15,9 @@
 		Server,
 		Settings,
 		Sun,
+		ScrollText,
 		TriangleAlert,
+		Users,
 		WifiOff
 	} from '@lucide/svelte';
 	import * as Sidebar from '$lib/components/ui/sidebar';
@@ -22,6 +25,8 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Toaster } from '$lib/components/ui/sonner';
 	import Confirm from '$lib/components/confirm.svelte';
+	import Empty from '$lib/components/empty.svelte';
+	import Page from '$lib/components/page.svelte';
 	import NavItem from '$lib/components/nav-item.svelte';
 	import { PHASE_COLOR } from '$lib/components/status';
 	import { can, loadSession, logout, session } from '$lib/auth.svelte';
@@ -29,6 +34,18 @@
 	import { t } from '$lib/i18n';
 
 	let { children } = $props();
+	/** Pages that need a permission, for whoever follows an old link. */
+	const NEEDS: Record<string, string> = {
+		'/users': 'users.manage',
+		'/audit': 'audit.view',
+		'/settings': 'settings.manage',
+		'/servers/new': 'servers.create'
+	};
+	let allowed = $derived.by(() => {
+		const needed = NEEDS[page.url.pathname.replace(/\/$/, '')];
+		return !needed || can(needed);
+	});
+
 	let phase = $state<'loading' | 'ready' | 'failed'>('loading');
 	let message = $state('');
 
@@ -97,6 +114,12 @@
 							{/if}
 							{#if live.clusters.length > 0 || can('clusters.edit')}
 								<NavItem href="/clusters" icon={Network} label={t('nav.clusters')} />
+							{/if}
+							{#if can('users.manage')}
+								<NavItem href="/users" icon={Users} label={t('nav.users')} />
+							{/if}
+							{#if can('audit.view')}
+								<NavItem href="/audit" icon={ScrollText} label={t('nav.audit')} />
 							{/if}
 							{#if can('settings.manage')}
 								<NavItem href="/settings" icon={Settings} label={t('nav.settings')} />
@@ -173,7 +196,11 @@
 					<TriangleAlert class="h-4 w-4 shrink-0" />{t('live.no_engine')}
 				</p>
 			{/if}
-			{@render children()}
+			{#if allowed}
+				{@render children()}
+			{:else}
+				<Page><Empty icon={Lock} title={t('error.forbidden')} text={t('nav.ask_admin')} /></Page>
+			{/if}
 		</Sidebar.Inset>
 	</Sidebar.Provider>
 {/if}

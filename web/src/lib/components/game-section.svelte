@@ -48,10 +48,12 @@
 			</p>
 		{/if}
 		<p class="text-sm text-muted-foreground">
-			{#if game.latest && !newer}{t('game.current')} ·
-			{/if}{#if game.checked_at}{t('game.checked', {
-					ago: ago(game.checked_at, clock.now)
-				})}{/if}
+			{[
+				game.latest && !newer && t('game.current'),
+				game.checked_at && t('game.checked', { ago: ago(game.checked_at, clock.now) })
+			]
+				.filter(Boolean)
+				.join(' · ')}
 		</p>
 		{#if can('game.update')}
 			<div class="mt-3 flex flex-wrap gap-2">
