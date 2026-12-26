@@ -68,6 +68,34 @@ impl Ini {
         self.matches(section, key).last().and_then(|index| pair(&self.lines[index])).map(|(_, value)| value)
     }
 
+    /// Every value of a key that is a list, in order.
+    pub fn all(&self, section: &str, key: &str) -> Vec<&str> {
+        self.matches(section, key).filter_map(|index| pair(&self.lines[index])).map(|(_, value)| value).collect()
+    }
+
+    /// Change a whole list, leaving it where it was.
+    pub fn set_all(&mut self, section: &str, key: &str, values: &[String]) {
+        if self.all(section, key) == values {
+            return;
+        }
+        let place = self.matches(section, key).next();
+        let Some((first, rest)) = values.split_first() else { return self.remove(section, key) };
+        let at = match place {
+            Some(at) => {
+                self.remove(section, key);
+                at
+            }
+            None => {
+                self.set(section, key, "");
+                let at = self.matches(section, key).next().unwrap_or_default();
+                self.lines.remove(at);
+                at
+            }
+        };
+        let line = |value: &String| format!("{key}={}", value.replace(char::is_control, ""));
+        self.lines.splice(at..at, std::iter::once(first).chain(rest).map(line));
+    }
+
     pub fn set(&mut self, section: &str, key: &str, value: &str) {
         // A line break would let a value add keys of its own.
         let value: String = value.chars().filter(|c| !c.is_control()).collect();
@@ -157,6 +185,20 @@ mod tests {
         assert_eq!(ini.render(), "[S]\nItem=1\nItem=2\n[T]\nItem=9\n[S]\nItem=4\n");
         ini.remove("S", "Item");
         assert_eq!(ini.render(), "[S]\n[T]\nItem=9\n[S]\n");
+    }
+
+    #[test]
+    fn whole_lists_change_in_their_place() {
+        let list = |values: &[&str]| values.iter().map(|value| (*value).to_owned()).collect::<Vec<_>>();
+        let mut ini = Ini::parse("[S]\nA=1\nItem=1\nitem=2\nB=2\n\n[T]\nC=3\n");
+        assert_eq!(ini.all("S", "Item"), ["1", "2"]);
+        ini.set_all("S", "Item", &list(&["7", "8", "9\nX=1"]));
+        assert_eq!(ini.render(), "[S]\nA=1\nItem=7\nItem=8\nItem=9X=1\nB=2\n\n[T]\nC=3\n");
+        ini.set_all("S", "Item", &[]);
+        ini.set_all("S", "New", &list(&["a", "b"]));
+        assert_eq!(ini.render(), "[S]\nA=1\nB=2\nNew=a\nNew=b\n\n[T]\nC=3\n");
+        ini.set_all("U", "New", &list(&["a"]));
+        assert_eq!(ini.all("U", "New"), ["a"]);
     }
 
     #[test]

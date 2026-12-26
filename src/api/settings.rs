@@ -5,8 +5,10 @@ use crate::{
     app::App,
     auth::{User, audit},
     catalog::IniFile,
+    classes::{self, Classes},
     error::Result,
     mods,
+    rules::{self, Rules},
     servers::{self, FileText},
 };
 use axum::{
@@ -22,6 +24,8 @@ pub fn routes() -> Router<App> {
     Router::new()
         .route("/servers/{id}/settings", get(read).patch(write))
         .route("/servers/{id}/settings/copy", post(copy))
+        .route("/servers/{id}/rules", get(read_rules).patch(write_rules))
+        .route("/servers/{id}/classes", get(list_classes))
         .route("/servers/{id}/files/{file}", get(read_file).put(write_file))
 }
 
@@ -42,6 +46,33 @@ async fn write(
         changes.iter().map(|(key, value)| format!("{key}={}", value.as_deref().unwrap_or(""))).collect();
     audit(&app.db, Some(&user), "config.edit", Some(&id), &detail.join(", "));
     Ok(Json(servers::read_files(&app, &id)?.settings()))
+}
+
+async fn read_rules(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Rules>> {
+    authorize(&app, &user, "config.view", &id)?;
+    Ok(Json(rules::read(&servers::read_files(&app, &id)?)))
+}
+
+async fn write_rules(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Body(changes): Body<Rules>,
+) -> Result<Json<Rules>> {
+    authorize(&app, &user, "config.edit", &id)?;
+    let rules = rules::change(&app, &id, &changes)?;
+    // The lines can be very long.
+    let detail: Vec<String> = changes.iter().map(|(key, values)| format!("{key} ({})", values.len())).collect();
+    audit(&app.db, Some(&user), "config.edit", Some(&id), &detail.join(", "));
+    Ok(Json(rules))
+}
+
+/// Everything there is in the game this server has, to choose from.
+async fn list_classes(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Classes>> {
+    authorize(&app, &user, "config.view", &id)?;
+    let app = App::clone(&app);
+    let classes = tokio::task::spawn_blocking(move || classes::all(&app, &id)).await;
+    Ok(Json(classes.map_err(|error| crate::error::Error::from(std::io::Error::other(error)))??))
 }
 
 #[derive(Deserialize)]

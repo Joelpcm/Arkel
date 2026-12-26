@@ -1,0 +1,538 @@
+Achatina_Character_BP_Aberrant|Aberrant Achatina|Achatina
+Achatina_Character_BP|Achatina|Achatina
+Acrocanthosaurus_Character_BP|Acrocanthosaurus|Acrocanthosaurus
+Allo_Character_BP_Rockwell|R-Allosaurus|Allo
+Allo_Character_BP|Allosaurus|Allo
+AlphaCorruptTridacna_Character_BP|Alpha Tridacna|
+Alpha_Leedsichthys_Character_BP|Alpha Leedsichthys|Leedsichthys
+Amargasaurus_Character_BP|Amargasaurus|Amarga
+Ammonite_Character|Ammonite|Ammonite
+Andrewsarchus_Character_BP|Andrewsarchus|Andrewsarchus
+AngelFox_Character_BP|Solwyn|AngelFox
+Angler_Character_BP_Aberrant|Aberrant Anglerfish|Angler
+Angler_Character_BP|Anglerfish|Angler
+Ankylo_Character_BP_Aberrant|Aberrant Ankylosaurus|Anky
+Ankylo_Character_BP_Abyssal|Abyssal Ankylosaurus|
+Ankylo_Character_BP|Ankylosaurus|Anky
+Ant_Character_BP|Titanomyrma|Ant
+Archa_Character_BP|Archaeopteryx|Archa
+Archelon_Character_BP_ASA|Archelon|Archelon
+Argent_Character_BP|Argentavis|Argent
+Arthro_Character_BP_Aberrant|Aberrant Arthropluera|Arthro
+Arthro_Character_BP_Corrupt|Corrupted Arthropluera|
+Arthro_Character_BP|Arthropluera|Arthro
+Axolotl_Large_Character_BP|Tidepup (Large)|Axolotl_Large
+Axolotl_Small_Character_BP|Tidepup|Axolotl_Small
+Baryonyx_Character_BP_Aberrant|Aberrant Baryonyx|Baryonyx
+Baryonyx_Character_BP|Baryonyx|Baryonyx
+Basilisk_Character_BP|Basilisk|Basilisk
+Basilosaurus_Character_BP_Hunt|Brute Basilosaurus|Basilosaurus
+Basilosaurus_Character_BP|Basilosaurus|Basilosaurus
+Bat_Character_BP|Onyc|Bat
+Beaver_Character_BP|Castoroides|Beaver
+Bee_Character_BP|Giant Bee|Bee
+Bigfoot_Character_BP_Aberrant|Aberrant Gigantopithecus|Bigfoot
+Bigfoot_Character_BP|Gigantopithecus|Bigfoot
+BionicGigant_Character_BP_Malfunctioned_Gauntlet|Malfunctioned Tek Giganotosaurus|Gigant
+BionicGigant_Character_BP_Malfunctioned_Hunt|Brute Malfunctioned Tek Giganotosaurus|Gigant
+BionicGigant_Character_BP_Malfunctioned|Malfunctioned Tek Giganotosaurus|Gigant
+BionicGigant_Character_BP|Tek Giganotosaurus|Gigant
+BionicPara_Character_BP_Malfunctioned|Malfunctioned Tek Parasaur|Para
+BionicPara_Character_BP|Tek Parasaur|Para
+BionicQuetz_Character_BP_Malfunctioned|Malfunctioned Tek Quetzal|Quetz
+BionicQuetz_Character_BP|Tek Quetzal|Quetz
+BionicRaptor_Character_BP_Malfunctioned|Malfunctioned Tek Raptor|Raptor
+BionicRaptor_Character_BP|Tek Raptor|Raptor
+BionicRex_Character_BP_Malfunctioned_Hunt|Brute Malfunctioned Tek Rex|Rex
+BionicRex_Character_BP_Malfunctioned|Malfunctioned Tek Rex|Rex
+BionicRex_Character_BP|Tek Rex|Rex
+BionicStego_Character_BP_Malfunctioned|Malfunctioned Tek Stegosaurus|Stego
+BionicStego_Character_BP|Tek Stegosaurus|Stego
+BionicTrike_Character_BP_Malfunctioned|Malfunctioned Tek Triceratops|Trike
+BionicTrike_Character_BP|Tek Triceratops|Trike
+Bison_Character_BP|Bison|Bison
+BoaFrill_Character_BP_Aberrant|Aberrant Titanoboa|Titanboa
+BoaFrill_Character_BP|Titanoboa|TitanBoa
+Boaratos_Character_BP|Boaratos|Boaratos
+BogSpider_Character_BP_Hunt|Brute Bloodstalker|Bloodstalker
+BogSpider_Character_BP|Bloodstalker|Bloodstalker
+Bog_Acro_Character_BP|X-Acrocanthosaurus|Acro
+Bog_Deinosuchus_Character_BP|X-Deinosuchus|Deinosuchus
+Bog_Para_Character_BP|X-Parasaur|Para
+Bog_Paracer_Character_BP|X-Paraceratherium|Paracer
+Bog_Raptor_Character_BP_Hunt|Brute X-Raptor|Raptor
+Bog_Raptor_Character_BP|X-Raptor|Raptor
+Bog_Spino_Character_BP_Hunt|Brute X-Spino|Spino
+Bog_Spino_Character_BP|X-Spino|Spino
+Bog_Tapejara_Character_BP|X-Tapejara|Tapejara
+Bone_Gigant_Character_BP|Skeletal Giganotosaurus|Gigant
+Bone_Jerboa_Character_BP|Skeletal Jerboa|Jerboa
+Bone_MegaCarno_Character_BP|Skeletal Carnotaurus|
+Bone_MegaRaptor_Character_BP|Skeletal Raptor|
+Bone_MegaRex_Character_BP|Skeletal Rex|
+Bone_MegaWyvern_Character_BP_Fire|Bone Fire Wyvern|Wyvern
+Bone_Quetz_Character_BP|Skeletal Quetzal|Quetz
+Bone_Sauropod_Character_BP|Skeletal Bronto|Bronto
+Bone_Stego_Character_BP|Skeletal Stego|Stego
+Bone_Trike_Character_BP|Skeletal Trike|Trike
+BossBat_Character_BP|Gigadesmodus|BossBat
+BossDinopithecus_Character_BP_Easy|Dinopithecus King (Gamma)|Dinopithecus
+BossDinopithecus_Character_BP_Hard|Dinopithecus King (Alpha)|Dinopithecus
+BossDinopithecus_Character_BP_Medium|Dinopithecus King (Beta)|Dinopithecus
+Bot_Character_BP|Corrupted Avatar|
+BrainSlug_Character_BP|Noglin|BrainSlug
+Carcha_Character_BP|Carcharodontosaurus|Carcha
+Carno_Character_BP_Aberrant|Aberrant Carnotaurus|Carno
+Carno_Character_BP_Corrupt|Corrupted Carnotaurus|
+Carno_Character_BP_Rockwell|R-Carnotaurus|Carno
+Carno_Character_BP|Carnotaurus|Carno
+Cat_Character_BP|Cat|Cat
+CaveWolf_Character_BP|Ravager|CaveWolf
+Ceratosaurus_Character_BP_ASA|Ceratosaurus|CeratosaurusAA
+Cerberus_Character_BP|Cerberax|Cerberus
+Chalico_Character_BP_Corrupt|Corrupted Chalicotherium|Chalico
+Chalico_Character_BP|Chalicotherium|Chalicotherium
+ChalkGolem_Character_BP|Chalk Golem|RockElemental
+Chameleon_Character_BP|Enigmasaur|Chameleon
+Cherufe_Character_BP_Hunt|Brute Magmasaur|LavaLizard
+Cherufe_Character_BP|Magmasaur|LavaLizard
+Chrysaora_Character_BP|Chrysaora|
+ChupaCabra_Character_BP|Nameless|Chupacabra
+Cnidaria_Character_BP_Aberrant|Aberrant Cnidaria|Cnidaria
+Cnidaria_Character_BP|Cnidaria|Cnidaria
+Coel_Character_BP_Aberrant|Aberrant Coelacanth|Coel
+Coel_Character_BP|Coelacanth|Coel
+Compy_Character_BP|Compy|Compy
+Concavenator_Character_BP_Aberrant|Aberrant Concavenator|Concavenator
+Concavenator_Character_BP|Concavenator|Concavenator
+Crab_Character_BP|Karkinos|CaveCrab
+Cryolophosaurus_Character_BP|Cryolophosaurus|Cryolophosaurus
+CrystalWyvern_Character_BP_Blood|Blood Crystal Wyvern|Wyvern
+CrystalWyvern_Character_BP_Boss_Easy|Crystal Wyvern Queen (Gamma)|Wyvern
+CrystalWyvern_Character_BP_Boss_Hard|Crystal Wyvern Queen (Alpha)|Wyvern
+CrystalWyvern_Character_BP_Boss_Medium|Crystal Wyvern Queen (Beta)|Wyvern
+CrystalWyvern_Character_BP_Ember|Ember Crystal Wyvern|Wyvern
+CrystalWyvern_Character_BP_Mega|Alpha Blood Crystal Wyvern|Wyvern
+CrystalWyvern_Character_BP_WS|Tropical Crystal Wyvern|Wyvern
+Cymathoa_Character_BP_Easy|Cymathoa (Gamma)|
+Cymathoa_Character_BP_Hard|Cymathoa (Alpha)|
+Cymathoa_Character_BP_Medium|Cymathoa (Beta)|
+Cymathoa_Character_BP|Cymathoa|
+Daeodon_Character_BP_Eden|R-Daeodon|Daeodon
+Daeodon_Character_BP|Daeodon|Daeodon
+Dakosaurus_Character_BP_Alpha|Alpha Dakosaurus|
+Dakosaurus_Character_BP|Dakosaurus|
+DarkPegasus_Character_BP|Dreadmare|DarkPegasus
+Deathworm_Character_BP|Deathworm|Deathworm
+Defender_Character_BP|Defense Unit|EndTank
+Deinonychus_Character_BP|Deinonychus|Deinonychus
+Deinosuchusasa_Character_BP|Deinosuchus|DeinosuchusAA
+DeinotheriumASA_Character_BP|Deinotherium|DeinotheriumASA
+DesertKaiju_Character_BP|Desert Titan|DesertTitan
+DesertKaiju_FirstFlockChar_BP|Desert Titan Flock|Flock
+Desmodus_Character_BP|Desmodus|Desmodus
+DevilFox_Character_BP|Malwyn|DevilFox
+Dilo_Character_BP_Corrupt|Corrupted Dilophosaur|
+Dilo_Character_BP_Rockwell|R-Dilophosaur|Dilo
+Dilo_Character_BP|Dilophosaur|Dilo
+Dimetro_Character_BP_Aberrant|Aberrant Dimetrodon|Dimetro
+Dimetro_Character_BP|Dimetrodon|Dimetro
+Dimorph_Character_BP_Aberrant|Aberrant Dimorphodon|Dimorph
+Dimorph_Character_BP_Corrupt|Corrupted Dimorphodon|
+Dimorph_Character_BP|Dimorphodon|Dimorph
+Dinopithecus_Character_BP|Dinopithecus|Dinopithecus
+Diplocaulus_Character_BP_Aberrant|Aberrant Diplocaulus|Diplocaulus
+Diplocaulus_Character_BP|Diplocaulus|Diplocaulus
+Diplodocus_Character_BP_Aberrant|Aberrant Diplodocus|Diplo
+Diplodocus_Character_BP|Diplodocus|Diplo
+Direbear_Character_BP_Aberrant|Aberrant Dire Bear|Direbear
+Direbear_Character_BP_Rockwell|R-Dire Bear|Direbear
+Direbear_Character_BP|Dire Bear|Direbear
+Direwolf_Character_BP_Eden|R-Direwolf|Direwolf
+Direwolf_Character_BP|Direwolf|Direwolf
+DodoRex_Character_BP|DodoRex|DodoRex
+DodoWyvern_Character_BP|Dodo Wyvern|Wyvern
+Dodo_Character_BP_Aberrant|Aberrant Dodo|Dodo
+Dodo_Character_BP|Dodo|Dodo
+Doed_Character_BP_Aberrant|Aberrant Doedicurus|Doed
+Doed_Character_BP|Doedicurus|Doed
+Doggo_Character_BP|Armadoggo|Doggo
+Dolphin_Character_BP|Ichthyosaurus|Dolphin
+Dragon_Character_BP_Boss_Easy|Dragon (Gamma)|
+Dragon_Character_BP_Boss_Hard|Dragon (Alpha)|
+Dragon_Character_BP_Boss_Medium|Dragon (Beta)|
+Dragonfly_Character_BP_Aberrant|Aberrant Meganeura|Dragonfly
+Dragonfly_Character_BP|Meganeura|Dragonfly
+Dreadnoughtus_Character_BP|Dreadnoughtus|Dreadnoughtus
+DungBeetle_Character_BP_Aberrant|Aberrant Dung Beetle|Beetle
+DungBeetle_Character_BP|Dung Beetle|Beetle
+Dunkle_Character_BP|Dunkleosteus|Dunkle
+EelBoss_Character_BP_Easy|Gamma Moeder, Master of the Ocean|EelBoss
+EelBoss_Character_BP_Hard|Alpha Moeder, Master of the Ocean|EelBoss
+EelBoss_Character_BP_Medium|Beta Moeder, Master of the Ocean|EelBoss
+EelMinion_Character_BP_Easy|Eel Minion|
+Eel_Character_BP_Aberrant|Aberrant Electrophorus|Eel
+Eel_Character_BP|Electrophorus|Eel
+EndBoss_Character_Easy|Overseer (Gamma)|
+EndBoss_Character_Hard|Overseer (Alpha)|
+EndBoss_Character_Medium|Overseer (Beta)|
+EndBoss_Character|Overseer|
+Enforcer_Character_BP|Enforcer|Enforcer
+Equus_Character_BP_Aberrant|Aberrant Equus|Equus
+Equus_Character_BP_Eden|R-Equus|Equus
+Equus_Character_BP_Unicorn|Unicorn|Equus
+Equus_Character_BP|Equus|Equus
+Euryp_Character|Eurypterid|Euryp
+Exosuit_Character_BP|Exo-Mek|Exosuit
+Fasola_Character_BP_Aberrant|Aberrant Fasolasuchus|Fasola
+Fasola_Character_BP|Fasolasuchus|Fasola
+Fenrir_Character_BP|Fenrir|
+FireLion_Character_BP|Pyromane|FireLion
+Fjordhawk_Character_BP|Fjordhawk|Fjordhawk
+FlyingAnt_Character_BP|Titanomyrma|Ant
+ForestKaiju_Character_BP|Forest Titan|ForestTitan
+Fractalis_Character_BP|Fractalis|
+Gacha_Character_BP|Gacha|Gacha
+Gacha_Claus_Character_BP|GachaClaus|Gacha
+Galli_Character_BP|Gallimimus|Galli
+Gargantar_Character_BP|Gargantar|GasBagRhino
+GasBags_Character_BP_Eden|R-Gasbags|GasBags
+GasBags_Character_BP|Gasbags|GasBags
+Ghost_Basilisk_Character_BP|Basilisk Ghost|Basilisk
+Ghost_Direwolf_Character_BP|Direwolf Ghost|Direwolf
+Ghost_LanternPug_Character_BP|Bulbdog Ghost|Pug
+Ghost_Mantis_Character_BP|Mantis Ghost|Mantis
+Ghost_Owl_Character_BP|Snow Owl Ghost|Owl
+Ghost_Rex_Character_BP|Rex Ghost|Rex
+Ghost_Xenomorph_Character_BP_Male_Surface|Surface Reaper King Ghost|Xenomorph
+GiantTurtle_Character_BP|Megachelon|GiantTurtle
+Gigant_Character_BP_Corrupt|Corrupted Giganotosaurus|
+Gigant_Character_BP_Rockwell|R-Giganotosaurus|Gigant
+Gigant_Character_BP|Giganotosaurus|Gigant
+Gigantoraptor_Character_BP_Aberrant|Aberrant Gigantoraptor|Gigantoraptor
+Gigantoraptor_Character_BP|Gigantoraptor|Gigantoraptor
+Gorilla_Character_BP_Easy|Megapithecus (Gamma)|
+Gorilla_Character_BP_Hard|Megapithecus (Alpha)|
+Gorilla_Character_BP_Medium|Megapithecus (Beta)|
+Gorilla_Character_BP|Megapithecus|
+GrandTortugar_Character_BP|Grand Tortugar|GrandTortugar
+Griffin_Character_BP|Griffin|Griffin
+Helicoprion_Character_BP|Helicoprion|Helicoprion
+Hesperornis_Character_BP|Hesperornis|Hesperornis
+Homarus_Character_BP|Homarus|
+HoneyBee_Character_BP|Giant Worker Bee|Bee
+Hyaenodon_Character_BP|Hyaenodon|Hyaenodon
+IceGolem_Character_BP|Ice Golem|RockElemental
+IceJumper_Character_BP|Managarmr|Managarmr
+IceKaiju_Character_BP|Ice Titan|IceTitan
+Ichthyornis_Character_BP|Ichthyornis|Ichthyornis
+Iguanodon_Character_BP_Aberrant|Aberrant Iguanodon|Iguanodon
+Iguanodon_Character_BP|Iguanodon|Iguanodon
+InsectSwarmChar_BP|Insect Swarm|InsectSwarm
+Istiophorus_Character_BP|Istiophorus|
+Jackalope_Character_BP|Burrowbuck|Jackalope
+Jerboa_Character_BP|Jerboa|Jerboa
+Jugbug_Character_BaseBP|Jug Bug|Jugbug
+Jugbug_Oil_Character_BP|Oil Jug Bug|Jugbug
+Jugbug_Water_Character_BP|Water Jug Bug|Jugbug
+JumpingSpider_Character_BP|Cosmo|JumpingSpider
+Kairuku_Character_BP|Kairuku|Kairu
+Kaprosuchus_Character_BP|Kaprosuchus|Kaprosuchus
+Kathreptis_Character_BP|Kathreptis|
+Kentro_Character_BP|Kentrosaurus|Kentro
+KingKaiju_Character_BP_Alpha|Alpha King Titan|KingTitanAlpha
+KingKaiju_Character_BP_Beta|Beta King Titan|
+KingKaiju_Character_BP|Gamma King Titan|
+Lamprey_Character|Lamprey|Lamprey
+LanternBird_Character_BP|Featherlight|
+LanternGoat_Character_BP|Shinehorn|
+LanternLizard_Character_BP|Glowtail|
+LanternPug_Character_BP|Bulbdog|Pug
+Leech_Character_Diseased|Diseased Leech|Leech
+Leech_Character|Leech|Leech
+Leedsichthys_Character_BP_Hunt|Brute Leedsichthys|Leedsichthys
+Leedsichthys_Character_BP|Leedsichthys|Leedsichthys
+Lightbug_Character_BaseBP|Glowbug|Lightbug
+LionfishLion_Character_BP|Shadowmane|
+Liopleurodon_Character_BP|Liopleurodon|Liopleurodon
+LostCharge_LanternPet_Char_BP|Gloon|LostCharge
+Lumina_Character_BP|Lumina|Lumina
+Lunar_Salmon_Character_BP|X-Sabertooth Salmon|Salmon
+Lystro_Character_BP_Aberrant|Aberrant Lystrosaurus|Lystro
+Lystro_Character_BP|Lystrosaurus|Lystro
+Macrophage_Swarm_Character|Macrophage|Macrophage
+Maelizard_Character_BP|Maeguana|Maelizard
+Malleocephalus_Character_BP|Malleocephalus|
+Mammoth_Character_BP_Hunt|Brute Mammoth|Mammoth
+Mammoth_Character_BP|Mammoth|Mammoth
+Manta_Character_BP_Aberrant|Aberrant Manta|Manta
+Manta_Character_BP|Manta|Manta
+Manticore_Character_BP_Easy|Manticore (Gamma)|Manticore
+Manticore_Character_BP_Hard|Manticore (Alpha)|Manticore
+Manticore_Character_BP_Medium|Manticore (Beta)|Manticore
+MantisShrimp_Character_BP|Mantis Shrimp|
+Mantis_Character_BP|Mantis|Mantis
+MegaBasilisk_Character_BP|Alpha Basilisk|
+MegaCarno_Character_BP|Alpha Carno|
+MegaChrysaora_Character_BP|Alpha Chrysaora|
+MegaCrab_Character_BP|Alpha Karkinos|
+MegaDeathworm_Character_BP|Alpha Deathworm|Deathworm
+MegaMalleocephalus_Character_BP|Alpha Malleocephalus|
+MegaMegalodon_Character_BP|Alpha Megalodon|
+MegaMek_Character_BP|Mega Mek|MegaMek
+MegaRaptor_Character_BP|Alpha Raptor|
+MegaRex_Character_BP_Abyssal|Abyssal Alpha T-Rex|
+MegaRex_Character_BP_Corrupt|Enraged Corrupted Rex|
+MegaRex_Character_BP|Alpha T-Rex|
+MegaTrike_Character_BP_Corrupt|Enraged Triceratops|Trike
+MegaWyvern_Character_BP_Fire|Alpha Fire Wyvern|Wyvern
+MegaWyvern_Character_BP_Water|Alpha Water Wyvern|
+MegaXenomorph_Character_BP_Male_Surface|Alpha Surface Reaper King|
+Mega_Tusoteuthis_Character_BP|Alpha Tusoteuthis|Tusoteuthis
+Megalania_Character_BP_Aberrant|Aberrant Megalania|Megalania
+Megalania_Character_BP|Megalania|Megalania
+Megalodon_Character_BP|Megalodon|Mega
+Megalosaurus_Character_BP_Aberrant|Aberrant Megalosaurus|Megalosaurus
+Megalosaurus_Character_BP|Megalosaurus|Megalosaurus
+Megatherium_Character_BP_Eden|R-Megatherium|Megatherium
+Megatherium_Character_BP|Megatherium|Megatherium
+Mek_Character_BP|Mek|Mek
+MicrobeSwarmChar_BP|Parakeet Fish School|Swarm
+Microraptor_Character_BP|Microraptor|Microraptor
+MilkGlider_Character_BP|Maewing|Maewing
+MoleRat_Character_BP|Roll Rat|MoleRat
+Monkey_Character_BP|Mesopithecus|Monkey
+Monodon_Character_BP|Monodon|
+Mosa_Character_BP_Mega|Alpha Mosasaur|Mosasaur
+Mosa_Character_BP|Mosasaurus|Mosasaur
+Moschops_Character_BP_Aberrant|Aberrant Moschops|Moschops
+Moschops_Character_BP_Abyssal|Abyssal Moschops|
+Moschops_Character_BP|Moschops|Moschops
+Moth_Character_BP|Lymantria|Moth
+Mudpuppy_Character_BP|Mudpuppy|
+Oasisaur_Character_BP|Oasisaur|Oasisaur
+Ocean_Archelon_Character_BP|X-Archelon|Archelon
+Ocean_Basilosaurus_Character_BP|X-Basilosaurus|Basilosaurus
+Ocean_Dolphin_Character_BP|X-Ichthyosaurus|Dolphin
+Ocean_Dunkle_Character_BP|X-Dunkleosteus|Dunkle
+Ocean_Helicoprion_Character_BP|X-Helicoprion|Helicoprion
+Ocean_Megalodon_Character_BP_Hunt|Brute X-Megalodon|Mega
+Ocean_Megalodon_Character_BP_Retrieve_Brute|Golden Striped Brute Megalodon|Mega
+Ocean_Megalodon_Character_BP_Retrieve|Golden Striped Megalodon|Mega
+Ocean_Megalodon_Character_BP|X-Megalodon|Mega
+Ocean_Mosa_Character_BP_Hunt|Brute X-Mosasaurus|Mosasaur
+Ocean_Mosa_Character_BP|X-Mosasaurus|Mosasaur
+Ocean_Xiphactinus_Character_BP|X-Xiphactinus|Xiphactinus
+Ocepechelon_Character_BP|Ocepechelon|
+Onchopristis_Character_BP|Onchopristis|
+Otter_Character_BP_Aberrant|Aberrant Otter|Otter
+Otter_Character_BP|Otter|Otter
+Oviraptor_Character_BP_Aberrant|Aberrant Oviraptor|Oviraptor
+Oviraptor_Character_BP|Oviraptor|Ovi
+Owl_Character_BP_Eden|R-Snow Owl|Owl
+Owl_Character_BP|Snow Owl|Owl
+Pachy_Character_BP|Pachy|Pachy
+Pachyrhino_Character_BP|Pachyrhinosaurus|Pachyrhinosaurus
+Palaeoctopus_Character_BP|Palaeoctopus|Paleoctopus
+Para_Character_BP_Aberrant|Aberrant Parasaur|Para
+Para_Character_BP_Eden|R-Parasaur|Para
+Para_Character_BP|Parasaur|Para
+Paracer_Character_BP_Aberrant|Aberrant Paraceratherium|Paracer
+Paracer_Character_BP_Corrupt|Corrupted Paraceratherium|Paracer
+Paracer_Character_BP|Paraceratherium|Paracer
+Parrot_Character_BP|Parrot|Parrot
+Pegomastax_Character_BP|Pegomastax|Pegomastax
+Pela_Character_BP|Pelagornis|Pela
+Phiomia_Character_BP|Phiomia|Phiomia
+Phoenix_Character_BP|Phoenix|Phoenix
+Piranha_Character_BP_Aberrant|Aberrant Piranha|Piranha
+Piranha_Character_BP|Piranha|Piranha
+Plesiosaur_Character_BP_Hunt|Brute Plesiosaur|Plesiosaur
+Plesiosaur_Character_BP|Plesiosaur|Plesiosaur
+Procoptodon_Character_BP_Abyssal|Abyssal Procoptodon|
+Procoptodon_Character_BP_Eden|R-Procoptodon|Kangaroo
+Procoptodon_Character_BP|Procoptodon|Kangaroo
+Ptero_Character_BP_Corrupt|Corrupted Pteranodon|
+Ptero_Character_BP|Pteranodon|Ptera
+Pteroteuthis_Char_BP_HuntFollower|Brute Seeker|Seeker
+Pteroteuthis_Char_BP|Seeker|Seeker
+Purlovia_Character_BP_Aberrant|Aberrant Purlovia|Purlovia
+Purlovia_Character_BP|Purlovia|Purlovia
+Pygocentrus_Character_BP_Easy|Pygocentrus (Gamma)|
+Pygocentrus_Character_BP_Hard|Pygocentrus (Alpha)|
+Pygocentrus_Character_BP_Medium|Pygocentrus (Beta)|
+Pygocentrus_Character_BP|Pygocentrus|
+Qarmoutus_Character_BP|Qarmoutus|
+Quetz_Character_BP_Rockwell|R-Quetzal|Quetz
+Quetz_Character_BP|Quetzal|Quetz
+Ragnarok_Wyvern_Override_Ice|Ice Wyvern|Wyvern
+Raptor_Character_BP_Aberrant|Aberrant Raptor|Raptor
+Raptor_Character_BP_Corrupt|Corrupted Raptor|
+Raptor_Character_BP|Raptor|Raptor
+Rare_Lunar_Salmon_Character_BP|Rare X-Sabertooth Salmon|RareSalmon
+Reaper_Character_BP_Female_Abyssal|Abyssal Reaper Queen|
+Reaper_Character_BP_Male_Abyssal|Abyssal Reaper King|
+Reaper_Character_BP_Offspring_Abyssal|Abyssal Reaper Offspring|
+Rex_Character_BP_Abyssal|Abyssal Rex|
+Rex_Character_BP_Corrupt|Corrupted Rex|
+Rex_Character_BP|Rex|Rex
+Rhino_Character_BP|Woolly Rhino|Rhino
+Rhynio_Character_BP|Rhyniognatha|Rhynio
+RiftCrawler_Character_BP|Riftcrawler|
+Riftwalker_BP|Riftwalker|
+RockDrake_Character_BP_Corrupt|Corrupted Rock Drake|
+RockDrake_Character_BP|Rock Drake|RockDrake
+RockGolem_Character_BP|Rock Elemental|RockElemental
+RockwellNode_Character_BP_Boss_Alpha|Rockwell Prime (Alpha)|RockwellPrime
+RockwellNode_Character_BP_Boss_Beta|Rockwell Prime (Beta)|RockwellPrime
+RockwellNode_Character_BP_Boss_Gamma|Rockwell Prime (Gamma)|RockwellPrime
+RockwellNode_Character_BP_Boss|Rockwell Prime|RockwellPrime
+RockwellNode_Character_BP_FinalFight_Alpha|Rockwell Node (Alpha)|RockwellPrime
+RockwellNode_Character_BP_FinalFight_Beta|Rockwell Node (Beta)|RockwellPrime
+RockwellNode_Character_BP_FinalFight_Gamma|Rockwell Node (Gamma)|RockwellPrime
+RockwellNode_Character_BP_FinalFight|Rockwell Node|RockwellPrime
+RockwellTentacle_Character_BP_Alpha|Rockwell Tentacle (Alpha)|RockwellTentacle
+RockwellTentacle_Character_BP_Beta|Rockwell Tentacle (Beta)|RockwellTentacle
+RockwellTentacle_Character_BP_Gamma|Rockwell Tentacle (Gamma)|RockwellTentacle
+RockwellTentacle_Character_BP|Rockwell Tentacle|RockwellTentacle
+Rockwell_Character_BP_Easy|Rockwell (Gamma)|Rockwell
+Rockwell_Character_BP_Hard|Rockwell (Alpha)|Rockwell
+Rockwell_Character_BP_Medium|Rockwell (Beta)|Rockwell
+Rockwell_Character_BP|Rockwell|Rockwell
+RubbleGolem_Character_BP|Rubble Golem|RockElemental
+Saber_Character_BP|Sabertooth|Sabertooth
+Salmon_Character_Aberrant|Aberrant Sabertooth Salmon|Salmon
+Salmon_Character_BP|Sabertooth Salmon|Salmon
+Sarco_Character_BP_Aberrant|Aberrant Sarco|Sarco
+Sarco_Character_BP_Hunt|Brute Sarco|Sarco
+Sarco_Character_BP|Sarco|Sarco
+Sauropod_Character_BP_Rockwell|R-Brontosaurus|Bronto
+Sauropod_Character_BP|Brontosaurus|Bronto
+Scorpion_Character_BP_Aberrant|Aberrant Pulmonoscorpius|Scorpion
+Scorpion_Character_BP|Pulmonoscorpius|Scorpion
+Scout_Character_BP|Scout|Scout
+Seahorse_Character_BP|Seahorse|
+Shapeshifter_Large_Character_BP_Hunt|Brute Ferox|Bigly
+Shapeshifter_Large_Character_BP|Ferox (Large)|Bigly
+Shapeshifter_Small_Character_BP|Ferox|Gremlin
+Shastasaurus_Character_BP|Shastasaurus|Shasta
+Sheep_Character_BP_Aberrant|Aberrant Ovis|Sheep
+Sheep_Character_BP|Ovis|Sheep
+ShoulderDragon_Character_BP|Autumn Drakeling|ShoulderDragon
+Sinomacrops_Character_BP|Sinomacrops|Sino
+SnowDragon_Character_BP|Aureliax|SnowDragon
+SnowMonster_Character_BP|Ossidon|SnowMonster
+Snow_Argent_Character_BP|X-Argentavis|Argent
+Snow_Cryolophosaurus_Character_BP|X-Cryolophosaurus|Cryolophosaurus
+Snow_Otter_Character_BP|X-Otter|Otter
+Snow_Rhino_Character_BP|X-Woolly Rhino|Rhino
+Snow_Saber_Character_BP|X-Sabertooth|Sabertooth
+Snow_Yutyrannus_Character_BP_Hunt|Brute X-Yutyrannus|Yutyrannus
+Snow_Yutyrannus_Character_BP|X-Yutyrannus|Yutyrannus
+SpaceDolphin_Character_BP|Astrodelphis|Astrodelphis
+SpaceWhale_Character_BP_Brute|Brute Astrocetus|
+SpaceWhale_Character_BP|Astrocetus|
+SpiderL_Character_BP_Easy|Broodmother Lysrix (Gamma)|
+SpiderL_Character_BP_Hard|Broodmother Lysrix (Alpha)|
+SpiderL_Character_BP_Medium|Broodmother Lysrix (Beta)|
+SpiderL_Character_BP|Broodmother Lysrix|
+SpiderS_Character_BP_Aberrant|Aberrant Araneo|Spider
+SpiderS_Character_BP_Hunt|Brute Araneo|Spider
+SpiderS_Character_BP|Araneo|Spider
+Spindles_Character_BP_Rockwell|R-Velonasaur|Velonasaur
+Spindles_Character_BP|Velonasaur|Velonasaur
+SpineyLizard_Character_BP|Thorny Dragon|SpineyLizard
+Spino_Character_BP_Aberrant|Aberrant Spino|Spino
+Spino_Character_BP_Corrupt|Corrupted Spino|
+Spino_Character_BP|Spino|Spino
+SpiritBear_Character_BP|Elderclaw|SpiritBear
+Stag_Character_BP_Hunt|Brute Megaloceros|Stag
+Stag_Character_BP|Megaloceros|Stag
+Stego_Character_BP_Aberrant|Aberrant Stegosaurus|Stego
+Stego_Character_BP_Abyssal|Abyssal Stegosaurus|
+Stego_Character_BP_Corrupt|Corrupted Stegosaurus|
+Stego_Character_BP|Stegosaurus|Stego
+Stereolepis_Character_BP|Stereolepis|
+Summoner_Character_BP|Summoner|Summoner
+Takifugu_Character_BP|Takifugu|
+Tapejara_Character_BP|Tapejara|Tapejara
+TekHoverSkiff_Character_BP|Hover Skiff|
+TekStrider_Character_BP|Tek Stryder|TekStrider
+TekWyvern_Character_BP|Voidwyrm|TekWyvern
+TerrorBird_Character_BP|Terror Bird|TerrorBird
+Therizino_Character_BP_Abyssal|Abyssal Therizinosaur|
+Therizino_Character_BP|Therizinosaur|Therizinosaurus
+Thunnus_Character_BP|Thunnus|
+Thylacoleo_Character_BP_Abyssal|Abyssal Thylacoleo|
+Thylacoleo_Character_BP_Eden|R-Thylacoleo|Thylacoleo
+Thylacoleo_Character_BP|Thylacoleo|Thylacoleo
+Tiktaalik_Character_BP|Tiktaalik|
+Titanosaur_Character_BP|Titanosaur|Titan
+Toad_Character_BP_Aberrant|Aberrant Beelzebufo|Toad
+Toad_Character_BP|Beelzebufo|Toad
+Tridacna_Character_BP|Tridacna|
+Trike_Character_BP_Aberrant|Aberrant Triceratops|Trike
+Trike_Character_BP_Corrupt|Corrupted Triceratops|Trike
+Trike_Character_BP|Triceratops|Trike
+Trilobite_Character_Aberrant|Aberrant Trilobite|Trilobite
+Trilobite_Character|Trilobite|Trilobite
+Troodon_Character_BP|Troodon|Troodon
+Tropeognathus_Character_BP|Tropeognathus|Tropeognathus
+TurkeyBase_Character_BP|Turkey|
+Turkey_Character_BP|Super Turkey|
+Turtle_Character_BP_Aberrant|Aberrant Carbonemys|Turtle
+Turtle_Character_BP_Rockwell|R-Carbonemys|Turtle
+Turtle_Character_BP|Carbonemys|Turtle
+Tusoteuthis_Character_BP_Hunt|Brute Tusoteuthis|Tusoteuthis
+Tusoteuthis_Character_BP|Tusoteuthis|Tusoteuthis
+Umbra_Character_BP|Umbra|Umbra
+VRMainBoss_Character_Easy|Gamma Corrupted Master Controller|
+VRMainBoss_Character_Hard|Alpha Corrupted Master Controller|
+VRMainBoss_Character_Medium|Beta Corrupted Master Controller|
+ValMegaraptor_Character_BP|Megaraptor|Megaraptor
+Volcano_Allo_Character_BP_Hunt|Brute X-Allosaurus|Allo
+Volcano_Allo_Character_BP|X-Allosaurus|Allo
+Volcano_Ankylo_Character_BP|X-Ankylosaurus|Anky
+Volcano_Concavenator_Character_BP|X-Concavenator|Concavenator
+Volcano_Golem_Character_BP_Hunt|Brute X-Rock Elemental|RockElemental
+Volcano_Golem_Character_BP|X-Rock Elemental|RockElemental
+Volcano_Rex_Character_BP_Hunt|Brute X-Rex|Rex
+Volcano_Rex_Character_BP|X-Rex|Rex
+Volcano_Trike_Character_BP_Retrieve_Alpha|Alpha X-Triceratops|Trike
+Volcano_Trike_Character_BP|X-Triceratops|Trike
+Vulcanite_Character_BP|Vulcanite|
+Vulcanithys_Character_BP_Easy|Vulcanithys (Gamma)|
+Vulcanithys_Character_BP_Hard|Vulcanithys (Alpha)|
+Vulcanithys_Character_BP_Medium|Vulcanithys (Beta)|
+Vulcanithys_Character_BP|Vulcanithys|
+Vulture_Character_BP|Vulture|Vulture
+Wyvern_Character_BP_Base|Wyvern|Wyvern
+Wyvern_Character_BP_Fire_Corrupt|Corrupted Wyvern|Wyvern
+Wyvern_Character_BP_Fire_GauntletBoss|Brute Fire Wyvern|Wyvern
+Wyvern_Character_BP_Fire_Minion|Forest Wyvern|Wyvern
+Wyvern_Character_BP_Fire|Fire Wyvern|Wyvern
+Wyvern_Character_BP_Ice|Ice Wyvern|Wyvern
+Wyvern_Character_BP_Lightning|Lightning Wyvern|Wyvern
+Wyvern_Character_BP_Poison|Poison Wyvern|Wyvern
+Wyvern_Character_BP_Water|Water Wyvern|
+Wyvern_Character_BP_ZombieFire|Zombie Fire Wyvern|Wyvern
+Wyvern_Character_BP_ZombieLightning|Zombie Lightning Wyvern|Wyvern
+Wyvern_Character_BP_ZombiePoison|Zombie Poison Wyvern|Wyvern
+Xenomorph_Character_BP_Female_Gen2|R-Reaper Queen|Xenomorph
+Xenomorph_Character_BP_Female|Reaper Queen|Xenomorph
+Xenomorph_Character_BP_Male_Gen2|R-Reaper King|Xenomorph
+Xenomorph_Character_BP_Male_InitialBuryOnly_Adolescent|Reaper Prince|Xenomorph
+Xenomorph_Character_BP_Male_InitialBuryOnly_Brute_Retrieve|Injured Brute Reaper King|Xenomorph
+Xenomorph_Character_BP_Male_InitialBuryOnly_Hunt|Brute Reaper King|Xenomorph
+Xenomorph_Character_BP_Male_Tamed_Corrupt|Corrupted Reaper King|
+Xenomorph_Character_BP_Male_Tamed_Gen2|R-Reaper King (Tamed)|Xenomorph
+Xenomorph_Character_BP_Male_Tamed|Reaper King (Tamed)|Xenomorph
+Xenomorph_Character_BP_Male|Reaper King|Xenomorph
+Xiphactinus_Character_BP_ASA|Xiphactinus|XiphactinusAA
+Yeti_Character_BP|Yeti|Bigfoot
+YiLing_Character_BP|Yi Ling|YiLing
+YoungIceFox_DinoCompanion_Character_BP|Veilwyn|YoungIceFox
+Yutyrannus_Character_BP_Abyssal|Abyssal Yutyrannus|
+Yutyrannus_Character_BP|Yutyrannus|Yutyrannus
+ZombieDodo_Character_BP|Zomdodo|Dodo
+camelsaurus_Character_BP|Morellatops|Camelsaurus

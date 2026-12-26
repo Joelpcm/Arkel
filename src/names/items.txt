@@ -1,0 +1,266 @@
+AdvancedBullet|Advanced Bullet|Bala avanzada
+AdvancedRifleBullet|Advanced Rifle Bullet|Bala de rifle avanzada
+AdvancedSniperBullet|Advanced Sniper Bullet|Bala de francotirador avanzada
+AirConditioner|Air Conditioner|Aire acondicionado
+AmmoniteBlood|Ammonite Bile|Bilis de ammonites
+AnglerGel|AnglerGel|Gel de rape
+AnvilBench|Smithy|Herrería
+ArrowFlame|Flame Arrow|Flecha de fuego
+ArrowStone|Stone Arrow|Flecha de piedra
+ArrowTranq|Tranquilizer Arrow|Flecha tranquilizante
+Ambergris|Ambergris|Ámbar gris
+BearTrap|Bear Trap|Cepo
+BearTrap_Large|Large Bear Trap|Cepo grande
+BeerBarrel|Beer Barrel|Barril de cerveza
+BeerJar|Beer Jar|Jarra de cerveza
+Berry_Amarberry|Amarberry|Baya amarilla (Amarberry)
+Berry_Azulberry|Azulberry|Baya azul (Azulberry)
+Berry_Cianberry|Cianberry|Baya cian (Cianberry)
+Berry_Magenberry|Magenberry|Baya magenta (Magenberry)
+Berry_Mejoberry|Mejoberry|Mejoberry
+Berry_Narcoberry|Narcoberry|Narcoberry
+Berry_Stimberry|Stimberry|Stimberry
+Berry_Tintoberry|Tintoberry|Baya roja (Tintoberry)
+Berry_Verdberry|Verdberry|Baya verde (Verdberry)
+BlackPearl|Black Pearl|Perla negra
+BloodPack|Blood Pack|Bolsa de sangre
+BlueSap|Blue Gem Sap|Savia azul
+Bola|Bola|Boleadoras
+Bow|Bow|Arco
+BugRepellant|Bug Repellant|Repelente de insectos
+C4Ammo|C4 Charge|Carga de C4
+Campfire|Campfire|Hoguera
+Cannon|Cannon|Cañón
+CannonBall|Cannon Ball|Bala de cañón
+CanteenCraftable|Canteen|Cantimplora
+CatapultTurret|Catapult Turret|Catapulta
+ChainBola|Chain Bola|Boleadoras de cadena
+Charcoal|Charcoal|Carbón
+ChemBench|Chemistry Bench|Mesa de química
+Chitin|Chitin|Quitina
+ChitinBoots|Chitin Boots|Botas de quitina
+ChitinGloves|Chitin Gauntlets|Guantes de quitina
+ChitinHelmet|Chitin Helmet|Casco de quitina
+ChitinPants|Chitin Leggings|Pantalones de quitina
+ChitinShirt|Chitin Chestpiece|Peto de quitina
+ChitinOrKeratin|Chitin or Keratin|Quitina o queratina
+ChitinPaste|Cementing Paste|Pasta de cemento
+Clay|Clay|Arcilla
+ClothBoots|Cloth Boots|Botas de tela
+ClothGloves|Cloth Gloves|Guantes de tela
+ClothHelmet|Cloth Hat|Gorro de tela
+ClothPants|Cloth Pants|Pantalones de tela
+ClothShirt|Cloth Shirt|Camisa de tela
+CommonMushroom|Aquatic Mushroom|Seta acuática
+CompostBin|Compost Bin|Compostador
+CompoundArrow|Metal Arrow|Flecha de metal
+CompoundBowArrow|Metal Arrow|Flecha de metal
+CompoundBow|Compound Bow|Arco compuesto
+CondensedGas|Condensed Gas|Gas condensado
+CookedLambChop|Cooked Lamb Chop|Chuleta de cordero
+CookedMeat|Cooked Meat|Carne cocinada
+CookedMeat_Fish|Cooked Fish Meat|Pescado cocinado
+CookedMeat_Jerky|Cooked Meat Jerky|Cecina
+CookedPrimeMeat|Cooked Prime Meat|Carne de primera cocinada
+CookedPrimeMeat_Fish|Cooked Prime Fish Meat|Pescado de primera cocinado
+CookedPrimeMeat_Jerky|Prime Meat Jerky|Cecina de primera
+CookingPot|Cooking Pot|Olla
+CorruptedPolymer|Corrupted Nodule|Nódulo corrupto
+CropPlot_Large|Large Crop Plot|Parcela de cultivo grande
+CropPlot_Medium|Medium Crop Plot|Parcela de cultivo mediana
+CropPlot_Small|Small Crop Plot|Parcela de cultivo pequeña
+Crossbow|Crossbow|Ballesta
+Crystal|Crystal|Cristal
+Crystal_IslesPrimal|Primal Crystal|Cristal primigenio
+CureLow|Lesser Antidote|Antídoto menor
+DedicatedStorage|Tek Dedicated Storage|Almacén Tek dedicado
+ElectricProd|Electric Prod|Vara eléctrica
+Electronics|Electronics|Electrónica
+Element|Element|Elemento
+ElementDust|Element Dust|Polvo de elemento
+ElementOre|Element Ore|Mena de elemento
+ElementShard|Element Shard|Fragmento de elemento
+Fabricator|Fabricator|Fabricador
+FeedingTrough|Feeding Trough|Comedero
+FenceFoundation_Thatch|Thatch Fence Foundation|Cimiento de valla de paja
+Fertilizer_Compost|Fertilizer|Fertilizante
+Fibers|Fiber|Fibra
+Fireplace|Stone Fireplace|Chimenea de piedra
+FishingRod|Fishing Rod|Caña de pescar
+Flag|Multi-Panel Flag|Bandera
+FlareLauncher|Flare Gun|Pistola de bengalas
+Flint|Flint|Sílex
+Forge|Refining Forge|Forja de refinado
+FungalWood|Fungal Wood|Madera fúngica
+FurBoots|Fur Boots|Botas de piel
+FurGloves|Fur Gauntlets|Guantes de piel
+FurHelmet|Fur Cap|Gorro de piel
+FurPants|Fur Leggings|Pantalones de piel
+FurShirt|Fur Chestpiece|Peto de piel
+GasMask|Gas Mask|Máscara de gas
+Gas|Congealed Gas Ball|Bola de gas congelado
+Gasoline|Gasoline|Gasolina
+Gem_BioLum|Blue Gem|Gema azul
+Gem_Element|Red Gem|Gema roja
+Gem_Fertile|Green Gem|Gema verde
+GhillieBoots|Ghillie Boots|Botas de camuflaje
+GhillieGloves|Ghillie Gauntlets|Guantes de camuflaje
+GhillieHelmet|Ghillie Mask|Máscara de camuflaje
+GhilliePants|Ghillie Leggings|Pantalones de camuflaje
+GhillieShirt|Ghillie Chestpiece|Peto de camuflaje
+GrapplingHook|Grappling Hook|Gancho
+GreenhouseCeiling|Greenhouse Ceiling|Techo de invernadero
+GreenhouseDoor|Greenhouse Door|Puerta de invernadero
+GreenhouseWall|Greenhouse Wall|Pared de invernadero
+Grenade|Grenade|Granada
+Grill|Industrial Grill|Parrilla industrial
+Grinder|Industrial Grinder|Triturador industrial
+Gunpowder|Gunpowder|Pólvora
+Hair|Human Hair|Pelo humano
+Handcuffs|Handcuffs|Esposas
+HarpoonGun|Harpoon Launcher|Lanzaarpones
+HeavyTurret|Heavy Auto Turret|Torreta automática pesada
+Hide|Hide|Cuero
+HideBoots|Hide Boots|Botas de cuero
+HideGloves|Hide Gloves|Guantes de cuero
+HideHelmet|Hide Hat|Gorro de cuero
+HidePants|Hide Pants|Pantalones de cuero
+HideShirt|Hide Shirt|Camisa de cuero
+HideSleepingBag|Hide Sleeping Bag|Saco de dormir
+Honey|Giant Bee Honey|Miel de abeja gigante
+Horn|Woolly Rhino Horn|Cuerno de rinoceronte lanudo
+IceBox|Refrigerator|Nevera
+IndustrialCookingPot|Industrial Cooker|Cocina industrial
+IndustrialForge|Industrial Forge|Forja industrial
+Keratin|Keratin|Queratina
+Kibble_Base_Large|Superior Kibble|Pienso superior
+Kibble_Base_Medium|Regular Kibble|Pienso normal
+Kibble_Base_Small|Simple Kibble|Pienso simple
+Kibble_Base_Special|Extraordinary Kibble|Pienso extraordinario
+Kibble_Base_XLarge|Exceptional Kibble|Pienso excepcional
+Kibble_Base_XSmall|Basic Kibble|Pienso básico
+Lance|Lance|Lanza de montar
+LeechBlood|Leech Blood|Sangre de sanguijuela
+MachinedPistol|Fabricated Pistol|Pistola fabricada
+MachinedRifle|Assault Rifle|Rifle de asalto
+MachinedShotgun|Pump-Action Shotgun|Escopeta de corredera
+MachinedSniper|Fabricated Sniper Rifle|Rifle de francotirador fabricado
+MagnifyingGlass|Magnifying Glass|Lupa
+Metal|Metal|Metal
+MetalBoots|Flak Boots|Botas antibalas
+MetalGloves|Flak Gauntlets|Guantes antibalas
+MetalHelmet|Flak Helmet|Casco antibalas
+MetalPants|Flak Leggings|Pantalones antibalas
+MetalShirt|Flak Chestpiece|Peto antibalas
+MetalCeiling|Metal Ceiling|Techo de metal
+MetalDoor|Metal Door|Puerta de metal
+MetalFloor|Metal Foundation|Cimiento de metal
+MetalWall|Metal Wall|Pared de metal
+MetalPillar|Metal Pillar|Pilar de metal
+MetalHatchet|Metal Hatchet|Hacha de metal
+MetalPick|Metal Pick|Pico de metal
+MetalSickle|Metal Sickle|Hoz de metal
+MetalShield|Metal Shield|Escudo de metal
+MetalIngot|Metal Ingot|Lingote de metal
+MinersHelmet|Heavy Miner's Helmet|Casco de minero
+MinigunTurret|Minigun Turret|Torreta ametralladora
+MortarAndPestle|Mortar and Pestle|Mortero
+Motorboat|Motorboat|Lancha
+Narcotic|Narcotic|Narcótico
+NightVisionGoggles|Night Vision Goggles|Gafas de visión nocturna
+Obsidian|Obsidian|Obsidiana
+Oil|Oil|Petróleo
+Pelt|Pelt|Pelaje
+PeltOrHair|Pelt, Hair or Wool|Pelaje, pelo o lana
+Pike|Pike|Pica
+Pistol|Simple Pistol|Pistola simple
+Polymer|Polymer|Polímero
+Polymer_Organic|Organic Polymer|Polímero orgánico
+PowerGenerator|Electrical Generator|Generador eléctrico
+PreservingBin|Preserving Bin|Conservador
+PreservingSalt|Preserving Salt|Sal conservante
+Propellant|Propellant|Propelente
+Raft|Wooden Raft|Balsa de madera
+RareFlower|Rare Flower|Flor rara
+RareMushroom|Rare Mushroom|Seta rara
+RawMeat|Raw Meat|Carne cruda
+RawMeat_Fish|Raw Fish Meat|Pescado crudo
+RawMutton|Raw Mutton|Cordero crudo
+RawPrimeMeat|Raw Prime Meat|Carne de primera cruda
+RawPrimeMeat_Fish|Raw Prime Fish Meat|Pescado de primera crudo
+RawSalt|Raw Salt|Sal cruda
+RedSap|Red Gem Sap|Savia roja
+RefinedTranqDart|Shocking Tranquilizer Dart|Dardo tranquilizante de choque
+RiotBoots|Riot Boots|Botas antidisturbios
+RiotGloves|Riot Gauntlets|Guantes antidisturbios
+RiotHelmet|Riot Helmet|Casco antidisturbios
+RiotPants|Riot Leggings|Pantalones antidisturbios
+RiotShirt|Riot Chestpiece|Peto antidisturbios
+RocketAmmo|Rocket Propelled Grenade|Cohete
+RocketLauncher|Rocket Launcher|Lanzacohetes
+RocketTurret|Rocket Turret|Torreta de cohetes
+Sand|Sand|Arena
+Sap|Sap|Savia
+ScrapMetal|Scrap Metal|Chatarra
+ScrapMetalIngot|Scrap Metal Ingot|Lingote de chatarra
+Silicate|Silicate|Silicato
+Silicon|Silica Pearls|Perlas de sílice
+Silk|Silk|Seda
+SimpleBed|Simple Bed|Cama simple
+SimpleBullet|Simple Bullet|Bala simple
+SimpleRifle|Longneck Rifle|Rifle de cañón largo
+SimpleRifleBullet|Simple Rifle Ammo|Bala de rifle simple
+SimpleShotgun|Shotgun|Escopeta
+SimpleShotgunBullet|Simple Shotgun Ammo|Cartucho de escopeta
+Slingshot|Slingshot|Tirachinas
+SnailPaste|Achatina Paste|Pasta de achatina
+Sparkpowder|Sparkpowder|Polvo de chispas
+Spear|Spear|Lanza
+SpoiledMeat|Spoiled Meat|Carne podrida
+Spyglass|Spyglass|Catalejo
+SquidOil|Squid Oil|Aceite de calamar
+StandingTorch|Standing Torch|Antorcha de pie
+Stimulant|Stimulant|Estimulante
+Stone|Stone|Piedra
+StoneCeiling|Stone Ceiling|Techo de piedra
+StoneClub|Wooden Club|Garrote de madera
+StoneDoor|Reinforced Wooden Door|Puerta de madera reforzada
+StoneFloor|Stone Foundation|Cimiento de piedra
+StoneHatchet|Stone Hatchet|Hacha de piedra
+StonePick|Stone Pick|Pico de piedra
+StonePillar|Stone Pillar|Pilar de piedra
+StoneWall|Stone Wall|Pared de piedra
+StorageBox_Huge|Vault|Caja fuerte
+StorageBox_Large|Large Storage Box|Caja grande
+StorageBox_Small|Storage Box|Caja pequeña
+SubstrateAbsorbent|Absorbent Substrate|Sustrato absorbente
+Sulfur|Sulfur|Azufre
+Sword|Sword|Espada
+Thatch|Thatch|Paja
+ThatchCeiling|Thatch Ceiling|Techo de paja
+ThatchDoor|Thatch Door|Puerta de paja
+ThatchFloor|Thatch Foundation|Cimiento de paja
+ThatchRoof|Sloped Thatch Roof|Tejado de paja
+ThatchWall|Thatch Wall|Pared de paja
+Torch|Torch|Antorcha
+TranqDart|Tranquilizer Dart|Dardo tranquilizante
+TranqSpearBolt|Tranq Spear Bolt|Virote tranquilizante
+TreeSapTap|Tree Sap Tap|Grifo de savia
+TurtleShell|Turtle Shell|Caparazón de tortuga
+Turret|Auto Turret|Torreta automática
+TurretTek|Tek Turret|Torreta Tek
+Veggie_Citronal|Citronal|Citronal
+Veggie_Longrass|Longrass|Longrass
+Veggie_Rockarrot|Rockarrot|Rockarrot
+Veggie_Savoroot|Savoroot|Savoroot
+WaterJarCraftable|Water Jar|Jarra de agua
+WaterskinCraftable|Waterskin|Odre
+Wood|Wood|Madera
+WoodCeiling|Wooden Ceiling|Techo de madera
+WoodDoor|Wooden Door|Puerta de madera
+WoodFloor|Wooden Foundation|Cimiento de madera
+WoodPillar|Wooden Pillar|Pilar de madera
+WoodShield|Wooden Shield|Escudo de madera
+WoodWall|Wooden Wall|Pared de madera
+Wool|Wool|Lana
+WyvernMilk|Wyvern Milk|Leche de guiverno

@@ -2,6 +2,7 @@
 
 use crate::{
     auth::{self, LoginLimiter},
+    classes,
     config::Config,
     crypto::{self, Vault},
     db::Db,
@@ -33,6 +34,7 @@ pub struct Inner {
     /// Wakes up the sending of copies to other places.
     pub copying: tokio::sync::Notify,
     pub notices: notify::Queue,
+    pub classes: classes::Cache,
 }
 
 pub type App = Arc<Inner>;
@@ -57,5 +59,6 @@ pub fn build(config: Config, engine: Arc<dyn Engine>) -> Result<App> {
         backing_up: Default::default(),
         copying: Default::default(),
         notices: Default::default(),
+        classes: Default::default(),
     }))
 }
