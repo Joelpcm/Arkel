@@ -36,6 +36,7 @@ pub fn config(dir: &TempDir) -> Config {
         game_user: None,
         install_space: 0,
         discord: format!("http://127.0.0.1:{}", free_port()),
+        curseforge: format!("http://127.0.0.1:{}", free_port()),
     }
 }
 

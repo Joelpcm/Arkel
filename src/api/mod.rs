@@ -4,6 +4,7 @@ mod account;
 mod backups;
 mod clusters;
 mod console;
+mod mods;
 mod panel;
 mod servers;
 mod settings;
@@ -35,6 +36,7 @@ pub fn router(app: App) -> Router {
         .merge(settings::routes())
         .merge(backups::routes())
         .merge(clusters::routes())
+        .merge(mods::routes())
         .merge(panel::routes())
         .merge(users::routes())
         .merge(ws::routes())

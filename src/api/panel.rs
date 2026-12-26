@@ -5,7 +5,7 @@ use crate::{
     app::App,
     auth::{User, audit},
     error::{Error, Result},
-    notify, update,
+    mods, notify, update,
 };
 use axum::{
     Json, Router,
@@ -19,6 +19,7 @@ pub fn routes() -> Router<App> {
         .route("/settings", get(show))
         .route("/settings/updates", put(set_updates))
         .route("/settings/discord", put(set_discord))
+        .route("/settings/curseforge", put(set_curseforge))
         .route("/settings/discord/test", post(test_discord))
 }
 
@@ -34,12 +35,14 @@ struct Discord {
 struct Settings {
     updates: update::Settings,
     discord: Discord,
+    /// Whether there is a key: it is never sent back.
+    curseforge: bool,
 }
 
 async fn show(app: Shared, user: User) -> Result<Json<Settings>> {
     user.require("settings.manage")?;
     let discord = Discord { configured: notify::configured(&app)?, settings: notify::settings(&app)? };
-    Ok(Json(Settings { updates: update::settings(&app)?, discord }))
+    Ok(Json(Settings { updates: update::settings(&app)?, discord, curseforge: mods::configured(&app)? }))
 }
 
 async fn set_updates(app: Shared, user: User, Body(new): Body<update::Settings>) -> Result<StatusCode> {
@@ -70,5 +73,18 @@ async fn set_discord(app: Shared, user: User, Body(new): Body<NewDiscord>) -> Re
 async fn test_discord(app: Shared, user: User) -> Result<StatusCode> {
     user.require("settings.manage")?;
     notify::test(&app).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Deserialize)]
+struct Key {
+    /// Empty: remove it.
+    key: String,
+}
+
+async fn set_curseforge(app: Shared, user: User, Body(new): Body<Key>) -> Result<StatusCode> {
+    user.require("settings.manage")?;
+    mods::set_key(&app, &new.key).await?;
+    audit(&app.db, Some(&user), "settings.curseforge", None, "");
     Ok(StatusCode::NO_CONTENT)
 }

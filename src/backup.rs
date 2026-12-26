@@ -803,6 +803,7 @@ pub struct Import {
 pub fn import(app: &App, id: &str, upload: &str, choice: Import) -> Result<Operation> {
     let file = upload_path(app, upload)?;
     let found = analyze(app, upload)?;
+    let current = servers::get(app, id)?.config.map;
     let world = match &choice.world {
         None if !choice.settings => return Err(Error::invalid("nothing_to_import", "Choose what to import")),
         None => None,
@@ -812,6 +813,9 @@ pub fn import(app: &App, id: &str, upload: &str, choice: Import) -> Result<Opera
             let map = world
                 .map
                 .or_else(|| choice.map.as_deref().and_then(known_map))
+                .map(str::to_owned)
+                // The map of a mod is only known by the server that has it.
+                .or_else(|| choice.map.clone().filter(|map| *map == current))
                 .ok_or_else(|| Error::invalid("bad_map", "Unknown map"))?;
             Some((world.clone(), map))
         }
@@ -833,7 +837,7 @@ fn apply_import(
     mut server: Server,
     source: &Path,
     found: &Upload,
-    world: Option<(World, &'static str)>,
+    world: Option<(World, String)>,
     settings: bool,
     progress: &Progress,
 ) -> Result<()> {
@@ -865,7 +869,8 @@ fn apply_import(
         check_world(&staging.path().join(&main))?;
         swap(app, &home.join("saved"), staging.path(), &[folder])?;
         if server.config.map != *map {
-            server.config.map = (*map).to_owned();
+            server.config.map = map.clone();
+            server.config.map_mod = None;
             servers::save(app, &server)?;
         }
     }

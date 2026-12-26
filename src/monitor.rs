@@ -7,7 +7,7 @@ use crate::{
     error::Result,
     game,
     live::{Event, Failure, Phase},
-    notify, rcon,
+    mods, notify, rcon,
     servers::{self, Server},
 };
 use futures_util::{StreamExt, future::join_all};
@@ -166,6 +166,8 @@ fn stopped(app: &App, server: &Server, state: Option<ContainerState>) -> Result<
 
 fn crashed(app: &App, server: &Server, state: ContainerState) -> Result<()> {
     let id = &server.id;
+    let missing = app.live.with(id, |live| live.missing_mods.clone());
+    let missing = mods::names(app, &missing);
     let failure = app.live.with(id, |live| {
         live.crashes.retain(|at| now() - at < CRASH_WINDOW);
         live.crashes.push(now());
@@ -175,8 +177,10 @@ fn crashed(app: &App, server: &Server, state: ContainerState) -> Result<()> {
             reason: match state.exit_code {
                 _ if state.out_of_memory => "out_of_memory",
                 3 => "not_installed",
+                _ if !missing.is_empty() => "mods",
                 _ => "ended",
             },
+            mods: missing,
             exit_code: state.exit_code,
             at: now(),
             // 10, 30 and 90 seconds.
@@ -209,7 +213,7 @@ async fn follow_log(app: App, id: String) {
 }
 
 fn read_line(app: &App, id: &str, text: String) {
-    let (mut turn, mut player) = (false, None);
+    let (mut turn, mut ready, mut player) = (false, false, None);
     let line = app.live.with(id, |live| {
         if text == "[arkel] starting" {
             live.complete_log = true;
@@ -217,6 +221,9 @@ fn read_line(app: &App, id: &str, text: String) {
             live.ready_at = Some(line_time(&text));
             live.players_at = 0;
             turn = true;
+            ready = true;
+        } else if let Some(list) = text.strip_prefix("Mods not installed: ") {
+            live.missing_mods = list.split(',').filter_map(|id| id.trim().parse().ok()).collect();
         } else if text.contains("World Save Complete") {
             live.saved_at = Some(line_time(&text));
         } else if let Some((_, version)) = text.split_once("ARK Version: ") {
@@ -232,6 +239,9 @@ fn read_line(app: &App, id: &str, text: String) {
         live.push_line(text)
     });
     app.live.send(Event::Log { server: id.to_owned(), line });
+    if ready && let Err(error) = mods::learn(app, id) {
+        tracing::warn!(server = id, "mods: {error}");
+    }
     if let Some((name, joined)) = player {
         notify::player(app, id, &name, joined);
     }

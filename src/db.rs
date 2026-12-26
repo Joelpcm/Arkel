@@ -95,6 +95,13 @@ const MIGRATIONS: &[&str] = &[
         created_at INTEGER NOT NULL
     );
     ",
+    // 5: what is known about each mod
+    "
+    CREATE TABLE mods (
+        id   INTEGER PRIMARY KEY,
+        data TEXT NOT NULL
+    );
+    ",
 ];
 
 #[derive(Clone)]

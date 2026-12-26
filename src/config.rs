@@ -33,6 +33,8 @@ pub struct Config {
     pub install_space: u64,
     /// Where Discord is; only tests change it.
     pub discord: String,
+    /// Where CurseForge is; same.
+    pub curseforge: String,
 }
 
 fn var(name: &str) -> Option<String> {
@@ -71,6 +73,7 @@ impl Config {
             game_user: Some(1000),
             install_space: 20 << 30,
             discord: "https://discord.com".into(),
+            curseforge: "https://api.curseforge.com".into(),
         })
     }
 }
