@@ -13,6 +13,7 @@ use crate::{
     live::{Event, Failure, Phase},
     mods,
     ops::{self, Operation, Progress},
+    players,
     rcon::{self, Player},
 };
 use rusqlite::{OptionalExtension, Row, params};
@@ -394,6 +395,12 @@ pub fn change(app: &App, id: &str, change: Change) -> Result<Server> {
         config.map = map_name(map, change.map_mod);
         config.map_mod = change.map_mod;
     }
+    let closed = |args: &[String]| args.iter().any(|arg| arg.eq_ignore_ascii_case("-exclusivejoin"));
+    if change.extra_args.as_ref().is_some_and(|args| closed(args) && !closed(&config.extra_args))
+        && players::all(app, id)?.allowed.is_empty()
+    {
+        return Err(Error::invalid("nobody_allowed", "Add somebody to the list first, or nobody will be able to join"));
+    }
     take!(
         name,
         max_players,
@@ -593,11 +600,18 @@ fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
         mount(base.join("saved"), "/ark/server/ShooterGame/Saved", false),
         mount(clusters, "/ark/server/ShooterGame/Saved/clusters", false),
         mount(base.join("mods"), "/ark/server/ShooterGame/Binaries/Win64/ShooterGame", false),
+        mount(base.join("lists/BanList.txt"), "/ark/server/ShooterGame/Binaries/Win64/BanList.txt", false),
+        mount(
+            base.join("lists/PlayersJoinNoCheckList.txt"),
+            "/ark/server/ShooterGame/Binaries/Win64/PlayersJoinNoCheckList.txt",
+            false,
+        ),
     ];
     let args = arguments(&server.config);
     let mut content = read_files(app, &server.id)?;
     events::apply(app, &server.id, &mut content)?;
     let everything = format!("{args:?}{mounts:?}{}{}", content.user.render(), content.game.render());
+    let everything = everything + &players::at_start(app, &server.id)?;
     Ok(ServerSpec {
         id: server.id.clone(),
         args,
@@ -681,6 +695,7 @@ async fn launch(app: &App, id: &str, progress: &Progress) -> Result<()> {
     // Read after the wait: it may have been edited meanwhile.
     let server = get(app, id)?;
     install_config(app, &server)?;
+    players::prepare(app, id)?;
     app.live.with(id, |live| {
         live.epoch += 1;
         live.begin(0);

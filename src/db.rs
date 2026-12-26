@@ -111,6 +111,20 @@ const MIGRATIONS: &[&str] = &[
         active    INTEGER NOT NULL DEFAULT 0
     );
     ",
+    // 7: who has played in each server; `played` is in seconds
+    "
+    CREATE TABLE players (
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        player_id TEXT NOT NULL,
+        name      TEXT NOT NULL,
+        first_at  INTEGER NOT NULL,
+        last_at   INTEGER NOT NULL,
+        played    INTEGER NOT NULL,
+        visits    INTEGER NOT NULL,
+        PRIMARY KEY (server_id, player_id)
+    );
+    CREATE INDEX players_id ON players(player_id, last_at);
+    ",
 ];
 
 #[derive(Clone)]

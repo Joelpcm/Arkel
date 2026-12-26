@@ -4,6 +4,7 @@
 Meant for tests and for trying the panel without 15 GB of game and 11 GB of
 memory. Environment: FAKE_LOAD_SECONDS (3), FAKE_CRASH_AFTER (never).
 """
+import hashlib
 import json
 import os
 import re
@@ -103,6 +104,7 @@ def leave(code=0):
 
 
 players = {}
+WIN64 = "/ark/server/ShooterGame/Binaries/Win64"
 
 
 def command(text):
@@ -123,8 +125,20 @@ def command(text):
         return "\n".join(rows) or "No Players Connected"
     if name == "serverchat":
         stamp(f"SERVER: {rest}")
+    if name in ("banplayer", "unbanplayer", "allowplayertojoinnocheck", "disallowplayertojoinnocheck"):
+        ban = name.endswith("banplayer")
+        path = f"{WIN64}/" + ("BanList.txt" if ban else "PlayersJoinNoCheckList.txt")
+        with open(path) as file:
+            rows = [line for line in file.read().splitlines() if line and not line.startswith(rest)]
+        if name in ("banplayer", "allowplayertojoinnocheck"):
+            rows.append(f"{rest},{rest},0" if ban else rest)
+        with open(path, "w", newline="\r\n") as file:
+            file.writelines(row + "\n" for row in rows)
+        if name == "banplayer":
+            players.pop(rest, None)
+        return f"{rest} done"
     if name == "fakejoin":  # only here, to simulate players
-        ident = f"0002{abs(hash(rest)) % 16**8:08x}"
+        ident = hashlib.md5(rest.encode()).hexdigest()
         players[ident] = rest
         stamp(f"{rest} [UniqueNetId:{ident} Platform:None] joined this ARK!")
     if name == "fakeleave":

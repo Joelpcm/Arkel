@@ -7,6 +7,7 @@ mod console;
 mod events;
 mod mods;
 mod panel;
+mod players;
 mod servers;
 mod settings;
 mod users;
@@ -40,6 +41,7 @@ pub fn router(app: App) -> Router {
         .merge(events::routes())
         .merge(mods::routes())
         .merge(panel::routes())
+        .merge(players::routes())
         .merge(users::routes())
         .merge(ws::routes())
         .fallback(|| async { Error::not_found("Route") })
