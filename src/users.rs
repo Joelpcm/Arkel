@@ -26,6 +26,8 @@ pub struct Account {
     pub active: bool,
     pub created_at: i64,
     pub last_login_at: Option<i64>,
+    /// Whether signing in needs a code from their phone.
+    pub two_factor: bool,
     pub roles: Vec<Assignment>,
 }
 
@@ -145,8 +147,9 @@ pub fn delete_role(app: &App, actor: &User, id: &str) -> Result<Role> {
 
 pub fn list(app: &App) -> Result<Vec<Account>> {
     app.db.with(|c| {
-        let mut query =
-            c.prepare("SELECT id, username, active, created_at, last_login_at FROM users ORDER BY username")?;
+        let mut query = c.prepare(
+            "SELECT id, username, active, created_at, last_login_at, totp_active FROM users ORDER BY username",
+        )?;
         let mut accounts = query
             .query_map([], |row| {
                 Ok(Account {
@@ -155,6 +158,7 @@ pub fn list(app: &App) -> Result<Vec<Account>> {
                     active: row.get(2)?,
                     created_at: row.get(3)?,
                     last_login_at: row.get(4)?,
+                    two_factor: row.get(5)?,
                     roles: Vec::new(),
                 })
             })?
@@ -245,6 +249,8 @@ pub struct Change {
     pub username: Option<String>,
     pub password: Option<String>,
     pub active: Option<bool>,
+    /// Only `false`: for whoever lost their phone.
+    pub two_factor: Option<bool>,
     pub roles: Option<Vec<Assignment>>,
 }
 
@@ -279,7 +285,7 @@ fn reach(app: &App, actor: &User, id: &str) -> Result<Account> {
 pub async fn edit(app: &App, actor: &User, id: &str, change: Change) -> Result<Account> {
     let account = reach(app, actor, id)?;
     let own = id == actor.id;
-    if own && (change.active == Some(false) || change.password.is_some()) {
+    if own && (change.active == Some(false) || change.password.is_some() || change.two_factor.is_some()) {
         return Err(Error::conflict("yourself", "Use your own account page for that"));
     }
     if let Some(name) = &change.username {
@@ -314,6 +320,9 @@ pub async fn edit(app: &App, actor: &User, id: &str, change: Change) -> Result<A
         }
         Ok(())
     })?;
+    if change.two_factor == Some(false) {
+        auth::stop_two_factor(&app.db, id)?;
+    }
     if hash.is_some() || change.active == Some(false) {
         auth::close_sessions(&app.db, id, None)?;
     }

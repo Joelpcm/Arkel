@@ -274,3 +274,53 @@ async fn scheduled_backups_run_and_old_ones_go() {
     let reasons: Vec<_> = list.as_array().unwrap().iter().map(|backup| backup["reason"].as_str().unwrap()).collect();
     assert_eq!(reasons, ["scheduled", "scheduled", "manual"]);
 }
+
+/// The start of a file of the game with a name in it.
+fn named(property: &str, name: &str) -> Vec<u8> {
+    let word = |text: &str| [&(text.len() as u32 + 1).to_le_bytes()[..], text.as_bytes(), &[0]].concat();
+    [word(property), word("StrProperty"), vec![0; 9], word(name)].concat()
+}
+
+#[tokio::test]
+async fn one_player_or_tribe_comes_back() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let id = server(&panel, &client).await;
+    let (ana, tribe) = ("SavedArks/TheIsland_WP/0002ana.arkprofile", "SavedArks/TheIsland_WP/77.arktribe");
+    let (old, clan) = (named("PlayerCharacterName", "Ana"), named("TribeName", "Rexes"));
+    put(&panel, &id, ana, &old);
+    put(&panel, &id, tribe, &clan);
+    assert_eq!(done(&client, &format!("/servers/{id}/backups"), json!({})).await["status"], "done");
+    let backup = client.get(&format!("/servers/{id}/backups")).await.1[0]["id"].as_str().unwrap().to_owned();
+    let path = format!("/servers/{id}/backups/{backup}");
+
+    put(&panel, &id, ISLAND, &world("second"));
+    put(&panel, &id, ana, b"level 1");
+    put(&panel, &id, "SavedArks/TheIsland_WP/0002abc.arkprofile", b"later");
+    fs::remove_file(saved(&panel, &id).join(tribe)).unwrap();
+    let (_, people) = client.get(&format!("{path}/people")).await;
+    let find = |id: &str| people.as_array().unwrap().iter().find(|one| one["id"] == id).unwrap().clone();
+    assert_eq!(people.as_array().unwrap().len(), 3);
+    assert_eq!(
+        find("0002ana"),
+        json!({ "kind": "player", "id": "0002ana", "name": "Ana", "player": null, "here": true })
+    );
+    assert_eq!(find("77"), json!({ "kind": "tribe", "id": "77", "name": "Rexes", "player": null, "here": false }));
+    assert_eq!(find("0002abc")["name"], Value::Null);
+
+    for (kind, one) in [("player", "0002ana"), ("tribe", "77")] {
+        let end = done(&client, &format!("{path}/restore"), json!({ "only": { "kind": kind, "id": one } })).await;
+        assert_eq!(end["status"], "done", "{end}");
+    }
+    let read = |path: &str| fs::read(saved(&panel, &id).join(path)).unwrap();
+    assert_eq!((read(ana), read(tribe)), (old, clan));
+    assert_eq!(read(ISLAND), world("second"), "the world stays");
+    assert_eq!(read("SavedArks/TheIsland_WP/0002abc.arkprofile"), b"later");
+
+    let nobody = json!({ "only": { "kind": "player", "id": "../../x" } });
+    let end = done(&client, &format!("{path}/restore"), nobody).await;
+    assert_eq!((&end["status"], &end["error"][0]), (&json!("failed"), &json!("not_found")));
+    panel.app.db.with(|c| c.execute("UPDATE backups SET map = 'Ragnarok' WHERE id = ?1", [&backup])).unwrap();
+    let answer = client.post(&format!("{path}/restore"), json!({ "only": { "kind": "tribe", "id": "77" } })).await;
+    assert_eq!(code(&answer), "other_map");
+}

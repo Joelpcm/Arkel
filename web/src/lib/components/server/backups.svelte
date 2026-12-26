@@ -16,23 +16,21 @@
 	import Field from '$lib/components/field.svelte';
 	import Pick from '$lib/components/pick.svelte';
 	import Section from '$lib/components/section.svelte';
-	import ToggleRow from '$lib/components/toggle-row.svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button, buttonVariants } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input';
 	import { confirm } from '$lib/confirm.svelte';
 	import { bytes, date } from '$lib/format';
 	import { t } from '$lib/i18n';
 	import { attempt, finished, mapName, running } from '$lib/live.svelte';
 	import ImportDialog from './import-dialog.svelte';
+	import RestoreDialog from './restore-dialog.svelte';
 
 	let { server }: { server: Server } = $props();
 
 	let list = $state<Backup[] | null>(null);
 	let note = $state('');
 	let restoring = $state<Backup | null>(null);
-	let settings = $state(false);
 	let importing = $state(false);
 	let busy = $derived(running(server.id) !== undefined);
 	let path = $derived(`/servers/${server.id}/backups`);
@@ -65,12 +63,6 @@
 			danger: true
 		});
 		if (yes && (await attempt(() => api.delete(`${path}/${backup.id}`)))) await load();
-	}
-
-	async function restore() {
-		const backup = restoring!;
-		restoring = null;
-		await attempt(() => api.post(`${path}/${backup.id}/restore`, { settings }));
 	}
 
 	const KEEP = [3, 5, 10, 20, 30, 50, 100];
@@ -162,10 +154,7 @@
 									variant="outline"
 									size="sm"
 									disabled={busy}
-									onclick={() => {
-										settings = false;
-										restoring = backup;
-									}}
+									onclick={() => (restoring = backup)}
 								>
 									<History />{t('backups.restore')}
 								</Button>
@@ -218,39 +207,8 @@
 	{/if}
 </div>
 
-<Dialog.Root bind:open={() => restoring !== null, (open) => !open && (restoring = null)}>
-	{#if restoring}
-		<Dialog.Content>
-			<Dialog.Header>
-				<Dialog.Title>
-					{t('backups.restore_title', { date: date(restoring.created_at) })}
-				</Dialog.Title>
-				<Dialog.Description>{t('backups.restore_text')}</Dialog.Description>
-			</Dialog.Header>
-			{#if server.phase !== 'stopped' && server.phase !== 'crashed'}
-				<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-					{t('backups.restore_running')}
-				</p>
-			{/if}
-			{#if restoring.map !== server.map}
-				<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-					{t('backups.restore_map', {
-						map: mapName(restoring.map),
-						current: mapName(server.map)
-					})}
-				</p>
-			{/if}
-			<ToggleRow
-				label={t('backups.restore_settings')}
-				help={t('backups.restore_settings_help')}
-				bind:checked={settings}
-			/>
-			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (restoring = null)}>{t('common.cancel')}</Button>
-				<Button onclick={restore}><History />{t('backups.restore')}</Button>
-			</Dialog.Footer>
-		</Dialog.Content>
-	{/if}
-</Dialog.Root>
+{#if restoring}
+	<RestoreDialog {server} backup={restoring} onclose={() => (restoring = null)} />
+{/if}
 
 {#if importing}<ImportDialog {server} onclose={() => (importing = false)} />{/if}

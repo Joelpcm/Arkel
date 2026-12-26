@@ -383,8 +383,6 @@ export const en: Record<keyof typeof es, string> = {
 	'backups.delete_title': 'Delete the backup from {date}?',
 	'backups.delete_text': 'This cannot be undone.',
 	'backups.restore_title': 'Go back to {date}',
-	'backups.restore_text':
-		'The current world is replaced with this backup. First, the panel keeps a backup of how it is now, in case you want to return.',
 	'backups.restore_running': 'The server is running: it will stop and start again by itself.',
 	'backups.restore_map':
 		'This backup is from {map}, but the server now uses {current}. Change the map in Options to play it.',
@@ -1084,5 +1082,47 @@ export const en: Record<keyof typeof es, string> = {
 	'audit.panel.password': 'changed the recovery password',
 
 	'audit.group.place': 'Backups elsewhere',
-	'audit.group.panel': 'Backup of the panel'
+	'audit.group.panel': 'Backup of the panel',
+
+	'login.code': 'Code from your phone',
+	'login.code_help': 'The one from your authenticator app, or a recovery code.',
+	'two_factor.title': 'Two-step verification',
+	'two_factor.text': 'Besides the password, signing in asks for a code from your phone.',
+	'two_factor.badge': 'Two steps',
+	'two_factor.is_on': 'On. Unused recovery codes: {count}.',
+	'two_factor.is_off': 'Off.',
+	'two_factor.turn_on': 'Turn on',
+	'two_factor.turn_off': 'Turn off',
+	'two_factor.off': 'Verification turned off',
+	'two_factor.password_text': 'Write your password to continue.',
+	'two_factor.scan':
+		'Scan the picture with an authenticator app, such as Google Authenticator, Aegis or Bitwarden, and write the code it shows.',
+	'two_factor.qr': 'QR code',
+	'two_factor.by_hand': 'Or write this key in the app:',
+	'two_factor.recovery': 'Save these codes',
+	'two_factor.recovery_text':
+		'If you lose your phone, each one lets you in once. They will not be shown again.',
+	'two_factor.saved': 'I have saved them',
+	'two_factor.admin_help': 'Turn it off if they lost their phone. They can turn it on again.',
+	'error.code_needed': 'Write the code from your app.',
+	'error.bad_code': 'That code is not right. Each one works only once.',
+	'error.two_factor_active': 'Two-step verification is already on.',
+	'error.no_two_factor': 'Start again.',
+	'audit.auth.bad_code': 'entered a wrong phone code:',
+	'audit.auth.two_factor_on': 'turned on two-step verification',
+	'audit.auth.two_factor_off': 'turned off two-step verification',
+	'restore.what': 'What to restore',
+	'restore.what.all': 'The whole world',
+	'restore.what.player': 'A single player',
+	'restore.what.tribe': 'A single tribe',
+	'restore.who.player': 'Player',
+	'restore.who.tribe': 'Tribe',
+	'restore.gone': 'no longer in the server',
+	'restore.nobody': 'There is none in this backup.',
+	'restore.text.all':
+		'The current world is replaced with the one in this backup. First, the panel makes a backup of how it is now, in case you want to go back.',
+	'restore.text.player':
+		'Their level, engrams and looks come back. What they carry, their dinos and buildings are part of the world and stay as they are.',
+	'restore.text.tribe':
+		'Its name, members, ranks and log come back. Its dinos and buildings are part of the world and stay as they are.'
 };

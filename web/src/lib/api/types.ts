@@ -132,6 +132,23 @@ export interface Backup {
 	places: string[];
 }
 
+/** A character or a tribe inside a backup. */
+export interface Person {
+	kind: 'player' | 'tribe';
+	id: string;
+	/** Of the character or the tribe, when the file says it. */
+	name: string | null;
+	/** Name of the player, when the panel has seen them. */
+	player: string | null;
+	here: boolean;
+}
+
+export interface TwoFactorStart {
+	secret: string;
+	size: number;
+	path: string;
+}
+
 /** Secrets arrive empty; sent empty, they stay as they were. */
 export type PlaceConfig =
 	| { kind: 'folder' }
@@ -278,6 +295,7 @@ export interface Account {
 	active: boolean;
 	created_at: number;
 	last_login_at: number | null;
+	two_factor: boolean;
 	roles: Assignment[];
 }
 

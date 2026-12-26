@@ -31,13 +31,14 @@
 		username: account?.username ?? '',
 		password: '',
 		active: account?.active ?? true,
+		twoFactor: true,
 		roles: $state.snapshot(account?.roles) ?? [{ role: 'viewer', server: null } as Assignment]
 	});
 	let own = $derived(account?.id === session.user?.id);
 
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
-		const { username, password, active, roles } = $state.snapshot(form);
+		const { username, password, active, roles, twoFactor } = $state.snapshot(form);
 		const done = await attempt(
 			() =>
 				account
@@ -45,7 +46,8 @@
 							username,
 							roles,
 							...(own ? {} : { active }),
-							...(password ? { password } : {})
+							...(password ? { password } : {}),
+							...(twoFactor ? {} : { two_factor: false })
 						})
 					: api.post('/users', { username, password, roles }),
 			t('common.saved')
@@ -146,6 +148,13 @@
 					help={t('users.active_help')}
 					bind:checked={form.active}
 				/>
+				{#if account.two_factor}
+					<ToggleRow
+						label={t('two_factor.title')}
+						help={t('two_factor.admin_help')}
+						bind:checked={form.twoFactor}
+					/>
+				{/if}
 			{/if}
 			<Dialog.Footer>
 				<Button type="button" variant="outline" onclick={onclose}>{t('common.cancel')}</Button>

@@ -62,9 +62,14 @@ def save():
         world.execute("INSERT OR REPLACE INTO custom VALUES ('saved', ?)", (time.time(),))
         world.execute("INSERT OR IGNORE INTO custom VALUES ('born', ?)", (time.time(),))
     world.close()
-    for name in ("0002fake.arkprofile", "1234.arktribe"):
+    text = lambda value: struct.pack("<i", len(value) + 1) + value.encode() + b"\0"
+    for name, key, value in (
+        ("0002fa4e000000000000000000000001.arkprofile", "PlayerCharacterName", "Rexy"),
+        ("0002fa4e000000000000000000000002.arkprofile", "PlayerCharacterName", "Dodo Slayer"),
+        ("1234.arktribe", "TribeName", "Los Dodos"),
+    ):
         with open(f"{folder}/{name}", "wb") as file:
-            file.write(b"fake")
+            file.write(b"fake" + text(key) + text("StrProperty") + bytes(9) + text(value))
     time.sleep(0.5)
     stamp("World Save Complete. Took: 0.500000")
 

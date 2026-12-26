@@ -19,7 +19,7 @@ Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`
 
 - Llevan mundo, personajes, tribus y configuración. Se pueden hacer con el servidor en marcha.
 - Las automáticas viejas se borran al pasar del límite (en *Configuración → Servidor*). Las que haces tú, no.
-- **Restaurar** cierra el mapa, hace antes una copia de lo que hay y lo vuelve a arrancar.
+- **Restaurar** cierra el mapa, hace antes una copia de lo que hay y lo vuelve a arrancar. También puedes devolver **un solo jugador** (nivel, engramas y aspecto) **o una sola tribu** (miembros, rangos y registro); lo que llevan encima, sus dinos y sus construcciones son parte del mundo y no cambian.
 - **Importar** acepta un `.zip` con la partida o el `.ark` suelto. En un jugador, está en `ShooterGame/Saved/SavedArksLocal` de la carpeta del juego.
 - Están en la misma máquina que el juego. Para tenerlas también fuera, sigue el apartado siguiente.
 
@@ -41,7 +41,7 @@ Para recuperarlo todo en una máquina nueva: instala Arkel, baja el archivo `.ar
 
 ```bash
 systemctl --user stop arkel
-podman run --rm -it -v ~/arkel-data:/data -v ./ARCHIVO.arkel:/copia:ro localhost/arkel restore-panel /copia
+podman run --rm -it --network none -v ~/arkel-data:/data -v ./ARCHIVO.arkel:/copia:ro localhost/arkel restore-panel /copia
 systemctl --user start arkel
 ```
 
@@ -89,10 +89,13 @@ En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza so
 - **Administrador**: todo. **Operador**: encender, apagar, consola y copias. **Espectador**: solo mirar. Puedes crear otros roles.
 - Un rol se da para todo el panel o para un servidor concreto.
 - En *Actividad* está quién hizo qué.
+- **Verificación en dos pasos**: cada uno la activa en *Mi cuenta* con una app de códigos del móvil. Guarda los códigos de recuperación. Muy recomendable si el panel se ve desde internet.
 
 ## Problemas frecuentes
 
 **He olvidado la contraseña.** En la máquina, con el usuario del panel: `podman exec arkel arkel reset-password TU_USUARIO`. Muestra una nueva.
+
+**He perdido el móvil de los códigos.** Entra con un código de recuperación. Si no los tienes, otro administrador puede quitarte la verificación en *Usuarios*, y la orden de arriba también la quita.
 
 **El servidor no sale en la lista del juego.** Comprueba que pone *En marcha*, que buscas con *Servidores no oficiales* marcado y que el puerto UDP está abierto en el router. A veces tarda unos minutos en aparecer.
 

@@ -6,6 +6,7 @@ use crate::{
     auth::{self, ADMIN_ROLE, SESSION_DAYS, Session, User},
     db::now,
     error::{Error, Result},
+    two_factor::{self, Start, Status},
 };
 use axum::{
     Json, Router,
@@ -26,6 +27,9 @@ pub fn routes() -> Router<App> {
         .route("/auth/login", post(login))
         .route("/auth/logout", post(logout))
         .route("/auth/me", get(me).patch(update_me))
+        .route("/auth/two-factor", get(two_factor).post(start_two_factor))
+        .route("/auth/two-factor/stop", post(stop_two_factor))
+        .route("/auth/two-factor/confirm", post(confirm_two_factor))
         .route("/auth/sessions", get(sessions))
         .route("/auth/sessions/{id}", delete(close_session))
 }
@@ -108,6 +112,9 @@ async fn setup(
 struct Login {
     username: String,
     password: String,
+    /// From the app on the phone, for whoever turned it on.
+    #[serde(default)]
+    code: String,
 }
 
 async fn login(
@@ -122,6 +129,20 @@ async fn login(
     match auth::check_login(&app.db, &body.username, body.password).await? {
         Some(id) => {
             app.limiter.clear(&keys);
+            if two_factor::is_active(&app, &id)? {
+                if body.code.trim().is_empty() {
+                    return Err(Error::new(StatusCode::UNAUTHORIZED, "code_needed", "Write the code of your app"));
+                }
+                // Whoever gets here knows the password: six digits need a
+                // limit of their own.
+                let keys = [format!("code:{id}")];
+                app.limiter.attempt(&keys)?;
+                if let Err(error) = two_factor::check(&app, &id, &body.code) {
+                    auth::audit(&app.db, None, "auth.bad_code", None, &format!("{} ({address})", body.username));
+                    return Err(error);
+                }
+                app.limiter.clear(&keys);
+            }
             signed_in(&app, &id, &headers, &address)
         }
         None => {
@@ -156,6 +177,53 @@ fn check_language(language: &str) -> Result<()> {
     if matches!(language, "es" | "en") { Ok(()) } else { Err(Error::invalid("bad_language", "Unknown language")) }
 }
 
+async fn check_current(app: &App, user: &User, password: String) -> Result<()> {
+    let keys = [format!("password:{}", user.id)];
+    app.limiter.attempt(&keys)?;
+    if auth::check_login(&app.db, &user.username, password).await?.is_none() {
+        return Err(Error::invalid("bad_current_password", "The current password is not right"));
+    }
+    app.limiter.clear(&keys);
+    Ok(())
+}
+
+async fn two_factor(app: Shared, user: User) -> Result<Json<Status>> {
+    Ok(Json(two_factor::status(&app, &user.id)?))
+}
+
+#[derive(Deserialize)]
+struct Password {
+    password: String,
+}
+
+async fn start_two_factor(app: Shared, user: User, Body(body): Body<Password>) -> Result<Json<Start>> {
+    check_current(&app, &user, body.password).await?;
+    Ok(Json(two_factor::start(&app, &user)?))
+}
+
+#[derive(Deserialize)]
+struct Code {
+    code: String,
+}
+
+async fn confirm_two_factor(
+    app: Shared,
+    user: User,
+    headers: HeaderMap,
+    Body(body): Body<Code>,
+) -> Result<Json<Vec<String>>> {
+    let codes = two_factor::confirm(&app, &user, &body.code, token(&headers))?;
+    auth::audit(&app.db, Some(&user), "auth.two_factor_on", None, "");
+    Ok(Json(codes))
+}
+
+async fn stop_two_factor(app: Shared, user: User, Body(body): Body<Password>) -> Result<StatusCode> {
+    check_current(&app, &user, body.password).await?;
+    auth::stop_two_factor(&app.db, &user.id)?;
+    auth::audit(&app.db, Some(&user), "auth.two_factor_off", None, "");
+    Ok(StatusCode::NO_CONTENT)
+}
+
 #[derive(Deserialize)]
 struct UpdateMe {
     language: Option<String>,
@@ -175,13 +243,7 @@ async fn update_me(
     }
     if let Some(password) = body.new_password {
         auth::check_password(&password)?;
-        let keys = [format!("password:{}", user.id)];
-        app.limiter.attempt(&keys)?;
-        let current = body.current_password.unwrap_or_default();
-        if auth::check_login(&app.db, &user.username, current).await?.is_none() {
-            return Err(Error::invalid("bad_current_password", "The current password is not right"));
-        }
-        app.limiter.clear(&keys);
+        check_current(&app, &user, body.current_password.unwrap_or_default()).await?;
         let hash = auth::hash_password(password).await?;
         app.db.with(|c| {
             c.execute(

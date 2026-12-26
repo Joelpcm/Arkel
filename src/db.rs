@@ -165,6 +165,14 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX copies_server ON copies(server_id);
     ",
+    // 10: a second step to sign in
+    "
+    ALTER TABLE users ADD COLUMN totp_secret TEXT; -- encrypted
+    ALTER TABLE users ADD COLUMN totp_active INTEGER NOT NULL DEFAULT 0;
+    -- The last period used: each code works once.
+    ALTER TABLE users ADD COLUMN totp_step INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE users ADD COLUMN recovery TEXT NOT NULL DEFAULT '[]'; -- hashes
+    ",
 ];
 
 #[derive(Clone)]

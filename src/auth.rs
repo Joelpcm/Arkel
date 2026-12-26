@@ -286,12 +286,24 @@ pub fn close_sessions(db: &Db, user_id: &str, keep: Option<&str>) -> Result<()> 
     Ok(())
 }
 
-/// Give a new password to somebody who lost theirs, and let them in again.
+/// What turns off the second step.
+const NO_TWO_FACTOR: &str = "totp_secret = NULL, totp_active = 0, recovery = '[]'";
+
+pub fn stop_two_factor(db: &Db, user_id: &str) -> Result<()> {
+    db.with(|c| c.execute(&format!("UPDATE users SET {NO_TWO_FACTOR} WHERE id = ?1"), [user_id]))?;
+    Ok(())
+}
+
+/// Give a new password to somebody who lost theirs, and let them in again,
+/// also without the phone.
 pub async fn reset_password(db: &Db, username: &str, password: &str) -> Result<()> {
     let hash = hash_password(password.to_owned()).await?;
     let id: Option<String> = db.with(|c| {
         c.query_row(
-            "UPDATE users SET password_hash = ?2, active = 1 WHERE username = ?1 COLLATE NOCASE RETURNING id",
+            &format!(
+                "UPDATE users SET password_hash = ?2, active = 1, {NO_TWO_FACTOR}
+                 WHERE username = ?1 COLLATE NOCASE RETURNING id"
+            ),
             params![username, hash],
             |row| row.get(0),
         )
