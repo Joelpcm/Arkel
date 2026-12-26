@@ -39,6 +39,7 @@ pub fn config(dir: &TempDir) -> Config {
         // Not there until a test creates it.
         backup_dir: Some(dir.path().join("elsewhere")),
         source_dir: Some("/home/ark/Arkel".into()),
+        updates: true,
         discord: format!("http://127.0.0.1:{}", free_port()),
         curseforge: format!("http://127.0.0.1:{}", free_port()),
     }

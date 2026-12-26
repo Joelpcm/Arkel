@@ -25,7 +25,7 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Apagado seguro**: no para un mapa hasta que el juego confirma que ha guardado.
 - **Copias** a mano, cada cierto tiempo y antes de cada cambio delicado (actualizar ARK, poner o quitar mods), con restauración en un clic, entera o de un solo jugador o tribu. Importa partidas de otro servidor o de un jugador.
 - **Copias en otro sitio**: otro disco, un NAS, Nextcloud (WebDAV) o una nube compatible con S3. El propio panel también se copia, cifrado.
-- **Actualizaciones** a mano o automáticas, con cuenta atrás en el chat, copia previa y rearranque.
+- **Actualizaciones** de ARK a mano o automáticas, con cuenta atrás en el chat, copia previa y rearranque. Las del propio panel, con un botón y vuelta atrás si algo falla.
 - **Censo del mapa**: cuántas criaturas hay de cada especie, dónde están, qué nivel tienen y si alguna ha desaparecido, leído del guardado.
 - **Registro de tribus**: domas, muertes, destrozos y miembros de cada una.
 - **Eventos** que se ponen y se quitan solos: multiplicadores y los de temporada del juego (Navidad, Halloween…), y tareas programadas: copias, reinicios, mensajes, renovar dinos salvajes.
@@ -56,7 +56,7 @@ cd Arkel
 ./install.sh
 ```
 
-Al acabar muestra la dirección del panel y un código para crear el primer usuario. Para actualizar: `git pull && ./install.sh`.
+Al acabar muestra la dirección del panel y un código para crear el primer usuario. Las versiones nuevas se ponen desde el propio panel, con un botón.
 
 La guía completa, con los pasos para Proxmox, está en [docs/INSTALL.md](docs/INSTALL.md). El uso diario y los problemas frecuentes, en [docs/GUIA.md](docs/GUIA.md).
 

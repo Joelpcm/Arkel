@@ -92,13 +92,24 @@ En ese caso no uses `--behind-proxy`: tú sigues entrando por tu red. El enlace 
 
 ## Actualizar
 
+Desde el panel: *Ajustes → Versión → Actualizar Arkel*. También a mano, en la máquina:
+
 ```bash
 cd Arkel && git pull && ./install.sh
 ```
 
-Los mapas siguen en marcha mientras se actualiza el panel.
+De las dos formas:
 
-El instalador deja un temporizador (`arkel-news.timer`) que una vez al día hace `git fetch` en esa carpeta, con tu acceso, y le pasa al panel la lista de novedades. No cambia el código ni instala nada: solo avisa. Si mueves o borras la carpeta deja de avisar; vuelve a ejecutar el instalador desde la nueva.
+- Los mapas siguen en marcha. El panel solo se cierra al final, menos de un minuto.
+- Antes de cambiar nada se guarda la base de datos en `~/arkel-data/update/previous`. Si la versión nueva no arranca, el instalador vuelve solo a la de antes, con sus datos.
+- Hacen falta unos 3 GB de memoria y 6 GB de disco libres mientras se prepara.
+
+Cómo funciona: el panel no puede actualizarse desde dentro de su contenedor. El instalador deja dos unidades de systemd de tu usuario, que trabajan en la carpeta que bajaste y con tu acceso a git:
+
+- `arkel-news.timer` mira una vez al día si hay versión nueva y le pasa al panel la lista de novedades. No instala nada.
+- `arkel-update.path` espera a que el panel deje una petición en `~/arkel-data/update` y entonces hace lo mismo que las órdenes de arriba. La petición es una palabra: no puede elegir qué se instala, siempre es la última versión del repositorio.
+
+Si mueves o borras la carpeta dejan de funcionar; vuelve a ejecutar el instalador desde la nueva. Si has cambiado algo en ella, el botón no lo pisa: te avisa y no hace nada. Lo que pasó la última vez está en `~/arkel-data/update/log`.
 
 ## Copia del propio panel
 

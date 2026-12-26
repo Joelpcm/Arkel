@@ -167,7 +167,14 @@ Con el disco lleno las copias fallan y el juego no puede guardar. El panel no ci
 
 ## Versiones nuevas de Arkel
 
-Cuando hay una versión nueva, sale abajo en el menú, encima de tu usuario. Al pulsarla ves qué trae y las órdenes para ponerla. El panel no se actualiza solo. Para volver a ver las novedades de la tuya, pulsa el número de versión.
+Cuando hay una versión nueva, sale abajo en el menú, encima de tu usuario. Al pulsarla ves qué trae y un botón, **Actualizar Arkel**, que lo hace todo:
+
+- Tarda unos minutos, casi todos preparando la versión nueva. Puedes cerrar la página: sigue sola.
+- Los mapas siguen abiertos y nadie se desconecta. El panel deja de contestar un momento al final y vuelve solo.
+- Antes guarda una copia del panel. Si la versión nueva no funciona, vuelve la que tenías con todos sus datos.
+- Si algo falla, te dice qué y te deja ver los detalles.
+
+El panel mira una vez al día si hay versión nueva; con **Buscar ahora** lo hace en el momento. No se actualiza sin que se lo pidas. Para volver a ver las novedades de la tuya, pulsa el número de versión.
 
 ## Problemas frecuentes
 

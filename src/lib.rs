@@ -29,6 +29,7 @@ pub mod news;
 pub mod notify;
 pub mod ops;
 pub mod panel_backup;
+pub mod panel_update;
 pub mod people;
 pub mod place;
 pub mod players;

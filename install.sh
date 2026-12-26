@@ -15,11 +15,14 @@ cd "$(dirname "$(readlink -f "$0")")"
 
 units="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
 unit="$units/arkel.container"
-news="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+user_units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 port='' data='' backups='' network='' proxy='' uninstall=''
 
-say() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
-fail() { printf '\033[1;31mError:\033[0m %s\n' "$*" >&2; exit 1; }
+if [ -t 2 ]; then blue=$'\033[1;36m' red=$'\033[1;31m' plain=$'\033[0m'; else blue='' red='' plain=''; fi
+say() { echo "$blue==>$plain $*"; }
+fail() { echo "${red}Error:$plain $*" >&2; exit 1; }
+# For the panel, when it is the one that asked (scripts/update.sh).
+step() { if [ -n "${ARKEL_UPDATE_STATE:-}" ]; then echo "step $1" >> "$ARKEL_UPDATE_STATE"; fi; }
 # A setting of the unit that is already installed.
 current() { if [ -f "$unit" ]; then sed -nE "s|^$1|\\1|p" "$unit" | head -n 1; fi; }
 
@@ -55,14 +58,18 @@ if [ -n "$uninstall" ]; then
     podman stop -t 300 "${maps[@]}" > /dev/null
     podman rm "${maps[@]}" > /dev/null
   fi
-  systemctl --user disable --now --quiet arkel-news.timer 2> /dev/null || true
-  rm -f "$unit" "$units/arkel.network" "$news"/arkel-news.{service,timer}
+  systemctl --user disable --now --quiet arkel-news.timer arkel-update.path 2> /dev/null || true
+  rm -f "$unit" "$units/arkel.network" "$user_units"/arkel-news.{service,timer} "$user_units"/arkel-update.{service,path}
   systemctl --user daemon-reload
   podman network rm arkel > /dev/null 2>&1 || true
   podman rmi localhost/arkel:latest localhost/arkel-server:latest > /dev/null 2>&1 || true
   say "Arkel is gone. Your worlds and backups are still in ${folder:-the data folder}."
   echo "    To delete them too:  podman unshare rm -rf '${folder:-FOLDER}'"
   exit
+fi
+
+if [ -z "${ARKEL_UPDATE_STATE:-}" ] && [ "$(systemctl --user is-active arkel-update.service)" = activating ]; then
+  fail "the panel is updating itself right now. See:  journalctl --user -u arkel-update"
 fi
 
 # ------------------------------------------------------------ Requirements
@@ -113,8 +120,11 @@ free=$(df --output=avail -BG "$data" | tail -n 1 | tr -dc 0-9)
 systemctl --user enable --now --quiet podman.socket
 
 # ------------------------------------------------------------------ Images
+step build
 log=$(mktemp)
-trap 'rm -f "$log"' EXIT
+# Set while the panel is closed to change its version.
+changing=''
+trap 'code=$?; rm -f "$log"; [ -z "$changing" ] || go_back; exit $code' EXIT
 build() {
   if ! podman build --network host --layers=false "$@" > "$log" 2>&1; then
     tail -n 30 "$log" >&2
@@ -122,20 +132,91 @@ build() {
   fi
 }
 
+# With the name twice: with only one, Podman takes away all of them.
+untag() { podman untag "localhost/$1" "localhost/$1" 2> /dev/null || true; }
+image_id() { podman image inspect --format '{{.Id}}' "localhost/$1" 2> /dev/null || true; }
+
+# What a build that was cut off left behind takes a lot of room.
+podman rm -f {node,rust,debian}-working-container > /dev/null 2>&1 || true
+
+# They are built apart: until both are ready nothing uses them.
 # Downloading Proton takes a while: only when image/ has changed.
 sum=$(find image -type f -not -path 'image/fake/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c 1-16)
-built=$(podman image inspect --format '{{index .Labels "arkel.source"}}' localhost/arkel-server:latest 2> /dev/null || true)
-if [ "$built" != "$sum" ]; then
+source_of() { podman image inspect --format '{{index .Labels "arkel.source"}}' "localhost/$1" 2> /dev/null || true; }
+if [ "$(source_of arkel-server:latest)" = "$sum" ]; then
+  untag arkel-server:next
+elif [ "$(source_of arkel-server:next)" != "$sum" ]; then
   say "Building the image of the maps (about 1 GB, a few minutes)"
-  build --label "arkel.source=$sum" -t localhost/arkel-server:latest image
+  build --label "arkel.source=$sum" -t localhost/arkel-server:next image
 fi
 say "Building the panel (a few minutes)"
-build --label arkel.source=panel -f deploy/Containerfile -t localhost/arkel:latest .
+build --label arkel.source=panel -f deploy/Containerfile -t localhost/arkel:next .
+
+# ------------------------------------------------------------------ Safety
+healthy() {
+  # Three times in a row: one that dies and starts again also answers at times.
+  local good=0
+  for _ in $(seq 90); do
+    if podman exec arkel arkel health 2> /dev/null; then good=$((good + 1)); else good=0; fi
+    [ "$good" -lt 3 ] || return 0
+    ! systemctl --user is-failed --quiet arkel.service || return 1
+    sleep 1
+  done
+  return 1
+}
+
+# What there was, in case the new version does not work.
+keep="$data/update/previous"
+old_panel=$(image_id arkel:latest)
+old_maps=$(image_id arkel-server:latest)
+put_aside() {
+  rm -rf "$keep" && mkdir -p "$keep/units" && chmod 700 "$data/update" \
+    && cp -a "$units"/arkel.* "$keep/units/" \
+    && if [ -f "$data/arkel.db" ]; then cp -a "$data"/arkel.db* "$keep/"; fi
+}
+go_back() {
+  changing=''
+  say "The new version does not work: going back to the one there was"
+  journalctl --user -t arkel --since "@$since" -n 15 --no-pager -o cat 2> /dev/null || true
+  systemctl --user stop arkel.service || true
+  podman tag "$old_panel" localhost/arkel:latest
+  [ -z "$old_maps" ] || podman tag "$old_maps" localhost/arkel-server:latest
+  if [ -f "$keep/arkel.db" ]; then
+    # Moved, not copied: there may be no room left.
+    rm -f "$data"/arkel.db-*
+    mv "$keep"/arkel.db* "$data/"
+  fi
+  rm -f "$units"/arkel.{container,network}
+  mv "$keep"/units/arkel.* "$units/"
+  systemctl --user daemon-reload
+  systemctl --user reset-failed arkel.service 2> /dev/null || true
+  if systemctl --user restart arkel.service && healthy; then
+    podman image prune -f --filter label=arkel.source > /dev/null || true
+    say "The version there was is running again, with everything as it was."
+    exit 3
+  fi
+  echo "${red}Error:$plain it does not start either. See:  journalctl --user -u arkel -n 50" >&2
+  exit 4
+}
 
 # ----------------------------------------------------------------- Service
+step start
 say "Starting it"
 fresh=''
 [ -f "$data/arkel.db" ] || fresh=1
+since=$(date +%s)
+if [ -f "$unit" ] && [ -n "$old_panel" ]; then
+  # The maps stay open: they are not part of this service.
+  systemctl --user stop arkel.service
+  put_aside || { systemctl --user start arkel.service; fail "there is no room for a copy of the panel in $data"; }
+  changing=1
+fi
+for name in arkel arkel-server; do
+  if [ -n "$(image_id "$name:next")" ]; then
+    podman tag "localhost/$name:next" "localhost/$name:latest"
+    untag "$name:next"
+  fi
+done
 sed -e "s|%h/arkel-data|$data|g" -e "s|^PublishPort=.*|PublishPort=$port:8080|" \
   deploy/quadlet/arkel.container > "$unit"
 if [ "$network" = host ]; then
@@ -153,16 +234,20 @@ fi
 if [ -n "$backups" ]; then
   sed -i "/^Environment=ARKEL_NETWORK=/a Volume=$backups:/backups\nEnvironment=ARKEL_BACKUP_DIR=/backups" "$unit"
 fi
-# To tell when there is a new version, with your access to the repository.
+# To look for new versions, and install them when the panel asks, with your
+# access to the repository.
 if [[ "$PWD" =~ ^/[A-Za-z0-9._/-]+$ ]] && git remote get-url origin > /dev/null 2>&1; then
-  sed -i "/^Environment=ARKEL_NETWORK=/a Environment=ARKEL_SOURCE_DIR=$PWD" "$unit"
-  mkdir -p "$news"
-  sed "s|%h/Arkel|$PWD|" deploy/systemd/arkel-news.service > "$news/arkel-news.service"
-  cp deploy/systemd/arkel-news.timer "$news/"
+  sed -i "/^Environment=ARKEL_NETWORK=/a Environment=ARKEL_SOURCE_DIR=$PWD\nEnvironment=ARKEL_UPDATES=true" "$unit"
+  mkdir -p "$user_units" "$data/update"
+  for name in arkel-news.service arkel-news.timer arkel-update.service arkel-update.path; do
+    sed -e "s|%h/Arkel|$PWD|" -e "s|%h/arkel-data|$data|" "deploy/systemd/$name" > "$user_units/$name"
+  done
 fi
 systemctl --user daemon-reload
-since=$(date +%s)
-systemctl --user restart arkel.service || fail "it did not start. See:  journalctl --user -u arkel -n 50"
+if ! systemctl --user restart arkel.service || ! healthy; then
+  fail "it did not start. See:  journalctl --user -u arkel -n 50"
+fi
+changing=''
 
 linger=$(loginctl show-user "$(id -un)" --property=Linger --value 2> /dev/null || echo no)
 if [ "$linger" != yes ] && ! loginctl enable-linger 2> /dev/null; then
@@ -170,14 +255,10 @@ if [ "$linger" != yes ] && ! loginctl enable-linger 2> /dev/null; then
   echo "    sudo loginctl enable-linger $(id -un)"
 fi
 
-for _ in $(seq 30); do
-  podman exec arkel arkel health 2> /dev/null && break
-  sleep 1
-done
-podman exec arkel arkel health 2> /dev/null || fail "the panel does not answer. See:  podman logs arkel"
-
-if [ -f "$news/arkel-news.timer" ]; then
-  systemctl --user enable --now --quiet arkel-news.timer
+if [ -f "$user_units/arkel-update.path" ]; then
+  rm -f "$data/update/request"
+  systemctl --user enable --quiet arkel-news.timer arkel-update.path
+  systemctl --user restart arkel-news.timer arkel-update.path
   scripts/news.sh 2> "$log" || say "Could not look for new versions of Arkel: $(tail -n 1 "$log")"
 fi
 

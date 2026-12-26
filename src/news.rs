@@ -8,7 +8,7 @@ use crate::{
     app::App,
     config::Config,
     error::{Error, Result},
-    files, notify,
+    files, notify, panel_update,
 };
 use serde::Serialize;
 use std::io::Read;
@@ -35,6 +35,10 @@ pub struct News {
     pub checked_at: Option<i64>,
     /// Folder of the source in the machine.
     pub source: Option<String>,
+    /// Whether the panel can install them.
+    pub updates: bool,
+    /// The last thing it asked the machine for.
+    pub update: Option<panel_update::State>,
     /// Newer than this one, the latest first.
     pub newer: Vec<Version>,
     /// This one and the ones before.
@@ -96,6 +100,8 @@ pub fn read(app: &App) -> News {
         watched,
         checked_at,
         source: app.config.source_dir.clone(),
+        updates: app.config.updates,
+        update: panel_update::state(app).filter(|_| app.config.updates),
         newer: newer_than(&text, VERSION),
         older: parse(include_str!("../CHANGELOG.md"))
             .into_iter()

@@ -1498,7 +1498,7 @@ export const es = {
 	'version.latest': 'Es la última. Comprobado {ago}.',
 	'version.unwatched':
 		'Esta máquina no comprueba si hay versiones nuevas. Vuelve a ejecutar el instalador desde la carpeta que bajaste con git y lo hará cada día.',
-	'version.how': 'Cómo ponerla',
+	'version.how': 'Ponerla a mano',
 	'version.how_text':
 		'En la máquina, con el usuario que instaló Arkel. Los mapas siguen en marcha mientras se actualiza el panel.',
 	'version.history': 'Versiones anteriores',
@@ -1624,5 +1624,41 @@ export const es = {
 	'backups.reach_hours': 'Con esto puedes volver hasta unas {count} horas atrás.',
 	'backups.reach_days': 'Con esto puedes volver hasta unos {count} días atrás.',
 	'backups.see_tasks': 'Ver las tareas',
-	'wizard.backups_help': 'Se cambia cuando quieras en la pestaña Copias.'
+	'wizard.backups_help': 'Se cambia cuando quieras en la pestaña Copias.',
+
+	'version.install': 'Actualizar Arkel',
+	'version.again': 'Volver a intentarlo',
+	'version.check': 'Buscar ahora',
+	'version.install_note': 'Los mapas siguen abiertos.',
+	'version.install_title': '¿Actualizar Arkel a la {version}?',
+	'version.install_text':
+		'Tarda unos minutos. Al final esta página se cierra un momento y vuelve sola; los mapas siguen abiertos y nadie se desconecta. Antes se guarda una copia del panel, y si la versión nueva no funciona vuelve la de ahora.',
+	'version.step.download': 'Descargar la versión nueva',
+	'version.step.download_text': 'Con el acceso a git de tu máquina.',
+	'version.step.build': 'Prepararla',
+	'version.step.build_text':
+		'Es lo que más tarda, varios minutos. Puedes cerrar esta página: sigue sola.',
+	'version.step.start': 'Guardar una copia y arrancar',
+	'version.step.start_text': 'El panel deja de contestar un momento y vuelve solo.',
+	'version.started': 'Empezó {ago}.',
+	'version.updated': 'Arkel se actualizó {ago}.',
+	'version.details': 'Ver los detalles',
+	'version.failed.offline':
+		'No se ha podido llegar al repositorio de Arkel desde la máquina: no hay internet, o tu usuario ya no tiene acceso con git.',
+	'version.failed.local_changes':
+		'La carpeta de Arkel en la máquina tiene cambios propios y no se puede poner la versión nueva encima. No se ha tocado nada.',
+	'version.failed.build':
+		'No se ha podido preparar la versión nueva. Sigue la que tenías, sin cambios.',
+	'version.failed.start':
+		'La versión nueva no funcionaba, así que ha vuelto la que tenías con todos sus datos.',
+	'version.failed.broken': 'El panel no volvió a arrancar bien. Mira los detalles.',
+	'version.failed.interrupted':
+		'Se cortó a medias, quizá porque se apagó la máquina. Puedes volver a intentarlo.',
+	'version.failed.no_answer':
+		'La máquina no ha contestado. Ejecuta el instalador una vez para que vuelva a atender al panel.',
+	'error.no_updater': 'Esta instalación no puede actualizarse desde el panel.',
+	'error.already_updating': 'Ya se está haciendo.',
+	'error.panel_up_to_date': 'Ya tienes la última versión de Arkel.',
+	'audit.settings.update_panel': 'pidió actualizar Arkel a la',
+	'audit.settings.panel_updated': 'se actualizó:'
 };

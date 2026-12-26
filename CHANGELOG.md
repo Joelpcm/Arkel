@@ -12,7 +12,7 @@ El panel lee este archivo para avisar de que hay una versión nueva y contar qu�
 - Aviso antes de que se llene el disco, y una lista de qué ocupa.
 - Copias automáticas antes de poner, quitar o actualizar mods. Cada cuánto se hacen las demás se elige en la pestaña Copias y al crear un servidor.
 - Fluidez del servidor, con su gráfica: si va a tirones, se ve.
-- Aviso de versión nueva de Arkel, con lo que trae.
+- Aviso de versión nueva de Arkel, con lo que trae y un botón para ponerla. Si no funciona, vuelve sola la de antes.
 - Ajustes ordenados por grupos, y mejor vista en el móvil.
 - Más resistente a cortes de luz y al disco lleno en mitad de una copia, una restauración o una actualización.
 
@@ -24,7 +24,7 @@ El panel lee este archivo para avisar de que hay una versión nueva y contar qu�
 - A warning before the disk fills up, and a list of what takes it.
 - Automatic backups before adding, removing or updating mods. How often the others are made is chosen in the Backups tab and when creating a server.
 - Smoothness of the server, with its chart: if it lags, it shows.
-- A notice when there is a new version of Arkel, with what it brings.
+- A notice when there is a new version of Arkel, with what it brings and a button to install it. If it does not work, the one before comes back on its own.
 - Settings in groups, and a better view on phones.
 - Sturdier when the power goes or the disk fills up during a backup, a restore or an update.
 
