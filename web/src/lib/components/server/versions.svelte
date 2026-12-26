@@ -78,7 +78,10 @@
 	async function undo(version: SettingsVersion, later: number) {
 		const yes = await confirm({
 			title: t('versions.undo_title'),
-			text: later > 0 ? t('versions.undo_later', { count: later }) : t('versions.undo_text'),
+			text:
+				later > 1
+					? t('versions.undo_later', { count: later })
+					: t(later === 1 ? 'versions.undo_one' : 'versions.undo_text'),
 			action: t('versions.undo')
 		});
 		if (!yes) return;

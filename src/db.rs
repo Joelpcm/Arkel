@@ -203,6 +203,16 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX config_versions_server ON config_versions(server_id, id);
     ",
+    // 13: settings to use in several servers
+    "
+    CREATE TABLE templates (
+        id     TEXT PRIMARY KEY,
+        name   TEXT NOT NULL,
+        author TEXT NOT NULL,
+        at     INTEGER NOT NULL,
+        data   TEXT NOT NULL -- JSON
+    );
+    ",
 ];
 
 #[derive(Clone)]

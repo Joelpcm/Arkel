@@ -4,6 +4,7 @@
 		ChartNoAxesColumn,
 		Copy,
 		Gem,
+		LayoutTemplate,
 		Lightbulb,
 		Package,
 		PawPrint,
@@ -35,6 +36,7 @@
 	import IniFile from './ini-file.svelte';
 	import Options from './options.svelte';
 	import Versions from './versions.svelte';
+	import TemplatesDialog from './templates-dialog.svelte';
 	import StatsTable from './stats-table.svelte';
 
 	let { server }: { server: Server } = $props();
@@ -66,6 +68,7 @@
 	// The lists put first what belongs to this map.
 	setContext('map', () => mapName(server.map));
 
+	let templating = $state(false);
 	let fileDirty = $state(false);
 	// svelte-ignore state_referenced_locally
 	let view = $state<View>(can('config.view', server.id) ? 'form' : 'server');
@@ -173,6 +176,14 @@
 	}
 </script>
 
+{#snippet templates()}
+	{#if editable}
+		<Button variant="outline" size="sm" onclick={() => (templating = true)}>
+			<LayoutTemplate />{t('templates.title')}
+		</Button>
+	{/if}
+{/snippet}
+
 <div class="flex flex-col gap-6 xl:flex-row xl:items-start">
 	<Pick
 		class="w-full xl:hidden"
@@ -214,6 +225,7 @@
 					icon={view === 'form' ? SlidersHorizontal : ChartNoAxesColumn}
 					title={t(`config.${view}`)}
 					text={view === 'form' ? t('wizard.multipliers_help') : t('config.stats_text')}
+					actions={templates}
 				>
 					{#if view === 'form'}
 						{#if editable}
@@ -265,7 +277,12 @@
 			{:else if saved && view in EDITORS}
 				{@const name = view as EditorName}
 				{@const { icon, editor: Editor } = EDITORS[name]}
-				<Section {icon} title={t(`config.${name}`)} text={t(`config.${name}_text`)}>
+				<Section
+					{icon}
+					title={t(`config.${name}`)}
+					text={t(`config.${name}_text`)}
+					actions={templates}
+				>
 					{#key saved}
 						<Editor
 							{rules}
@@ -288,3 +305,18 @@
 		{/if}
 	</div>
 </div>
+
+{#if templating && isForm(view)}
+	<TemplatesDialog
+		current={{ values, rules }}
+		part={view}
+		{classes}
+		onapply={(next) => {
+			values = { ...next.values };
+			rules = next.rules;
+			templating = false;
+			toast.info(t(dirty ? 'config.applied' : 'templates.same'));
+		}}
+		onclose={() => (templating = false)}
+	/>
+{/if}

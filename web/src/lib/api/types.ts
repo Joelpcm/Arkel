@@ -407,3 +407,17 @@ export interface SettingsVersion {
 	/** The one before this change. */
 	previous: number;
 }
+
+/** The views of the settings that a template can hold. */
+export type TemplatePart =
+	'form' | 'stats' | 'levels' | 'creatures' | 'areas' | 'engrams' | 'items' | 'crates';
+
+export interface Template {
+	id: string;
+	name: string;
+	author: string;
+	at: number;
+	parts: TemplatePart[];
+	settings: Record<string, string>;
+	rules: Record<string, string[]>;
+}

@@ -18,6 +18,7 @@
 		'server',
 		'console',
 		'config',
+		'template',
 		'mods',
 		'player',
 		'backup',
