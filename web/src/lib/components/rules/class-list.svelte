@@ -1,15 +1,16 @@
 <!-- Everything of a kind there is in the game, with a search and filters. -->
 <script lang="ts">
 	import { ListFilter, Search } from '@lucide/svelte';
-	import type { Snippet } from 'svelte';
+	import { getContext, untrack, type Snippet } from 'svelte';
 	import type { GameClass } from '$lib/api/types';
 	import Pick from '$lib/components/pick.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
-	import { search, unknown } from '$lib/classes';
+	import { arrange, search, unknown, type Kind } from '$lib/classes';
 	import { maybe, t } from '$lib/i18n';
 
 	let {
+		kind,
 		classes = [],
 		used,
 		by = 'from',
@@ -17,6 +18,7 @@
 		row,
 		tools
 	}: {
+		kind: Kind;
 		classes?: GameClass[];
 		/** Classes that are in the files. */
 		used: Set<string>;
@@ -53,6 +55,23 @@
 			query
 		)
 	);
+	const map = getContext<() => string>('map');
+	// Those changed before, so that a row does not jump while it is being changed.
+	let before = $derived.by(() => {
+		void [query, group, mine];
+		return untrack(() => new Set(used));
+	});
+	/** What fits, with a heading where each part starts. */
+	let rows = $derived.by(() => {
+		const parts = query.trim()
+			? [{ part: null, items: shown }]
+			: arrange(shown, kind, before, map());
+		return parts
+			.flatMap(({ part, items }) =>
+				items.map((item, index) => ({ item, part: parts.length > 1 && index === 0 ? part : null }))
+			)
+			.slice(0, count);
+	});
 	$effect(() => {
 		void [query, group, mine];
 		count = PAGE;
@@ -92,9 +111,14 @@
 		{@render tools(shown)}
 	</div>
 {/if}
-<ul class="mt-2 divide-y">
-	{#each shown.slice(0, count) as item (item.class)}
-		<li class="py-3">{@render row(item)}</li>
+<ul class="group/list mt-2 divide-y" data-search={query.trim() ? '' : undefined}>
+	{#each rows as { item, part } (item.class)}
+		{#if part}
+			<li class="pt-5 pb-2 text-xs font-medium text-muted-foreground first:pt-2">
+				{t(`rules.part.${part}`)}
+			</li>
+		{/if}
+		<li class="group/row py-3">{@render row(item)}</li>
 	{:else}
 		<li class="py-10 text-center text-sm text-muted-foreground">
 			{classes.length || mine ? t('settings.no_results') : t('rules.not_installed')}

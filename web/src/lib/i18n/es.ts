@@ -1356,5 +1356,15 @@ export const es = {
 	'events.kept': 'Terminado, pero se conserva lo que trajo',
 	'events.delete_kept':
 		'Los objetos y criaturas que trajo este evento desaparecerán en el próximo arranque. Para conservarlos, déjalo en la lista.',
-	'error.too_many_event_mods': 'Usa 10 mods como mucho en cada evento.'
+	'error.too_many_event_mods': 'Usa 10 mods como mucho en cada evento.',
+
+	'config.group.game': 'Juego',
+	'config.group.creatures': 'Criaturas',
+	'config.group.items': 'Objetos',
+	'config.group.server': 'Servidor',
+	'config.group.advanced': 'Archivos',
+	'rules.part.changed': 'Lo que has cambiado',
+	'rules.part.common': 'Lo más buscado',
+	'rules.part.map': 'De este mapa',
+	'rules.part.rest': 'Todo lo demás'
 };

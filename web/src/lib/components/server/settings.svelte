@@ -11,7 +11,7 @@
 		Sparkles,
 		TrendingUp
 	} from '@lucide/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, setContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { api } from '$lib/api/client';
 	import type { Catalog, GameClasses, Server } from '$lib/api/types';
@@ -29,7 +29,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Menu from '$lib/components/ui/dropdown-menu';
 	import { t, type Key } from '$lib/i18n';
-	import { attempt, live, loadCatalog } from '$lib/live.svelte';
+	import { attempt, live, loadCatalog, mapName } from '$lib/live.svelte';
 	import { presets, type Values } from '$lib/presets';
 	import { difference, type Rules } from '$lib/rules';
 	import IniFile from './ini-file.svelte';
@@ -50,11 +50,20 @@
 	type EditorName = keyof typeof EDITORS;
 	const LISTS = Object.keys(EDITORS) as EditorName[];
 	const FORMS = ['form', 'stats', ...LISTS] as const;
-	const VIEWS = [...FORMS, 'server', 'user', 'game'] as const;
-	type View = (typeof VIEWS)[number];
+	type View = (typeof FORMS)[number] | 'server' | 'user' | 'game';
+	const GROUPS = {
+		game: ['form', 'stats', 'levels'],
+		creatures: ['creatures', 'areas'],
+		items: ['engrams', 'items', 'crates'],
+		server: ['server'],
+		advanced: ['user', 'game']
+	} satisfies Record<string, View[]>;
 	const isForm = (id: View): id is (typeof FORMS)[number] =>
 		(FORMS as readonly View[]).includes(id);
 	const NAMES = { user: 'GameUserSettings.ini', game: 'Game.ini' };
+
+	// The lists put first what belongs to this map.
+	setContext('map', () => mapName(server.map));
 
 	let fileDirty = $state(false);
 	// svelte-ignore state_referenced_locally
@@ -84,11 +93,16 @@
 	let dirty = $derived(
 		saved !== null && Object.keys(changes).length + Object.keys(ruleChanges).length > 0
 	);
-	let views = $derived(
-		VIEWS.filter((id) => id === 'server' || can('config.view', server.id)).map((id) => ({
-			value: id,
-			label: id === 'user' || id === 'game' ? NAMES[id] : t(`config.${id}`)
-		}))
+	let groups = $derived(
+		(Object.keys(GROUPS) as (keyof typeof GROUPS)[])
+			.filter((group) => group === 'server' || can('config.view', server.id))
+			.map((group) => ({
+				group,
+				views: GROUPS[group].map((id: View) => ({
+					value: id,
+					label: id === 'user' || id === 'game' ? NAMES[id] : t(`config.${id}`)
+				}))
+			}))
 	);
 
 	const base = $derived(`/servers/${server.id}`);
@@ -158,104 +172,116 @@
 	}
 </script>
 
-<div class="space-y-6">
+<div class="flex flex-col gap-6 xl:flex-row xl:items-start">
 	<Pick
-		class="w-full lg:hidden"
+		class="w-full xl:hidden"
 		label={t('server.settings')}
 		bind:value={() => view, (next) => void show(next as View)}
-		options={views}
+		options={groups.flatMap(({ views }) => views)}
 	/>
-	<div class="hidden flex-wrap items-center gap-2 lg:flex">
-		{#each views as { value: id, label } (id)}
-			<Button
-				variant={view === id ? 'secondary' : 'ghost'}
-				size="sm"
-				aria-pressed={view === id}
-				class={id === 'user' || id === 'game' ? 'font-mono text-xs' : ''}
-				onclick={() => show(id)}
-			>
-				{label}
-			</Button>
+	<nav
+		class="sticky top-6 hidden w-48 shrink-0 space-y-5 xl:block"
+		aria-label={t('server.settings')}
+	>
+		{#each groups as { group, views } (group)}
+			<div class="space-y-1">
+				<p class="px-3 text-xs font-medium text-muted-foreground">{t(`config.group.${group}`)}</p>
+				{#each views as { value: id, label } (id)}
+					<Button
+						variant={view === id ? 'secondary' : 'ghost'}
+						size="sm"
+						aria-current={view === id ? 'page' : undefined}
+						class="w-full justify-start {id === 'user' || id === 'game'
+							? 'font-mono text-[11px]'
+							: ''}"
+						onclick={() => show(id)}
+					>
+						{label}
+					</Button>
+				{/each}
+			</div>
 		{/each}
-	</div>
-	{#if !editable && view !== 'server'}
-		<p class="rounded-lg border p-3 text-sm text-muted-foreground">{t('config.read_only')}</p>
-	{/if}
+	</nav>
+	<div class="min-w-0 flex-1 space-y-6">
+		{#if !editable && view !== 'server'}
+			<p class="rounded-lg border p-3 text-sm text-muted-foreground">{t('config.read_only')}</p>
+		{/if}
 
-	{#if isForm(view)}
-		{#if saved && catalog && (view === 'form' || view === 'stats')}
-			<Section
-				icon={view === 'form' ? SlidersHorizontal : ChartNoAxesColumn}
-				title={t(`config.${view}`)}
-				text={view === 'form' ? t('wizard.multipliers_help') : t('config.stats_text')}
-			>
-				{#if view === 'form'}
-					{#if editable}
-						<div class="mb-4 flex flex-wrap gap-2">
-							<Menu.Root>
-								<Menu.Trigger>
-									{#snippet child({ props })}
-										<Button variant="outline" size="sm" {...props}>
-											<Sparkles />{t('config.preset')}
-										</Button>
-									{/snippet}
-								</Menu.Trigger>
-								<Menu.Content align="start">
-									{#each Object.keys(presets) as id (id)}
-										<Menu.Item onclick={() => applyPreset(id)}>
-											{t(`preset.${id}` as Key)}
-										</Menu.Item>
-									{/each}
-								</Menu.Content>
-							</Menu.Root>
-							{#if others.length}
+		{#if isForm(view)}
+			{#if saved && catalog && (view === 'form' || view === 'stats')}
+				<Section
+					icon={view === 'form' ? SlidersHorizontal : ChartNoAxesColumn}
+					title={t(`config.${view}`)}
+					text={view === 'form' ? t('wizard.multipliers_help') : t('config.stats_text')}
+				>
+					{#if view === 'form'}
+						{#if editable}
+							<div class="mb-4 flex flex-wrap gap-2">
 								<Menu.Root>
 									<Menu.Trigger>
 										{#snippet child({ props })}
 											<Button variant="outline" size="sm" {...props}>
-												<Copy />{t('config.copy')}
+												<Sparkles />{t('config.preset')}
 											</Button>
 										{/snippet}
 									</Menu.Trigger>
 									<Menu.Content align="start">
-										{#each others as other (other.id)}
-											<Menu.Item onclick={() => copyFrom(other.id)}>{other.name}</Menu.Item>
+										{#each Object.keys(presets) as id (id)}
+											<Menu.Item onclick={() => applyPreset(id)}>
+												{t(`preset.${id}` as Key)}
+											</Menu.Item>
 										{/each}
 									</Menu.Content>
 								</Menu.Root>
-							{/if}
-						</div>
+								{#if others.length}
+									<Menu.Root>
+										<Menu.Trigger>
+											{#snippet child({ props })}
+												<Button variant="outline" size="sm" {...props}>
+													<Copy />{t('config.copy')}
+												</Button>
+											{/snippet}
+										</Menu.Trigger>
+										<Menu.Content align="start">
+											{#each others as other (other.id)}
+												<Menu.Item onclick={() => copyFrom(other.id)}>{other.name}</Menu.Item>
+											{/each}
+										</Menu.Content>
+									</Menu.Root>
+								{/if}
+							</div>
+						{/if}
+						<SettingsList
+							settings={catalog.settings}
+							{values}
+							disabled={!editable}
+							onchange={change}
+						/>
+					{:else}
+						<StatsTable {values} disabled={!editable} onchange={change} />
 					{/if}
-					<SettingsList
-						settings={catalog.settings}
-						{values}
-						disabled={!editable}
-						onchange={change}
-					/>
-				{:else}
-					<StatsTable {values} disabled={!editable} onchange={change} />
-				{/if}
-			</Section>
-		{:else if saved && view in EDITORS}
-			{@const name = view as EditorName}
-			{@const { icon, editor: Editor } = EDITORS[name]}
-			<Section {icon} title={t(`config.${name}`)} text={t(`config.${name}_text`)}>
-				{#key saved}
-					<Editor
-						{rules}
-						{values}
-						{classes}
-						disabled={!editable}
-						onrules={(key, lines) => (rules = { ...rules, [key]: lines })}
-						onchange={change}
-					/>
-				{/key}
-			</Section>
+				</Section>
+			{:else if saved && view in EDITORS}
+				{@const name = view as EditorName}
+				{@const { icon, editor: Editor } = EDITORS[name]}
+				<Section {icon} title={t(`config.${name}`)} text={t(`config.${name}_text`)}>
+					{#key saved}
+						<Editor
+							{rules}
+							{values}
+							{classes}
+							disabled={!editable}
+							onrules={(key, lines) => (rules = { ...rules, [key]: lines })}
+							onchange={change}
+						/>
+					{/key}
+				</Section>
+			{/if}
+			<SaveBar {dirty} onsave={save} ondiscard={discard} />
+		{:else if view === 'server'}
+			<Options {server} bind:dirty={fileDirty} />
+		{:else}
+			{#key view}<IniFile {server} file={view} bind:dirty={fileDirty} />{/key}
 		{/if}
-		<SaveBar {dirty} onsave={save} ondiscard={discard} />
-	{:else if view === 'server'}
-		<Options {server} bind:dirty={fileDirty} />
-	{:else}
-		{#key view}<IniFile {server} file={view} bind:dirty={fileDirty} />{/key}
-	{/if}
+	</div>
 </div>

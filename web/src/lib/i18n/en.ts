@@ -1353,5 +1353,15 @@ export const en: Record<keyof typeof es, string> = {
 	'events.kept': 'Over, but what it brought is kept',
 	'events.delete_kept':
 		'The items and creatures this event brought will disappear on the next start. To keep them, leave it in the list.',
-	'error.too_many_event_mods': 'Use 10 mods at most in each event.'
+	'error.too_many_event_mods': 'Use 10 mods at most in each event.',
+
+	'config.group.game': 'Game',
+	'config.group.creatures': 'Creatures',
+	'config.group.items': 'Items',
+	'config.group.server': 'Server',
+	'config.group.advanced': 'Files',
+	'rules.part.changed': 'What you changed',
+	'rules.part.common': 'Most wanted',
+	'rules.part.map': 'From this map',
+	'rules.part.rest': 'Everything else'
 };

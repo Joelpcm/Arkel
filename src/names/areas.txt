@@ -1,0 +1,38 @@
+Beach|Beach|Playa
+Grassland|Grassland|Pradera
+Jungle|Jungle|Jungla
+Mountain|Mountain|Montaña
+Redwoods|Redwoods|Bosque de secuoyas
+RedwoodWater|Redwood Water|Agua del bosque de secuoyas
+Snow|Snow|Nieve
+Swamp|Swamp|Pantano
+SwampWater|Swamp Water|Agua del pantano
+SwampWater_NoFish|Swamp Water Without Fish|Agua del pantano, sin peces
+ShallowWater|Shallow Water|Agua poco profunda
+DeepWater|Deep Water|Agua profunda
+DarkWater|Dark Water|Agua oscura
+InlandWater|Inland Water|Ríos y lagos
+Ocean|Ocean|Océano
+OceanUnderworld|Ocean Underworld|Fondo del océano
+OceanCaveMedium|Ocean Cave, Medium|Cueva submarina media
+OceanCaveHard|Ocean Cave, Hard|Cueva submarina difícil
+Water|Water|Agua
+Generic|Generic|General
+GenericWater|Generic Water|General de agua
+IceCave|Ice Cave|Cueva de hielo
+CaveIceWater|Ice Cave Water|Agua de la cueva de hielo
+CaveLava|Lava Cave|Cueva de lava
+CaveMegalo|Megalosaurus Cave|Cueva de megalosaurios
+CaveWater|Cave Water|Agua de las cuevas
+SwampCave|Swamp Cave|Cueva del pantano
+SwampCaveWater|Swamp Cave Water|Agua de la cueva del pantano
+TinyCave|Tiny Cave|Cueva pequeña
+CaveTek|Tek Cave|Cueva Tek
+Cave1|Cave 1|Cueva 1
+Cave2|Cave 2|Cueva 2
+Cave3|Cave 3|Cueva 3
+Cave5|Cave 5|Cueva 5
+MonsterIsland|Monster Island|Isla de monstruos
+Beavers|Beaver Dams|Presas de castores
+Penguins|Penguins|Pingüinos
+UnderwaterGround|Seabed|Lecho marino

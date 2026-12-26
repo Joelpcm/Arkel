@@ -131,7 +131,7 @@
 	</div>
 {/snippet}
 
-<ClassList classes={classes.crates} {used}>
+<ClassList kind="crates" classes={classes.crates} {used}>
 	{#snippet row(item)}
 		{@const name = item.class}
 		{@const crate = crates.get(name)}

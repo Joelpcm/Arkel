@@ -101,7 +101,7 @@
 	}
 </script>
 
-<ClassList classes={classes.creatures} {used}>
+<ClassList kind="creatures" classes={classes.creatures} {used}>
 	{#snippet row(item)}
 		{@const name = item.class}
 		{@const tag = item.tag}
