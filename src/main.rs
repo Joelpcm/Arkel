@@ -53,7 +53,9 @@ async fn reset_password(username: Option<String>) -> Result<(), Box<dyn std::err
     }
     let password = crypto::new_password();
     auth::reset_password(&Db::open(&path)?, &username, &password).await.map_err(|error| error.to_string())?;
-    println!("New password for {username}: {password}\nIts open sessions were closed.");
+    println!(
+        "New password for {username}: {password}\nIts open sessions were closed, and signing in needs no second step."
+    );
     Ok(())
 }
 

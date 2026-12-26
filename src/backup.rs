@@ -18,6 +18,7 @@ use crate::{
     files, game,
     ini::{self, Ini},
     ops::{self, Operation, Progress},
+    people::{self, Person, Wanted},
     servers::{self, Server},
 };
 use axum::http::StatusCode;
@@ -564,7 +565,7 @@ fn swap(app: &App, saved: &Path, staging: &Path, names: &[PathBuf]) -> Result<()
     if result.is_err() {
         for name in moved.into_iter().rev() {
             let current = saved.join(name);
-            let _ = fs::remove_dir_all(&current);
+            let _ = fs::remove_dir_all(&current).or_else(|_| fs::remove_file(&current));
             if files::exists(&old.path().join(name))
                 && let Err(error) = fs::rename(old.path().join(name), &current)
             {
@@ -635,8 +636,41 @@ pub async fn copy_world_to(app: &App, from: &Server, to: &Server, progress: &Pro
     .await?
 }
 
-pub fn restore(app: &App, id: &str, backup: &str, settings: bool) -> Result<Operation> {
+/// Everybody inside a backup. Blocking.
+pub fn people(app: &App, server: &Server, backup: &str) -> Result<Vec<Person>> {
+    let file = path(app, &get(app, &server.id, backup)?);
+    if !files::exists(&file) {
+        return Err(Error::not_found("Backup file"));
+    }
+    let mut archive = open(&file)?;
+    let mut found = Vec::new();
+    for index in 0..archive.len() {
+        let entry = archive.by_index(index).map_err(zip_error)?;
+        let Some(path) = entry_path(&entry_name(&entry)?).filter(|path| people::Kind::of(path).is_some()) else {
+            continue;
+        };
+        let mut raw = Vec::new();
+        entry.take(people::MAX_FILE).read_to_end(&mut raw)?;
+        found.extend(people::describe(app, server, &path, &raw)?);
+    }
+    Ok(found)
+}
+
+/// What to bring back: everything, or a single character or tribe.
+#[derive(Default, Deserialize)]
+pub struct Choice {
+    /// Also the settings.
+    #[serde(default)]
+    pub settings: bool,
+    #[serde(default)]
+    pub only: Option<Wanted>,
+}
+
+pub fn restore(app: &App, id: &str, backup: &str, choice: Choice) -> Result<Operation> {
     let backup = get(app, id, backup)?;
+    if choice.only.is_some() && backup.map != servers::get(app, id)?.config.map {
+        return Err(Error::conflict("other_map", "The backup is from another map"));
+    }
     let (owned, server) = (app.clone(), id.to_owned());
     ops::start(app, "restore", Some(id), |progress| async move {
         progress.step("check");
@@ -647,10 +681,22 @@ pub fn restore(app: &App, id: &str, backup: &str, settings: bool) -> Result<Oper
         let work = move |app: App, server: Server, progress: Progress| {
             use std::os::fd::AsRawFd;
             let mut archive = open(Path::new(&format!("/proc/self/fd/{}", held.as_raw_fd())))?;
-            apply_backup(&app, &server, &mut archive, settings, &progress)
+            match &choice.only {
+                Some(wanted) => apply_person(&app, &server, &mut archive, wanted, &progress),
+                None => apply_backup(&app, &server, &mut archive, choice.settings, &progress),
+            }
         };
         replacing(&owned, &server, &progress, work).await
     })
+}
+
+/// The rest of the world stays as it is.
+fn apply_person(app: &App, server: &Server, archive: &mut Archive, wanted: &Wanted, progress: &Progress) -> Result<()> {
+    let home = app.config.data_dir.join(servers::folder(&server.id));
+    let staging = tempfile::Builder::new().prefix("restoring-").tempdir_in(&home)?;
+    let place = |path: &Path| (path.starts_with(FOLDERS[0]) && wanted.is(path)).then(|| path.to_owned());
+    let file = people::single(extract(app, archive, staging.path(), place, progress)?)?;
+    swap(app, &home.join("saved"), staging.path(), &[file])
 }
 
 fn apply_backup(app: &App, server: &Server, archive: &mut Archive, settings: bool, progress: &Progress) -> Result<()> {

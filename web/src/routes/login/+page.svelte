@@ -7,7 +7,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import Field from '$lib/components/field.svelte';
-	import { api } from '$lib/api/client';
+	import { api, ApiError } from '$lib/api/client';
 	import { session, signedIn, type User } from '$lib/auth.svelte';
 	import { language, setLanguage, t } from '$lib/i18n';
 
@@ -16,6 +16,8 @@
 	let confirm = $state('');
 	let code = $state('');
 	let error = $state('');
+	/** The password was right and the code of the phone is missing. */
+	let second = $state(false);
 	let busy = $state(false);
 
 	onMount(() => {
@@ -33,11 +35,12 @@
 		try {
 			const user = session.setupNeeded
 				? await api.post<User>('/setup', { code, username, password, language: language.current })
-				: await api.post<User>('/auth/login', { username, password });
+				: await api.post<User>('/auth/login', { username, password, code });
 			signedIn(user);
 			await goto('/');
 		} catch (failure) {
-			error = (failure as Error).message;
+			if ((failure as ApiError).code === 'code_needed') second = true;
+			else error = (failure as Error).message;
 		} finally {
 			busy = false;
 		}
@@ -65,6 +68,19 @@
 				{#if session.setupNeeded}
 					<Field id="code" label={t('setup.code')} help={t('setup.code_help')}>
 						<Input id="code" bind:value={code} required autocomplete="off" class="font-mono" />
+					</Field>
+				{/if}
+				{#if second}
+					<Field id="second" label={t('login.code')} help={t('login.code_help')}>
+						<Input
+							id="second"
+							bind:value={code}
+							required
+							autofocus
+							autocomplete="one-time-code"
+							maxlength={30}
+							class="font-mono"
+						/>
 					</Field>
 				{/if}
 				<Field id="username" label={t('login.user')}>

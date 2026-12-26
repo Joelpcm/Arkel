@@ -383,8 +383,6 @@ export const es = {
 	'backups.delete_title': '¿Borrar la copia del {date}?',
 	'backups.delete_text': 'No se puede deshacer.',
 	'backups.restore_title': 'Volver al {date}',
-	'backups.restore_text':
-		'El mundo actual se cambia por el de esta copia. Antes, el panel guarda una copia de cómo está ahora, por si quieres volver.',
 	'backups.restore_running': 'El servidor está en marcha: se parará y volverá a arrancar solo.',
 	'backups.restore_map':
 		'Esta copia es del mapa {map}, pero el servidor usa ahora {current}. Cambia el mapa en Opciones para jugarla.',
@@ -977,7 +975,7 @@ export const es = {
 		'Quedará fuera del clúster «{name}»: con el mismo mundo dentro, los personajes estarían repetidos.',
 	'copy.joins_cluster': 'Entrará en el clúster «{name}».',
 	'copy.done': 'Servidor duplicado',
-	'error.other_map': 'El mundo solo sirve para el mismo mapa.',
+	'error.other_map': 'Solo sirve para el mismo mapa.',
 	'clusters.message': 'Escribir a todos',
 	'clusters.message_text': 'Sale en el chat de todos los mapas en marcha.',
 	'clusters.message_label': 'Mensaje',
@@ -1081,5 +1079,47 @@ export const es = {
 	'audit.panel.password': 'cambió la contraseña de recuperación',
 
 	'audit.group.place': 'Copias en otro sitio',
-	'audit.group.panel': 'Copia del panel'
+	'audit.group.panel': 'Copia del panel',
+
+	'login.code': 'Código del móvil',
+	'login.code_help': 'El de tu app de códigos, o uno de recuperación.',
+	'two_factor.title': 'Verificación en dos pasos',
+	'two_factor.text': 'Además de la contraseña, pide un código de tu móvil al entrar.',
+	'two_factor.badge': 'Dos pasos',
+	'two_factor.is_on': 'Activada. Códigos de recuperación sin usar: {count}.',
+	'two_factor.is_off': 'Desactivada.',
+	'two_factor.turn_on': 'Activar',
+	'two_factor.turn_off': 'Desactivar',
+	'two_factor.off': 'Verificación desactivada',
+	'two_factor.password_text': 'Escribe tu contraseña para seguir.',
+	'two_factor.scan':
+		'Escanea el dibujo con una app de códigos, como Google Authenticator, Aegis o Bitwarden, y escribe el código que muestre.',
+	'two_factor.qr': 'Código QR',
+	'two_factor.by_hand': 'O escribe esta clave en la app:',
+	'two_factor.recovery': 'Guarda estos códigos',
+	'two_factor.recovery_text':
+		'Si pierdes el móvil, cada uno sirve para entrar una vez. No se vuelven a mostrar.',
+	'two_factor.saved': 'Ya los he guardado',
+	'two_factor.admin_help': 'Quítala si ha perdido el móvil. Podrá volver a activarla.',
+	'error.code_needed': 'Escribe el código de tu app.',
+	'error.bad_code': 'El código no es correcto. Cada uno sirve una sola vez.',
+	'error.two_factor_active': 'La verificación en dos pasos ya está activada.',
+	'error.no_two_factor': 'Vuelve a empezar.',
+	'audit.auth.bad_code': 'falló el código del móvil:',
+	'audit.auth.two_factor_on': 'activó la verificación en dos pasos',
+	'audit.auth.two_factor_off': 'desactivó la verificación en dos pasos',
+	'restore.what': 'Qué restaurar',
+	'restore.what.all': 'Todo el mundo',
+	'restore.what.player': 'Un solo jugador',
+	'restore.what.tribe': 'Una sola tribu',
+	'restore.who.player': 'Jugador',
+	'restore.who.tribe': 'Tribu',
+	'restore.gone': 'ya no está en el servidor',
+	'restore.nobody': 'No hay ninguno en esta copia.',
+	'restore.text.all':
+		'El mundo actual se cambia por el de esta copia. Antes, el panel guarda una copia de cómo está ahora, por si quieres volver.',
+	'restore.text.player':
+		'Vuelven su nivel, sus engramas y su aspecto. Lo que lleva encima, sus dinos y sus construcciones son parte del mundo y se quedan como están.',
+	'restore.text.tribe':
+		'Vuelven su nombre, miembros, rangos y registro. Sus dinos y construcciones son parte del mundo y se quedan como están.'
 };

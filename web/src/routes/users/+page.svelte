@@ -89,6 +89,7 @@
 							{#if one.id === session.user?.id}
 								<span class="text-xs font-normal text-muted-foreground">{t('users.you')}</span>
 							{/if}
+							{#if one.two_factor}<Badge variant="outline">{t('two_factor.badge')}</Badge>{/if}
 							{#if !one.active}<Badge variant="destructive">{t('users.inactive')}</Badge>{/if}
 						</p>
 						<div class="flex flex-wrap gap-1">

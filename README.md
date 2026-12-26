@@ -19,7 +19,7 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Jugadores**: historial, tiempo jugado, vetos, lista blanca y administradores.
 - **Consola en vivo**, mensajes y órdenes habituales a un clic.
 - **Apagado seguro**: no para un mapa hasta que el juego confirma que ha guardado.
-- **Copias** a mano, programadas y antes de cada cambio delicado, con restauración en un clic. Importa partidas de otro servidor o de un jugador.
+- **Copias** a mano, programadas y antes de cada cambio delicado, con restauración en un clic, entera o de un solo jugador o tribu. Importa partidas de otro servidor o de un jugador.
 - **Copias en otro sitio**: otro disco, un NAS, Nextcloud (WebDAV) o una nube compatible con S3. El propio panel también se copia, cifrado.
 - **Actualizaciones** a mano o automáticas, con cuenta atrás en el chat, copia previa y rearranque.
 - **Eventos** con multiplicadores que se ponen y se quitan solos, y tareas programadas: copias, reinicios, mensajes, renovar dinos salvajes.
@@ -27,7 +27,7 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Clústeres** para viajar entre mapas, con mensajes, copias y ajustes para todos a la vez.
 - **Duplicar un servidor**, con o sin su mundo.
 - **Vigilancia**: levanta los mapas que se caen y avisa en Discord.
-- **Usuarios y roles**, para todo el panel o para un solo servidor, con registro de actividad.
+- **Usuarios y roles**, para todo el panel o para un solo servidor, con verificación en dos pasos y registro de actividad.
 - En español e inglés, y pensado también para el móvil.
 
 ## Requisitos

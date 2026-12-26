@@ -21,7 +21,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 12. Jugadores | Terminada |
 | 13. Interfaz | Terminada |
 | 14. Clonar, clústeres y copias externas | Terminada |
-| 15. Verificación en dos pasos y restaurar un jugador | En curso |
+| 15. Verificación en dos pasos y restaurar un jugador | Terminada |
 
 ## Sin verificar
 
@@ -37,6 +37,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Actualizar un mod real a una versión nueva y un mapa de mod real (probados con el juego simulado).
 - El anuncio de un evento en el chat con jugadores reales (pasa la prueba automática).
 - Que un jugador real vetado sea rechazado (con ASA real se comprobó que el veto queda guardado).
+- Restaurar un jugador o tribu reales: probado con archivos de prueba. Que lo que lleva encima no vuelva y el nivel sí se deduce de cómo guarda el juego, no se ha visto con un personaje de verdad; tampoco la lectura de su nombre (si falla, sale su identificador).
 - Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
 
 ## Dudas para el usuario
@@ -172,6 +173,18 @@ Probado con ASA real: vetar, lista blanca y administradores con el mapa parado y
 - La firma de S3 es propia (unas pocas líneas con `hmac` y `sha2`) para no traer un SDK entero.
 
 Probado: envío, credenciales malas y contenedor inexistente contra S3 y WebDAV de `rclone`; panel recuperado en una carpeta vacía desde la nube, con sus cuentas, y una copia traída de vuelta. Con ASA real: duplicar con el mundo, que carga entero, y el historial de consumo.
+
+## Decisiones de la fase 15
+
+- Los códigos son TOTP normales (SHA-1, 6 cifras, 30 s), lo que entienden todas las apps. Cada uno vale una vez y se admite un periodo de diferencia de reloj.
+- Quien sabe la contraseña tiene 5 intentos de código cada 15 minutos, con su propio contador.
+- `arkel reset-password` quita también la verificación: quien tiene acceso a la máquina ya lo tiene todo.
+- Activarla cierra las demás sesiones. No es obligatoria para nadie.
+- Restaurar un jugador cambia solo su `.arkprofile` y una tribu solo su `.arktribe`, con copia previa y reinicio. Con `-usestore` en los argumentos esos archivos no existen y la lista sale vacía.
+
+## Más adelante
+
+Ideas ya habladas y aplazadas: plugins (AsaApi) y bot de Discord (por decisión del usuario); eventos de temporada, editores visuales de botín y engramas, registro de tribus y calculadora de cría.
 
 ## Entorno de desarrollo (CT 800)
 

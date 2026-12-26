@@ -4,11 +4,12 @@ use super::{Body, Shared, servers::authorize};
 use crate::{
     app::App,
     auth::{User, audit},
-    backup::{self, Import, Reason, Upload},
+    backup::{self, Choice, Import, Reason, Upload},
     copies::{self, Entry},
     crypto,
     error::{Error, Result},
     game, ops,
+    people::Person,
     tasks::{self, NewTask, Task},
 };
 use axum::{
@@ -29,6 +30,7 @@ pub fn routes() -> Router<App> {
         .route("/servers/{id}/backups", get(list).post(create))
         .route("/servers/{id}/backups/{backup}", get(download).patch(note).delete(remove))
         .route("/servers/{id}/backups/{backup}/restore", post(restore))
+        .route("/servers/{id}/backups/{backup}/people", get(people))
         .route("/servers/{id}/imports", post(upload).layer(DefaultBodyLimit::disable()))
         .route("/servers/{id}/imports/{upload}", post(import).delete(discard))
         .route("/servers/{id}/tasks", get(list_tasks).post(create_task))
@@ -97,22 +99,23 @@ async fn remove(app: Shared, user: User, Path((id, backup)): Path<(String, Strin
     Ok(StatusCode::NO_CONTENT)
 }
 
-#[derive(Deserialize)]
-struct Restore {
-    /// Also bring back the settings.
-    #[serde(default)]
-    settings: bool,
+/// The characters and tribes in it.
+async fn people(app: Shared, user: User, Path((id, backup)): Path<(String, String)>) -> Result<Json<Vec<Person>>> {
+    let server = authorize(&app, &user, "backups.restore", &id)?;
+    let app = app.clone();
+    Ok(Json(tokio::task::spawn_blocking(move || backup::people(&app, &server, &backup)).await??))
 }
 
 async fn restore(
     app: Shared,
     user: User,
     Path((id, backup)): Path<(String, String)>,
-    Body(body): Body<Restore>,
+    Body(body): Body<Choice>,
 ) -> Accepted {
     authorize(&app, &user, "backups.restore", &id)?;
-    let operation = backup::restore(&app, &id, &backup, body.settings)?;
-    audit(&app.db, Some(&user), "backup.restore", Some(&id), &backup);
+    let detail = body.only.as_ref().map_or_else(|| backup.clone(), |only| format!("{backup}: {}", only.id));
+    let operation = backup::restore(&app, &id, &backup, body)?;
+    audit(&app.db, Some(&user), "backup.restore", Some(&id), &detail);
     Ok((StatusCode::ACCEPTED, Json(operation)))
 }
 

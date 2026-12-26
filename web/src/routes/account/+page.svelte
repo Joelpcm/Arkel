@@ -10,6 +10,7 @@
 	import PageHeader from '$lib/components/page-header.svelte';
 	import { api } from '$lib/api/client';
 	import type { Session } from '$lib/api/types';
+	import TwoFactor from '$lib/components/two-factor.svelte';
 	import Section from '$lib/components/section.svelte';
 	import { browserName } from '$lib/browser';
 	import { date } from '$lib/format';
@@ -105,6 +106,7 @@
 				</form>
 			</Card.Content>
 		</Card.Root>
+		<div class="lg:col-span-2"><TwoFactor onchange={load} /></div>
 		<div class="lg:col-span-2">
 			<Section
 				icon={MonitorSmartphone}
