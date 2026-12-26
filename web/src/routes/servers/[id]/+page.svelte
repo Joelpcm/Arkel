@@ -9,10 +9,12 @@
 	import Page from '$lib/components/page.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
 	import PowerButtons from '$lib/components/power-buttons.svelte';
+	import Backups from '$lib/components/server/backups.svelte';
 	import Console from '$lib/components/server/console.svelte';
 	import Options from '$lib/components/server/options.svelte';
 	import Overview from '$lib/components/server/overview.svelte';
 	import Settings from '$lib/components/server/settings.svelte';
+	import Tasks from '$lib/components/server/tasks.svelte';
 	import { failureText } from '$lib/components/status';
 	import StatusBadge from '$lib/components/status-badge.svelte';
 	import * as Tabs from '$lib/components/ui/tabs';
@@ -27,6 +29,8 @@
 			{ id: 'overview', label: t('server.overview'), show: true },
 			{ id: 'console', label: t('server.console'), show: can('console.view', id) },
 			{ id: 'settings', label: t('server.settings'), show: can('config.view', id) },
+			{ id: 'backups', label: t('server.backups'), show: can('backups.view', id) },
+			{ id: 'tasks', label: t('server.tasks'), show: can('tasks.view', id) },
 			{ id: 'options', label: t('server.options'), show: true }
 		].filter((other) => other.show)
 	);
@@ -77,7 +81,9 @@
 				{#key server.id}
 					{#if tab === 'options'}<Options {server} />{:else if tab === 'settings'}<Settings
 							{server}
-						/>{:else if tab === 'console'}<Console {server} />{:else}<Overview {server} />{/if}
+						/>{:else if tab === 'console'}<Console {server} />{:else if tab === 'backups'}<Backups
+							{server}
+						/>{:else if tab === 'tasks'}<Tasks {server} />{:else}<Overview {server} />{/if}
 				{/key}
 			</div>
 		</Tabs.Root>

@@ -1,6 +1,7 @@
 //! HTTP routes under `/api/v1` and the embedded interface.
 
 mod account;
+mod backups;
 mod console;
 mod servers;
 mod settings;
@@ -29,6 +30,7 @@ pub fn router(app: App) -> Router {
         .merge(servers::routes())
         .merge(console::routes())
         .merge(settings::routes())
+        .merge(backups::routes())
         .merge(ws::routes())
         .fallback(|| async { Error::not_found("Route") })
         .layer(middleware::from_fn(same_origin));

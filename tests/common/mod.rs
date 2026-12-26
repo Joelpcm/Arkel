@@ -13,7 +13,7 @@ use arkel::{
 use engine::FakeEngine;
 use reqwest::{Method, StatusCode, header};
 use serde_json::{Value, json};
-use std::{net::SocketAddr, sync::Arc};
+use std::{net::SocketAddr, sync::Arc, time::Duration};
 use tempfile::TempDir;
 
 pub struct Panel {
@@ -104,4 +104,35 @@ impl Client {
 
 pub fn code(answer: &(StatusCode, Value)) -> &str {
     answer.1["error"]["code"].as_str().unwrap_or("")
+}
+
+pub async fn create(client: &Client, body: Value) -> String {
+    let answer = client.post("/servers", body).await;
+    assert_eq!(answer.0, StatusCode::CREATED, "{answer:?}");
+    answer.1["id"].as_str().unwrap().into()
+}
+
+/// Wait until the server looks as expected.
+pub async fn until(client: &Client, id: &str, what: impl Fn(&Value) -> bool) -> Value {
+    for _ in 0..200 {
+        let (_, view) = client.get(&format!("/servers/{id}")).await;
+        if what(&view) {
+            return view;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    panic!("never happened: {:#?}", client.get(&format!("/servers/{id}")).await);
+}
+
+/// Wait for the last operation to end and return it.
+pub async fn finished(client: &Client) -> Value {
+    for _ in 0..200 {
+        let (_, list) = client.get("/operations").await;
+        let last = list.as_array().unwrap().last().unwrap().clone();
+        if last["status"] != "running" {
+            return last;
+        }
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    panic!("operation never ended");
 }

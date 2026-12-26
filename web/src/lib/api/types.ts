@@ -29,6 +29,7 @@ export interface Server {
 	extra_args: string[];
 	cluster: string | null;
 	mods: number[];
+	keep_backups: number;
 	created_at: number;
 	phase: Phase;
 	started_at: number | null;
@@ -91,4 +92,45 @@ export interface Catalog {
 export interface FileText {
 	content: string;
 	revision: string;
+}
+
+export interface Backup {
+	id: string;
+	created_at: number;
+	reason: 'manual' | 'scheduled' | 'before_restore' | 'before_update';
+	size: number;
+	map: string;
+	build: string | null;
+	note: string;
+}
+
+export interface World {
+	/** Inside the archive; empty for a lone `.ark`. */
+	path: string;
+	map: string | null;
+	file: string;
+	size: number;
+	characters: number;
+	tribes: number;
+}
+
+export interface Upload {
+	id: string;
+	worlds: World[];
+	user_ini: string | null;
+	game_ini: string | null;
+}
+
+export type Action = { kind: 'backup' };
+
+export interface Task {
+	id: string;
+	action: Action;
+	schedule: string;
+	timezone: string;
+	enabled: boolean;
+	next_at: number | null;
+	last_at: number | null;
+	last_status: 'done' | 'failed' | 'skipped' | 'missed' | null;
+	last_error: string | null;
 }

@@ -38,16 +38,39 @@ export async function request<T>(method: string, path: string, body?: unknown): 
 	} catch {
 		// Not from the panel: a proxy error page, for example.
 	}
-	if (!response.ok) {
-		const error = (data as { error?: { code: string; message: string } } | null)?.error;
-		if (response.status === 401 && error?.code === 'unauthorized') onUnauthorized();
-		throw new ApiError(
-			response.status,
-			error?.code ?? 'http',
-			error?.message ?? response.statusText
-		);
-	}
+	if (!response.ok) throw failure(response.status, data, response.statusText);
 	return data as T;
+}
+
+function failure(status: number, data: unknown, text: string): ApiError {
+	const error = (data as { error?: { code: string; message: string } } | null)?.error;
+	if (status === 401 && error?.code === 'unauthorized') onUnauthorized();
+	return new ApiError(status, error?.code ?? 'http', error?.message ?? text);
+}
+
+/** Send a file. Only `XMLHttpRequest` says how much has been sent. */
+export function upload<T>(
+	path: string,
+	file: File,
+	progress: (percent: number) => void,
+	signal: AbortSignal
+): Promise<T> {
+	return new Promise((resolve, reject) => {
+		const xhr = new XMLHttpRequest();
+		xhr.open('POST', `/api/v1${path}`);
+		xhr.responseType = 'json';
+		xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+		xhr.upload.onprogress = (event) =>
+			event.lengthComputable && progress((100 * event.loaded) / event.total);
+		xhr.onload = () =>
+			xhr.status < 300
+				? resolve(xhr.response as T)
+				: reject(failure(xhr.status, xhr.response, xhr.statusText));
+		xhr.onerror = () => reject(new ApiError(0, 'offline', 'The panel does not answer'));
+		xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
+		signal.addEventListener('abort', () => xhr.abort());
+		xhr.send(file);
+	});
 }
 
 export const api = {
