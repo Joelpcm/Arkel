@@ -147,6 +147,24 @@ export interface Task {
 	last_error: string | null;
 }
 
+export interface KnownPlayer {
+	id: string;
+	name: string;
+	first_at: number;
+	last_at: number;
+	/** Seconds. */
+	played: number;
+	visits: number;
+}
+
+export interface PlayerLists {
+	known: KnownPlayer[];
+	banned: string[];
+	allowed: string[];
+	admins: string[];
+	names: Record<string, string>;
+}
+
 export type Effect = 'xp' | 'harvest' | 'taming' | 'breeding';
 
 export interface NewGameEvent {

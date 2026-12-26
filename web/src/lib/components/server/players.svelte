@@ -11,23 +11,24 @@
 	import { confirm } from '$lib/confirm.svelte';
 	import { t } from '$lib/i18n';
 	import { attempt } from '$lib/live.svelte';
+	import ListDialog from './list-dialog.svelte';
 
 	let { server }: { server: Server } = $props();
 	let message = $state('');
+	let banning = $state<Player | null>(null);
 	let commands = $derived(can('console.command', server.id));
 
 	const run = (command: string, done: string) =>
 		attempt(() => api.post(`/servers/${server.id}/command`, { command }), done);
 
-	async function remove(player: Player, action: 'kick' | 'ban') {
+	async function kick(player: Player) {
 		const yes = await confirm({
-			title: t(`players.${action}_title`, { name: player.name }),
-			text: t(`players.${action}_text`),
-			action: t(`players.${action}`),
+			title: t('players.kick_title', { name: player.name }),
+			text: t('players.kick_text'),
+			action: t('players.kick'),
 			danger: true
 		});
-		const command = action === 'kick' ? 'KickPlayer' : 'BanPlayer';
-		if (yes) await run(`${command} ${player.id}`, t('players.done'));
+		if (yes) await run(`KickPlayer ${player.id}`, t('players.done'));
 	}
 
 	async function announce(event: SubmitEvent) {
@@ -62,11 +63,11 @@
 							{/snippet}
 						</Menu.Trigger>
 						<Menu.Content align="end">
-							<Menu.Item onclick={() => remove(player, 'kick')}>
+							<Menu.Item onclick={() => kick(player)}>
 								<UserX />{t('players.kick')}
 							</Menu.Item>
-							<Menu.Item variant="destructive" onclick={() => remove(player, 'ban')}>
-								<Ban />{t('players.ban')}
+							<Menu.Item variant="destructive" onclick={() => (banning = player)}>
+								<Ban />{t('players.banned_on')}
 							</Menu.Item>
 						</Menu.Content>
 					</Menu.Root>
@@ -90,3 +91,11 @@
 		<p class="mt-2 text-xs text-muted-foreground">{t('players.message_help')}</p>
 	{/if}
 </Section>
+
+{#if banning}
+	<ListDialog
+		{server}
+		change={{ list: 'banned', on: true, player: banning }}
+		onclose={() => (banning = null)}
+	/>
+{/if}

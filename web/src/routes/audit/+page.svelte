@@ -19,6 +19,7 @@
 		'console',
 		'config',
 		'mods',
+		'player',
 		'backup',
 		'task',
 		'event',

@@ -18,6 +18,10 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 9. Acabado | Terminada |
 | 10. Mods | Terminada |
 | 11. Extra | Terminada |
+| 12. Jugadores | Terminada |
+| 13. Interfaz | En curso |
+| 14. Clonar, clústeres y copias externas | Pendiente |
+| 15. Verificación en dos pasos y restaurar un jugador | Pendiente |
 
 ## Sin verificar
 
@@ -140,6 +144,15 @@ Probado con ASA real: un mod existente se descarga y carga (mapa listo en 65 s) 
 - Las tareas solo se repiten cada pocos minutos si son mensajes u órdenes.
 
 Probado con ASA real: renovar los dinos salvajes, y un evento que empieza (experiencia de 3 a 6, reinicio de 63 s) y termina solo (vuelve a 3).
+
+## Decisiones de la fase 12
+
+- Corregido: los vetados y la lista blanca no se guardaban, porque el juego los escribe en su carpeta de programa, que se monta en solo lectura. Ahora cada servidor tiene los suyos en `servers/<id>/lists/`, montados con escritura.
+- Los archivos del juego son la verdad: lo que un administrador vete desde dentro del juego también sale en el panel.
+- El historial se apunta con la lista de conectados, cada 30 segundos. No hay datos de antes de esta versión.
+- Una copia del mundo no lleva las listas: restaurarla no quita vetos.
+
+Probado con ASA real: vetar, lista blanca y administradores con el mapa parado y en marcha, y que siguen tras reiniciar. Falta ver a un jugador real rechazado.
 
 ## Entorno de desarrollo (CT 800)
 

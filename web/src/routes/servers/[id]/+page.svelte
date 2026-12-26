@@ -14,6 +14,7 @@
 	import Events from '$lib/components/server/events.svelte';
 	import Mods from '$lib/components/server/mods.svelte';
 	import Options from '$lib/components/server/options.svelte';
+	import People from '$lib/components/server/people.svelte';
 	import Overview from '$lib/components/server/overview.svelte';
 	import Settings from '$lib/components/server/settings.svelte';
 	import Tasks from '$lib/components/server/tasks.svelte';
@@ -31,6 +32,7 @@
 		[
 			{ id: 'overview', label: t('server.overview'), show: true },
 			{ id: 'console', label: t('server.console'), show: can('console.view', id) },
+			{ id: 'players', label: t('server.players'), show: true },
 			{ id: 'settings', label: t('server.settings'), show: can('config.view', id) },
 			{ id: 'mods', label: t('server.mods'), show: true },
 			{ id: 'backups', label: t('server.backups'), show: can('backups.view', id) },
@@ -107,9 +109,9 @@
 							{server}
 						/>{:else if tab === 'console'}<Console {server} />{:else if tab === 'backups'}<Backups
 							{server}
-						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
-							class="space-y-6"
-						>
+						/>{:else if tab === 'players'}<People {server} />{:else if tab === 'mods'}<Mods
+							{server}
+						/>{:else if tab === 'tasks'}<div class="space-y-6">
 							<Tasks {server} />
 							<Events {server} />
 						</div>{:else}<Overview {server} />{/if}
