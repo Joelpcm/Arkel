@@ -220,6 +220,9 @@ fn read_line(app: &App, id: &str, text: String) {
             live.saved_at = Some(line_time(&text));
         } else if let Some((_, version)) = text.split_once("ARK Version: ") {
             live.version = Some(version.trim().to_owned());
+        } else if text.ends_with(" joined this ARK!") || text.ends_with(" left this ARK!") {
+            live.players_at = 0;
+            turn = true;
         }
         live.push_line(text)
     });

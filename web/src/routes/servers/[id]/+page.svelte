@@ -2,12 +2,14 @@
 	import { Trees, TriangleAlert, RotateCw } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { can } from '$lib/auth.svelte';
 	import { clock } from '$lib/clock.svelte';
 	import Empty from '$lib/components/empty.svelte';
 	import OperationBar from '$lib/components/operation-bar.svelte';
 	import Page from '$lib/components/page.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
 	import PowerButtons from '$lib/components/power-buttons.svelte';
+	import Console from '$lib/components/server/console.svelte';
 	import Options from '$lib/components/server/options.svelte';
 	import Overview from '$lib/components/server/overview.svelte';
 	import { failureText } from '$lib/components/status';
@@ -19,10 +21,13 @@
 	let id = $derived(page.params.id!);
 	let server = $derived(live.servers.find((other) => other.id === id));
 	let operation = $derived(running(id));
-	let tabs = $derived([
-		{ id: 'overview', label: t('server.overview') },
-		{ id: 'options', label: t('server.options') }
-	]);
+	let tabs = $derived(
+		[
+			{ id: 'overview', label: t('server.overview'), show: true },
+			{ id: 'console', label: t('server.console'), show: can('console.view', id) },
+			{ id: 'options', label: t('server.options'), show: true }
+		].filter((other) => other.show)
+	);
 	let tab = $derived(
 		tabs.find((other) => other.id === page.url.searchParams.get('tab'))?.id ?? 'overview'
 	);
@@ -68,7 +73,9 @@
 			</div>
 			<div class="pt-4">
 				{#key server.id}
-					{#if tab === 'options'}<Options {server} />{:else}<Overview {server} />{/if}
+					{#if tab === 'options'}<Options {server} />{:else if tab === 'console'}<Console
+							{server}
+						/>{:else}<Overview {server} />{/if}
 				{/key}
 			</div>
 		</Tabs.Root>
