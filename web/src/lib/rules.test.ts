@@ -58,3 +58,27 @@ describe('experience', () => {
 		expect(rules.curve(105, 5, 1_000_000, 2).at(-1)).toBe(1_000_000);
 	});
 });
+
+describe('spawn areas', () => {
+	const pack = (...names: string[]) =>
+		rules.make({ EntryWeight: '1', NPCsToSpawnStrings: rules.list(names.map(rules.quote)) });
+	it('keep a limit for each creature', () => {
+		let area = rules.make({ NPCSpawnEntriesContainerClassString: '"Beach_C"' });
+		area = rules.putGroups(area, [pack('Dodo_C', 'Dodo_C'), pack('Rex_C')]);
+		expect(rules.creaturesOf(area)).toEqual(['Dodo_C', 'Rex_C']);
+		area = rules.putLimit(area, 'Rex_C', '0.01');
+		area = rules.putGroups(area, [pack('Rex_C'), pack('Trike_C')]);
+		expect(rules.write(rules.get(area, 'NPCSpawnLimits')!)).toBe(
+			'((NPCClassString="Rex_C",MaxPercentageOfDesiredNumToAllow=0.01),(NPCClassString="Trike_C",MaxPercentageOfDesiredNumToAllow=0.1))'
+		);
+	});
+	it('need only names to be removed', () => {
+		const area = rules.putGroups([], [pack('Rex_C')], false);
+		expect(rules.write(rules.get(area, 'NPCSpawnLimits')!)).toBe('((NPCClassString="Rex_C"))');
+	});
+});
+
+it('percentages', () => {
+	expect(['0.07', '', '1'].map(rules.toPercent)).toEqual(['7', '', '100']);
+	expect(['7', '', '100'].map(rules.fromPercent)).toEqual(['0.07', '', '1']);
+});

@@ -5,6 +5,8 @@
 		Copy,
 		Gem,
 		Lightbulb,
+		Package,
+		PawPrint,
 		SlidersHorizontal,
 		Sparkles,
 		TrendingUp
@@ -15,6 +17,8 @@
 	import type { Catalog, GameClasses, Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
 	import Pick from '$lib/components/pick.svelte';
+	import Areas from '$lib/components/rules/areas.svelte';
+	import Crates from '$lib/components/rules/crates.svelte';
 	import Creatures from '$lib/components/rules/creatures.svelte';
 	import Engrams from '$lib/components/rules/engrams.svelte';
 	import Items from '$lib/components/rules/items.svelte';
@@ -39,7 +43,9 @@
 		levels: { icon: TrendingUp, editor: Levels },
 		engrams: { icon: Lightbulb, editor: Engrams },
 		creatures: { icon: Bone, editor: Creatures },
-		items: { icon: Gem, editor: Items }
+		areas: { icon: PawPrint, editor: Areas },
+		items: { icon: Gem, editor: Items },
+		crates: { icon: Package, editor: Crates }
 	};
 	type EditorName = keyof typeof EDITORS;
 	const LISTS = Object.keys(EDITORS) as EditorName[];

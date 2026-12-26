@@ -1,31 +1,31 @@
-ArtifactCrate_1|Artifact Container Hunter
-ArtifactCrate_10|Artifact Container Cunning
-ArtifactCrate_11|Artifact Container Brute
-ArtifactCrate_2|Artifact Container Pack
-ArtifactCrate_2_AB|Artifact Container Shadows
-ArtifactCrate_2_SE|Artifact Container Gatekeeper
-ArtifactCrate_3|Artifact Container Massive
-ArtifactCrate_3_AB|Artifact Container Stalker
-ArtifactCrate_3_SE|Artifact Container Crag
-ArtifactCrate_4|Artifact Container Devious
-ArtifactCrate_4_AB|Artifact Container Lost
-ArtifactCrate_5|Artifact Container Clever
-ArtifactCrate_6|Artifact Container Skylord
-ArtifactCrate_7|Artifact Container Devourer
-ArtifactCrate_8|Artifact Container Immune
-ArtifactCrate_9|Artifact Container Strong
-ArtifactCrate_AB|Artifact Container Depths
-ArtifactCrate_Desert_Kaiju_EX|Artifact Container Chaos
-ArtifactCrate_ForestKaiju_EX|Artifact Container Growth
-ArtifactCrate_IceKaiju_EX|Artifact Container Void
+ArtifactCrate_1|Artifact Container Hunter|Contenedor de artefacto: Hunter
+ArtifactCrate_10|Artifact Container Cunning|Contenedor de artefacto: Cunning
+ArtifactCrate_11|Artifact Container Brute|Contenedor de artefacto: Brute
+ArtifactCrate_2|Artifact Container Pack|Contenedor de artefacto: Pack
+ArtifactCrate_2_AB|Artifact Container Shadows|Contenedor de artefacto: Shadows
+ArtifactCrate_2_SE|Artifact Container Gatekeeper|Contenedor de artefacto: Gatekeeper
+ArtifactCrate_3|Artifact Container Massive|Contenedor de artefacto: Massive
+ArtifactCrate_3_AB|Artifact Container Stalker|Contenedor de artefacto: Stalker
+ArtifactCrate_3_SE|Artifact Container Crag|Contenedor de artefacto: Crag
+ArtifactCrate_4|Artifact Container Devious|Contenedor de artefacto: Devious
+ArtifactCrate_4_AB|Artifact Container Lost|Contenedor de artefacto: Lost
+ArtifactCrate_5|Artifact Container Clever|Contenedor de artefacto: Clever
+ArtifactCrate_6|Artifact Container Skylord|Contenedor de artefacto: Skylord
+ArtifactCrate_7|Artifact Container Devourer|Contenedor de artefacto: Devourer
+ArtifactCrate_8|Artifact Container Immune|Contenedor de artefacto: Immune
+ArtifactCrate_9|Artifact Container Strong|Contenedor de artefacto: Strong
+ArtifactCrate_AB|Artifact Container Depths|Contenedor de artefacto: Depths
+ArtifactCrate_Desert_Kaiju_EX|Artifact Container Chaos|Contenedor de artefacto: Chaos
+ArtifactCrate_ForestKaiju_EX|Artifact Container Growth|Contenedor de artefacto: Growth
+ArtifactCrate_IceKaiju_EX|Artifact Container Void|Contenedor de artefacto: Void
 ArtifactCrate_KingKaiju_Alpha_EX|King Titan Alpha
 ArtifactCrate_KingKaiju_Beta_EX|King Titan Beta
 ArtifactCrate_KingKaiju_EX|King Titan Gamma
-ArtifactCrate_SE|Artifact Container Destroyer
+ArtifactCrate_SE|Artifact Container Destroyer|Contenedor de artefacto: Destroyer
 BeaverDam|Beaver Dam
-Fjo_SupplyCrate_Level15|Green Beacon
-Fjo_SupplyCrate_Level45|Yellow Beacon
-Fjo_SupplyCrate_Level60|Red Beacon
+Fjo_SupplyCrate_Level15|Green Beacon|Baliza verde
+Fjo_SupplyCrate_Level45|Yellow Beacon|Baliza amarilla
+Fjo_SupplyCrate_Level60|Red Beacon|Baliza roja
 PrimalInventoryBP_BaseMeatFishing|Fishing Meat (Pole)
 PrimalInventoryBP_BaseMeatFishingNet|Fishing Meat (Net)
 PrimalInventoryBP_GenericFishing|Fishing Items (Pole)
@@ -38,69 +38,69 @@ StructureBP_Mission_Outpost_LootStructure_Defend_Beta|Beta Defend Outpost outsid
 StructureBP_Mission_Outpost_LootStructure_Defend_Gamma|Gamma Defend Outpost outside City
 SupplyCrateBaseBP_Instantaneous_DamLogs_Child|Giant Beaver Dam Logs
 SupplyCrateBaseBP_Instantaneous_DenLogs_Child2|Giant Beaver Dam
-SupplyCrate_Base_Horde_Easy|Orbital Supply Drop Blue
-SupplyCrate_Base_Horde_Hard|Orbital Supply Drop Red
-SupplyCrate_Base_Horde_Legendary|Orbital Supply Drop Purple
-SupplyCrate_Base_Horde_Medium|Orbital Supply Drop Yellow
+SupplyCrate_Base_Horde_Easy|Orbital Supply Drop Blue|Suministro orbital azul
+SupplyCrate_Base_Horde_Hard|Orbital Supply Drop Red|Suministro orbital rojo
+SupplyCrate_Base_Horde_Legendary|Orbital Supply Drop Purple|Suministro orbital morado
+SupplyCrate_Base_Horde_Medium|Orbital Supply Drop Yellow|Suministro orbital amarillo
 SupplyCrate_BuriedTreasure_ShoulderDragon|Dragon Hoard
-SupplyCrate_Cave_QualityTier1|Cave Beacon 1
+SupplyCrate_Cave_QualityTier1|Cave Beacon 1|Baliza de cueva 1
 SupplyCrate_Cave_QualityTier1_EX|Cave Loot Crate Blue
-SupplyCrate_Cave_QualityTier1_ScorchedEarth|Cave Beacon 1
-SupplyCrate_Cave_QualityTier2|Cave Beacon 2
+SupplyCrate_Cave_QualityTier1_ScorchedEarth|Cave Beacon 1|Baliza de cueva 1
+SupplyCrate_Cave_QualityTier2|Cave Beacon 2|Baliza de cueva 2
 SupplyCrate_Cave_QualityTier2_EX|Cave Loot Crate Yellow
-SupplyCrate_Cave_QualityTier2_ScorchedEarth|Cave Beacon 2
-SupplyCrate_Cave_QualityTier3|Cave Beacon 3
+SupplyCrate_Cave_QualityTier2_ScorchedEarth|Cave Beacon 2|Baliza de cueva 2
+SupplyCrate_Cave_QualityTier3|Cave Beacon 3|Baliza de cueva 3
 SupplyCrate_Cave_QualityTier3_EX|Cave Loot Crate Red
-SupplyCrate_Cave_QualityTier3_ScorchedEarth|Cave Beacon 3
-SupplyCrate_Cave_QualityTier4|Cave Beacon 4
+SupplyCrate_Cave_QualityTier3_ScorchedEarth|Cave Beacon 3|Baliza de cueva 3
+SupplyCrate_Cave_QualityTier4|Cave Beacon 4|Baliza de cueva 4
 SupplyCrate_Chest_Treasure_JacksonL|Treasure Chest
-SupplyCrate_Dungeon_Aberration_Level35|Blue Dungeon Crate
-SupplyCrate_Dungeon_Aberration_Level50|Purple Dungeon Crate
-SupplyCrate_Dungeon_Aberration_Level65|Yellow Dungeon Crate
-SupplyCrate_Dungeon_Aberration_Level80|Red Dungeon Crate
+SupplyCrate_Dungeon_Aberration_Level35|Blue Dungeon Crate|Caja de mazmorra azul
+SupplyCrate_Dungeon_Aberration_Level50|Purple Dungeon Crate|Caja de mazmorra morada
+SupplyCrate_Dungeon_Aberration_Level65|Yellow Dungeon Crate|Caja de mazmorra amarilla
+SupplyCrate_Dungeon_Aberration_Level80|Red Dungeon Crate|Caja de mazmorra roja
 SupplyCrate_IceCaveTier1|Ice Cave Loot Crate blue
 SupplyCrate_IceCaveTier2|Ice Cave Loot Crate yellow
 SupplyCrate_IceCaveTier3|Ice Cave Loot Crate red
-SupplyCrate_Level03|White Beacon
-SupplyCrate_Level03_Double|White Beacon (Double items)
-SupplyCrate_Level03_Double_ScorchedEarth|White Beacon (Double items)
-SupplyCrate_Level03_ScorchedEarth|White Beacon
-SupplyCrate_Level15|Green Beacon
-SupplyCrate_Level15_Double|Green Beacon (Double items)
-SupplyCrate_Level15_Double_ScorchedEarth|Green Beacon (Double items)
-SupplyCrate_Level15_ScorchedEarth|Green Beacon
-SupplyCrate_Level25|Blue Beacon
-SupplyCrate_Level25_Double|Blue Beacon (Double items)
-SupplyCrate_Level30_Double_ScorchedEarth|Blue Beacon (Double items)
-SupplyCrate_Level30_ScorchedEarth|Blue Beacon
-SupplyCrate_Level35|Purple Beacon
-SupplyCrate_Level35_Double|Purple Beacon (Double items)
-SupplyCrate_Level45|Yellow Beacon
-SupplyCrate_Level45_Double|Yellow Beacon (Double items)
-SupplyCrate_Level45_Double_ScorchedEarth|Purple Beacon (Double items)
-SupplyCrate_Level45_LostIsland|Yellow Beacon
-SupplyCrate_Level45_ScorchedEarth|Purple Beacon
-SupplyCrate_Level55_Double_ScorchedEarth|Yellow Beacon (Double items)
-SupplyCrate_Level55_ScorchedEarth|Yellow Beacon
-SupplyCrate_Level60|Red Beacon
-SupplyCrate_Level60_Double|Red Beacon (Double items)
-SupplyCrate_Level60_LostIsland|Red Beacon
-SupplyCrate_Level70_Double_ScorchedEarth|Red Beacon (Double items)
-SupplyCrate_Level70_ScorchedEarth|Red Beacon
+SupplyCrate_Level03|White Beacon|Baliza blanca
+SupplyCrate_Level03_Double|White Beacon (Double items)|Baliza blanca (doble)
+SupplyCrate_Level03_Double_ScorchedEarth|White Beacon (Double items)|Baliza blanca (doble)
+SupplyCrate_Level03_ScorchedEarth|White Beacon|Baliza blanca
+SupplyCrate_Level15|Green Beacon|Baliza verde
+SupplyCrate_Level15_Double|Green Beacon (Double items)|Baliza verde (doble)
+SupplyCrate_Level15_Double_ScorchedEarth|Green Beacon (Double items)|Baliza verde (doble)
+SupplyCrate_Level15_ScorchedEarth|Green Beacon|Baliza verde
+SupplyCrate_Level25|Blue Beacon|Baliza azul
+SupplyCrate_Level25_Double|Blue Beacon (Double items)|Baliza azul (doble)
+SupplyCrate_Level30_Double_ScorchedEarth|Blue Beacon (Double items)|Baliza azul (doble)
+SupplyCrate_Level30_ScorchedEarth|Blue Beacon|Baliza azul
+SupplyCrate_Level35|Purple Beacon|Baliza morada
+SupplyCrate_Level35_Double|Purple Beacon (Double items)|Baliza morada (doble)
+SupplyCrate_Level45|Yellow Beacon|Baliza amarilla
+SupplyCrate_Level45_Double|Yellow Beacon (Double items)|Baliza amarilla (doble)
+SupplyCrate_Level45_Double_ScorchedEarth|Purple Beacon (Double items)|Baliza morada (doble)
+SupplyCrate_Level45_LostIsland|Yellow Beacon|Baliza amarilla
+SupplyCrate_Level45_ScorchedEarth|Purple Beacon|Baliza morada
+SupplyCrate_Level55_Double_ScorchedEarth|Yellow Beacon (Double items)|Baliza amarilla (doble)
+SupplyCrate_Level55_ScorchedEarth|Yellow Beacon|Baliza amarilla
+SupplyCrate_Level60|Red Beacon|Baliza roja
+SupplyCrate_Level60_Double|Red Beacon (Double items)|Baliza roja (doble)
+SupplyCrate_Level60_LostIsland|Red Beacon|Baliza roja
+SupplyCrate_Level70_Double_ScorchedEarth|Red Beacon (Double items)|Baliza roja (doble)
+SupplyCrate_Level70_ScorchedEarth|Red Beacon|Baliza roja
 SupplyCrate_LostLootChest_Cave_T1|Blue Cave Drop
 SupplyCrate_LostLootChest_Cave_T2|Yellow Cave Drop
 SupplyCrate_LostLootChest_Cave_T3|Red Cave Drop
-SupplyCrate_OceanInstant|Deep Sea Loot Crate
+SupplyCrate_OceanInstant|Deep Sea Loot Crate|Caja del fondo marino
 SupplyCrate_SwampCaveTier1|Swamp Cave Loot Crate blue
 SupplyCrate_SwampCaveTier2|Swamp Cave Loot Crate yellow
 SupplyCrate_SwampCaveTier3|Swamp Cave Loot Crate red
-SupplyCrate_UnderwaterCaveTier1|Underwater Caves Loot Crate blue
-SupplyCrate_UnderwaterCaveTier2|Underwater Caves Loot Crate yellow
-SupplyCrate_UnderwaterCaveTier3|Underwater Caves Loot Crate red
-SupplyCreate_OceanInstant_High|Desert Loot Crate
-Val_SupplyCrate_Level35|Purple Beacon
-Val_SupplyCrate_Level35_Double|Purple Beacon (Double items)
-Val_SupplyCrate_Level45|Yellow Beacon
-Val_SupplyCrate_Level45_Double|Yellow Beacon (Double items)
-Val_SupplyCrate_Level60|Red Beacon
-Val_SupplyCrate_Level60_Double|Red Beacon (Double items)
+SupplyCrate_UnderwaterCaveTier1|Underwater Caves Loot Crate blue|Caja de cueva submarina azul
+SupplyCrate_UnderwaterCaveTier2|Underwater Caves Loot Crate yellow|Caja de cueva submarina amarilla
+SupplyCrate_UnderwaterCaveTier3|Underwater Caves Loot Crate red|Caja de cueva submarina roja
+SupplyCreate_OceanInstant_High|Desert Loot Crate|Caja del desierto
+Val_SupplyCrate_Level35|Purple Beacon|Baliza morada
+Val_SupplyCrate_Level35_Double|Purple Beacon (Double items)|Baliza morada (doble)
+Val_SupplyCrate_Level45|Yellow Beacon|Baliza amarilla
+Val_SupplyCrate_Level45_Double|Yellow Beacon (Double items)|Baliza amarilla (doble)
+Val_SupplyCrate_Level60|Red Beacon|Baliza roja
+Val_SupplyCrate_Level60_Double|Red Beacon (Double items)|Baliza roja (doble)
