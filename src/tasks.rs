@@ -30,6 +30,8 @@ pub enum Action {
     Restart {
         minutes: u32,
     },
+    /// Remove the wild dinos; the map fills up again with new ones.
+    WipeDinos,
     /// Text for the chat.
     Message {
         text: String,
@@ -42,7 +44,7 @@ pub enum Action {
 impl Action {
     fn check(&self) -> Result<()> {
         match self {
-            Self::Backup | Self::Start => Ok(()),
+            Self::Backup | Self::Start | Self::WipeDinos => Ok(()),
             Self::Stop { minutes } | Self::Restart { minutes } => servers::check_minutes(*minutes),
             Self::Message { text: command } | Self::Command { command } => servers::check_command(command),
         }
@@ -53,7 +55,7 @@ impl Action {
         match self {
             Self::Backup => "backups.create",
             Self::Start | Self::Stop { .. } | Self::Restart { .. } => "servers.power",
-            Self::Message { .. } | Self::Command { .. } => "console.command",
+            Self::WipeDinos | Self::Message { .. } | Self::Command { .. } => "console.command",
         }
     }
 }
@@ -195,6 +197,10 @@ async fn perform(app: &App, task: &Task) -> Result<bool> {
         _ if !running => return Ok(false),
         Action::Stop { minutes } => servers::stop(app, id, *minutes)?,
         Action::Restart { minutes } => servers::restart(app, id, *minutes)?,
+        Action::WipeDinos => {
+            servers::wipe_dinos(app, id).await?;
+            return Ok(true);
+        }
         Action::Message { text } => {
             servers::command(app, id, &format!("ServerChat {text}")).await?;
             return Ok(true);

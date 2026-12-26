@@ -102,6 +102,15 @@ const MIGRATIONS: &[&str] = &[
         data TEXT NOT NULL
     );
     ",
+    // 6: events; `active` is 1 while its multipliers are in the configuration
+    "
+    CREATE TABLE events (
+        id        TEXT PRIMARY KEY,
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        data      TEXT NOT NULL,
+        active    INTEGER NOT NULL DEFAULT 0
+    );
+    ",
 ];
 
 #[derive(Clone)]
