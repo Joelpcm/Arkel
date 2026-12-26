@@ -4,7 +4,7 @@ use super::{Body, Shared, servers::authorize};
 use crate::{
     app::App,
     auth::{User, audit},
-    backup::{self, Backup, Import, Upload},
+    backup::{self, Backup, Import, Reason, Upload},
     crypto,
     error::{Error, Result},
     game, ops,
@@ -51,7 +51,7 @@ struct Note {
 async fn create(app: Shared, user: User, Path(id): Path<String>, Body(body): Body<Note>) -> Accepted {
     authorize(&app, &user, "backups.create", &id)?;
     let note = body.note.chars().filter(|c| !c.is_control()).take(200).collect();
-    let operation = backup::start(&app, &id, note)?;
+    let operation = backup::start(&app, &id, Reason::Manual, note)?;
     audit(&app.db, Some(&user), "backup.create", Some(&id), "");
     Ok((StatusCode::ACCEPTED, Json(operation)))
 }
@@ -189,6 +189,7 @@ async fn create_task(
     Body(new): Body<NewTask>,
 ) -> Result<(StatusCode, Json<Task>)> {
     authorize(&app, &user, "tasks.edit", &id)?;
+    user.require_on(new.action.permission(), &id)?;
     let task = tasks::create(&app, &id, new)?;
     audit(&app.db, Some(&user), "task.create", Some(&id), &task.schedule);
     Ok((StatusCode::CREATED, Json(task)))
@@ -201,6 +202,7 @@ async fn update_task(
     Body(new): Body<NewTask>,
 ) -> Result<Json<Task>> {
     authorize(&app, &user, "tasks.edit", &id)?;
+    user.require_on(new.action.permission(), &id)?;
     let task = tasks::update(&app, &id, &task, new)?;
     audit(&app.db, Some(&user), "task.edit", Some(&id), &task.schedule);
     Ok(Json(task))
@@ -217,6 +219,7 @@ async fn remove_task(app: Shared, user: User, Path((id, task)): Path<(String, St
 async fn run_task(app: Shared, user: User, Path((id, task)): Path<(String, String)>) -> Result<StatusCode> {
     authorize(&app, &user, "tasks.edit", &id)?;
     let task = tasks::get(&app, &id, &task)?;
+    user.require_on(task.action.permission(), &id)?;
     audit(&app.db, Some(&user), "task.run", Some(&id), "");
     let owned = app.0.clone();
     tokio::spawn(async move { tasks::run_task(&owned, &Task { next_at: None, ..task }).await });

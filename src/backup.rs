@@ -349,6 +349,8 @@ pub async fn make(app: &App, id: &str, reason: Reason, note: &str, progress: &Pr
         progress.step("save");
         servers::save_world(app, id).await?;
     }
+    // Two at once only fight for the disk.
+    let _one = app.backing_up.lock().await;
     progress.step("backup");
     let backup = Backup {
         id: crypto::new_id(),
@@ -406,10 +408,10 @@ fn prune(app: &App, server: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn start(app: &App, id: &str, note: String) -> Result<Operation> {
+pub fn start(app: &App, id: &str, reason: Reason, note: String) -> Result<Operation> {
     let (owned, server) = (app.clone(), id.to_owned());
     ops::start(app, "backup", Some(id), |progress| async move {
-        make(&owned, &server, Reason::Manual, &note, &progress).await.map(|_| ())
+        make(&owned, &server, reason, &note, &progress).await.map(|_| ())
     })
 }
 

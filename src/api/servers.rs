@@ -8,6 +8,7 @@ use crate::{
     error::Result,
     game, monitor, ops,
     servers::{self, Change, New, Passwords, Server, View},
+    update,
 };
 use axum::{
     Json, Router,
@@ -23,6 +24,9 @@ pub fn routes() -> Router<App> {
         .route("/catalog", get(catalogue))
         .route("/game", get(game_status))
         .route("/game/install", post(install))
+        .route("/game/check", post(check))
+        .route("/game/update", post(update))
+        .route("/operations/{id}/cancel", post(cancel))
         .route("/operations", get(operations))
         .route("/servers", get(list).post(create))
         .route("/servers/{id}", get(show).patch(change).delete(remove))
@@ -51,6 +55,37 @@ async fn install(app: Shared, user: User) -> Result<(StatusCode, Json<ops::Opera
     user.require("game.update")?;
     audit(&app.db, Some(&user), "game.install", None, "");
     Ok((StatusCode::ACCEPTED, Json(game::start_install(&app)?)))
+}
+
+async fn check(app: Shared, user: User) -> Result<Json<game::Game>> {
+    user.require("game.update")?;
+    update::check(&app).await?;
+    Ok(Json(game::status(&app).await?))
+}
+
+/// Minutes of warning for the players.
+#[derive(Default, Deserialize)]
+struct Warning {
+    #[serde(default)]
+    minutes: u32,
+}
+
+async fn update(app: Shared, user: User, Body(warning): Body<Warning>) -> Accepted {
+    user.require("game.update")?;
+    let operation = update::start(&app, warning.minutes)?;
+    audit(&app.db, Some(&user), "game.update", None, "");
+    Ok((StatusCode::ACCEPTED, Json(operation)))
+}
+
+async fn cancel(app: Shared, user: User, Path(id): Path<String>) -> Result<StatusCode> {
+    let operation = app.ops.get(&id)?;
+    match (&operation.server, operation.kind) {
+        (Some(server), kind) if kind != "update" => user.require_on("servers.power", server)?,
+        _ => user.require("game.update")?,
+    }
+    app.ops.cancel(&id)?;
+    audit(&app.db, Some(&user), "operation.cancel", operation.server.as_deref(), operation.kind);
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// Operations of the shared game are visible to everybody.
@@ -139,12 +174,12 @@ async fn start(app: Shared, user: User, Path(id): Path<String>) -> Accepted {
     power(&app, &user, &id, "server.start", || servers::start(&app, &id, "start"))
 }
 
-async fn stop(app: Shared, user: User, Path(id): Path<String>) -> Accepted {
-    power(&app, &user, &id, "server.stop", || servers::stop(&app, &id))
+async fn stop(app: Shared, user: User, Path(id): Path<String>, warning: Option<Json<Warning>>) -> Accepted {
+    power(&app, &user, &id, "server.stop", || servers::stop(&app, &id, warning.unwrap_or_default().minutes))
 }
 
-async fn restart(app: Shared, user: User, Path(id): Path<String>) -> Accepted {
-    power(&app, &user, &id, "server.restart", || servers::restart(&app, &id))
+async fn restart(app: Shared, user: User, Path(id): Path<String>, warning: Option<Json<Warning>>) -> Accepted {
+    power(&app, &user, &id, "server.restart", || servers::restart(&app, &id, warning.unwrap_or_default().minutes))
 }
 
 async fn kill(app: Shared, user: User, Path(id): Path<String>) -> Result<StatusCode> {

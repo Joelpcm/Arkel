@@ -6,13 +6,14 @@ use crate::{
     crypto,
     db::now,
     error::{Error, Result},
-    ops, servers,
+    servers,
 };
 use chrono::{DateTime, Utc};
 use croner::Cron;
+use parking_lot::Mutex;
 use rusqlite::{OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
-use std::{str::FromStr, time::Duration};
+use std::{collections::HashSet, str::FromStr, sync::Arc, time::Duration};
 
 const TURN: Duration = Duration::from_secs(10);
 /// A task the panel could not run in this time is left for the next one.
@@ -22,11 +23,38 @@ const LATE: i64 = 600;
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Action {
     Backup,
+    Start,
+    Stop {
+        minutes: u32,
+    },
+    Restart {
+        minutes: u32,
+    },
+    /// Text for the chat.
+    Message {
+        text: String,
+    },
+    Command {
+        command: String,
+    },
 }
 
 impl Action {
     fn check(&self) -> Result<()> {
-        Ok(())
+        match self {
+            Self::Backup | Self::Start => Ok(()),
+            Self::Stop { minutes } | Self::Restart { minutes } => servers::check_minutes(*minutes),
+            Self::Message { text: command } | Self::Command { command } => servers::check_command(command),
+        }
+    }
+
+    /// What somebody needs to be allowed to do to schedule it.
+    pub fn permission(&self) -> &'static str {
+        match self {
+            Self::Backup => "backups.create",
+            Self::Start | Self::Stop { .. } | Self::Restart { .. } => "servers.power",
+            Self::Message { .. } | Self::Command { .. } => "console.command",
+        }
     }
 }
 
@@ -41,7 +69,8 @@ pub struct Task {
     pub enabled: bool,
     pub next_at: Option<i64>,
     pub last_at: Option<i64>,
-    /// `done`, `failed`, `skipped` (nothing to do) or `missed`.
+    /// `done`, `failed`, `skipped` (nothing to do), `cancelled` or
+    /// `missed`.
     pub last_status: Option<String>,
     pub last_error: Option<String>,
 }
@@ -156,19 +185,26 @@ fn finish(app: &App, task: &Task, status: &str, error: Option<&str>) -> Result<(
 
 /// Do what a task says. Returns whether there was something to do.
 async fn perform(app: &App, task: &Task) -> Result<bool> {
-    let (owned, id) = (app.clone(), task.server.clone());
-    match &task.action {
-        Action::Backup => {
-            let running = app.engine.inspect_server(&id).await?.is_some_and(|state| state.running);
-            if !running && !backup::is_stale(app, &id)? {
-                return Ok(false);
-            }
-            ops::run(app, "backup", Some(&task.server), |progress| async move {
-                backup::make(&owned, &id, Reason::Scheduled, "", &progress).await.map(|_| ())
-            })
-            .await?;
+    let id = &task.server;
+    let running = app.engine.inspect_server(id).await?.is_some_and(|state| state.running);
+    let operation = match &task.action {
+        Action::Backup if !running && !backup::is_stale(app, id)? => return Ok(false),
+        Action::Backup => backup::start(app, id, Reason::Scheduled, String::new())?,
+        Action::Start if running => return Ok(false),
+        Action::Start => servers::start(app, id, "start")?,
+        _ if !running => return Ok(false),
+        Action::Stop { minutes } => servers::stop(app, id, *minutes)?,
+        Action::Restart { minutes } => servers::restart(app, id, *minutes)?,
+        Action::Message { text } => {
+            servers::command(app, id, &format!("ServerChat {text}")).await?;
+            return Ok(true);
         }
-    }
+        Action::Command { command } => {
+            servers::command(app, id, command).await?;
+            return Ok(true);
+        }
+    };
+    app.ops.wait(&operation.id).await?;
     Ok(true)
 }
 
@@ -181,6 +217,7 @@ pub async fn run_task(app: &App, task: &Task) {
     let (status, error) = match &result {
         Ok(true) => ("done", None),
         Ok(false) => ("skipped", None),
+        Err(error) if error.code == "cancelled" => ("cancelled", None),
         Err(error) => ("failed", Some(error.code)),
     };
     if let Err(error) = finish(app, task, status, error) {
@@ -190,20 +227,25 @@ pub async fn run_task(app: &App, task: &Task) {
 
 pub async fn run(app: App) {
     backup::clean_partial(&app);
+    // A restart with a long warning must not hold the other tasks.
+    let active = Arc::new(Mutex::new(HashSet::new()));
     loop {
         backup::clean(&app, Duration::from_secs(24 * 3600));
         match select(&app, "enabled = 1 AND next_at <= CAST(?1 AS INTEGER)", &now().to_string()) {
             Ok(due) => {
-                // One after another: two backups at once only fight for disk.
                 for task in due {
-                    if servers::get(&app, &task.server).is_err() {
+                    if !active.lock().insert(task.id.clone()) {
                         continue;
                     }
-                    if task.next_at.is_some_and(|at| now() - at > LATE) {
-                        let _ = finish(&app, &task, "missed", None);
-                    } else {
-                        run_task(&app, &task).await;
-                    }
+                    let (app, active) = (app.clone(), active.clone());
+                    tokio::spawn(async move {
+                        if task.next_at.is_some_and(|at| now() - at > LATE) {
+                            let _ = finish(&app, &task, "missed", None);
+                        } else {
+                            run_task(&app, &task).await;
+                        }
+                        active.lock().remove(&task.id);
+                    });
                 }
             }
             Err(error) => tracing::error!("tasks: {error}"),

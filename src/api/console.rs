@@ -31,20 +31,10 @@ struct Command {
     command: String,
 }
 
-/// These close the map behind the panel's back, which would start it again.
-const FORBIDDEN: [&str; 3] = ["doexit", "exit", "quit"];
-
 async fn command(app: Shared, user: User, Path(id): Path<String>, Body(body): Body<Command>) -> Result<Json<Value>> {
     authorize(&app, &user, "console.command", &id)?;
     let command = body.command.trim();
-    if command.is_empty() || command.len() > 1000 {
-        return Err(Error::invalid("bad_command", "Write a command of up to 1000 characters"));
-    }
-    // "cheat DoExit" and "admincheat DoExit" are the same command.
-    let name = command.split_whitespace().map(str::to_lowercase).find(|word| word != "cheat" && word != "admincheat");
-    if name.is_some_and(|name| FORBIDDEN.contains(&name.as_str())) {
-        return Err(Error::invalid("use_stop", "Use the stop button: it saves the world first"));
-    }
+    servers::check_command(command)?;
     audit(&app.db, Some(&user), "console.command", Some(&id), command);
     let answer = servers::command(&app, &id, command).await?;
     Ok(Json(json!({ "answer": answer })))

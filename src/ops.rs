@@ -6,10 +6,11 @@ use crate::{
     db::now,
     error::{Error, Result},
     live::Event,
+    notify,
 };
 use parking_lot::Mutex;
 use serde::Serialize;
-use std::{collections::VecDeque, future::Future};
+use std::{collections::VecDeque, future::Future, time::Duration};
 
 /// Finished operations kept to show their result.
 const KEEP: usize = 50;
@@ -20,6 +21,7 @@ pub enum Status {
     Running,
     Done,
     Failed,
+    Cancelled,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -32,6 +34,10 @@ pub struct Operation {
     pub step: &'static str,
     /// Percentage of the step, when known.
     pub progress: Option<f64>,
+    /// When a countdown ends. Until then it can be cancelled.
+    pub until: Option<i64>,
+    #[serde(skip)]
+    cancelled: bool,
     pub status: Status,
     /// Code and text of the error.
     pub error: Option<(&'static str, String)>,
@@ -51,7 +57,14 @@ pub struct Progress {
 
 impl Progress {
     pub fn step(&self, step: &'static str) {
-        self.update(|operation| (operation.step, operation.progress) = (step, None));
+        self.update(|operation| (operation.step, operation.progress, operation.until) = (step, None, None));
+    }
+    /// Begin a wait that can be cancelled.
+    pub fn countdown(&self, step: &'static str, until: i64) {
+        self.update(|operation| (operation.step, operation.progress, operation.until) = (step, None, Some(until)));
+    }
+    pub fn cancelled(&self) -> bool {
+        self.app.ops.0.lock().iter().any(|operation| operation.id == self.id && operation.cancelled)
     }
     pub fn percent(&self, value: f64) {
         self.update(|operation| operation.progress = Some(value));
@@ -69,6 +82,35 @@ impl Progress {
 impl Operations {
     pub fn list(&self) -> Vec<Operation> {
         self.0.lock().iter().cloned().collect()
+    }
+    pub fn get(&self, id: &str) -> Result<Operation> {
+        self.list().into_iter().find(|operation| operation.id == id).ok_or_else(|| Error::not_found("Operation"))
+    }
+    /// Cancel an operation that is still counting down.
+    pub fn cancel(&self, id: &str) -> Result<()> {
+        let mut list = self.0.lock();
+        match list.iter_mut().find(|operation| operation.id == id && operation.until.is_some()) {
+            Some(operation) => operation.cancelled = true,
+            None => return Err(Error::conflict("too_late", "It is too late to cancel this")),
+        }
+        Ok(())
+    }
+    /// Cancel the ones of a kind that have not finished their countdown.
+    pub fn cancel_all(&self, kind: &str) {
+        let mut list = self.0.lock();
+        let running = |operation: &&mut Operation| operation.status == Status::Running && operation.kind == kind;
+        list.iter_mut().filter(running).for_each(|operation| operation.cancelled = true);
+    }
+    /// Wait for an operation to end and say how it went.
+    pub async fn wait(&self, id: &str) -> Result<()> {
+        loop {
+            let operation = self.get(id)?;
+            match (operation.status, operation.error) {
+                (Status::Running, _) => tokio::time::sleep(Duration::from_millis(250)).await,
+                (_, Some((code, message))) => return Err(Error::conflict(code, message)),
+                _ => return Ok(()),
+            }
+        }
     }
     /// Whether something is being done to this server (or to the game).
     pub fn busy(&self, server: Option<&str>) -> bool {
@@ -117,6 +159,8 @@ where
         server: server.map(str::to_owned),
         step: "prepare",
         progress: None,
+        until: None,
+        cancelled: false,
         status: Status::Running,
         error: None,
         started_at: now(),
@@ -140,15 +184,26 @@ where
     let task = async move {
         // A panic must also release the server.
         let result = handle.await.unwrap_or_else(|error| Err(error.into()));
-        if let Err(error) = &result {
+        let cancelled = result.as_ref().is_err_and(|error| error.code == "cancelled");
+        if let Err(error) = &result
+            && !cancelled
+        {
             tracing::error!(kind, server = server.as_deref(), "operation failed: {error}");
         }
         progress.update(|operation| {
             operation.ended_at = Some(now());
             operation.progress = None;
-            operation.status = if result.is_ok() { Status::Done } else { Status::Failed };
+            operation.until = None;
+            operation.status = match &result {
+                Ok(()) => Status::Done,
+                Err(_) if cancelled => Status::Cancelled,
+                Err(_) => Status::Failed,
+            };
             operation.error = result.as_ref().err().map(|error| (error.code, error.message.clone()));
         });
+        if let Ok(operation) = progress.app.ops.get(&progress.id) {
+            notify::operation(&progress.app, &operation);
+        }
         progress.app.live.wake();
         result
     };
