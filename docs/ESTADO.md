@@ -29,6 +29,10 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 20. Historial de la configuración | Terminada |
 | 21. Plantillas | Terminada |
 | 22. Página pública de estado | Terminada |
+| 23. Averías a propósito y mucho volumen | Terminada |
+| 24. Aviso de poco disco | Terminada |
+| 25. Chat del juego en la web | Terminada |
+| 26. Aviso de versión nueva de Arkel | Terminada |
 
 ## Sin verificar
 
@@ -49,6 +53,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Líneas reales del registro de tribus: hace falta una tribu. El formato y las frases salen del ejecutable de ASA; la prueba es con el juego simulado.
 - La página pública detrás de un proxy real: se probó cortando en el navegador las rutas que la guía dice que no pasan.
 - Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
+
+- El chat de un jugador real: el panel entiende las dos formas en que lo escribe el juego (log y `GetChat`), sacadas del ejecutable, pero aquí solo se han visto los mensajes del servidor.
 
 ## Dudas para el usuario
 
@@ -213,6 +219,17 @@ Probado con ASA real: arranque con reglas en todas las listas; Winter Wonderland
 - La página pública es de solo lectura, con un enlace de 256 bits que se puede cambiar. Un enlace malo y la página apagada responden lo mismo. No enseña direcciones, identificadores ni errores. El próximo reinicio sale de las tareas y los eventos; una actualización automática no se sabe de antemano.
 
 Probado con ASA real: los otros cinco eventos de temporada (Love Ascended, Eggcellent Adventure, Summer Bash, Fear Ascended y Turkey Trial) se descargan y cargan, y al renovar los dinos aparecen criaturas suyas; el mapa arranca con las cinco plantillas ya hechas a la vez. Sustituir por nada funciona: con los dodos, el guardado pasa de 117 a 0. En ese mundo no había gigantes con los que comprobar la plantilla tal cual.
+
+## Decisiones de las fases 23 a 26
+
+- **Cortes.** Restaurar apunta en `replaced-*/plan` qué va a mover antes de tocar nada; al arrancar, el panel lo deshace si quedó a medias. Una descarga que seguía sola al caer el panel se termina antes de abrir ningún mapa. Una tarea que falla no se repite hasta la siguiente hora.
+- **Disco lleno.** El panel no cierra un mapa que no ha confirmado que guardó. Avisa con 10 GB (se puede cambiar) y otra vez cuando casi no queda nada.
+- **Chat.** Se lee del log. Mientras no se haya visto en él ningún mensaje de un jugador, también se pregunta con `GetChat` cada 5 s si hay alguien conectado: no se sabe si todas las versiones lo escriben. Guarda 30 días o 20 000 mensajes.
+- **Versión nueva.** El repo es privado, así que el panel no puede mirarlo: lo hace un temporizador del usuario con su propio acceso a git y le pasa `CHANGELOG.md` por la entrada de `arkel news`. No instala nada.
+
+Averías probadas con ASA real: el mapa cortado ocho veces en mitad de un guardado (de 2 ms a 3 s después de empezar) vuelve con el mundo entero, también cuando queda el diario a medias; el panel lo levanta solo y a la cuarta caída en diez minutos deja de insistir. Con el juego simulado: 117 cortes al restaurar, la actualización cortada en cada paso y el disco lleno en cada operación.
+
+Repaso de seguridad: `npm audit` y `cargo audit` sin vulnerabilidades. `cargo audit` avisa de que `chrono` y `chrono-tz` ya no se mantienen (RUSTSEC-2026-0543 y 0555); los usa también `croner`, así que se cambiarán cuando él lo haga.
 
 ## Más adelante
 

@@ -9,7 +9,7 @@ use crate::{
     error::Result,
     game, history,
     live::{Event, Failure, Phase},
-    mods, notify, players as people, rcon,
+    mods, news, notify, players as people, rcon,
     servers::{self, Server},
     tribes,
 };
@@ -44,6 +44,9 @@ pub async fn run(app: App) {
             game::announce(&app).await;
             if let Err(error) = disk.look(&app) {
                 tracing::error!("disk: {error}");
+            }
+            if let Err(error) = news::look(&app) {
+                tracing::error!("news: {error}");
             }
         }
         engine_up = Some(up);

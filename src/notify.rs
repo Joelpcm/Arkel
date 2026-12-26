@@ -163,6 +163,16 @@ pub fn new_build(app: &App, build: &str) {
     );
 }
 
+pub fn new_panel(app: &App, version: &str) {
+    let version = plain(version);
+    send(
+        app,
+        Kind::Update,
+        format!("🆕 Hay una versión nueva de Arkel: {version}. El panel dice qué trae y cómo ponerla."),
+        format!("🆕 There is a new version of Arkel: {version}. The panel says what it brings and how to install it."),
+    );
+}
+
 /// How an operation ended.
 pub fn operation(app: &App, operation: &Operation) {
     let server = operation.server.as_deref().map(|id| name(app, id));

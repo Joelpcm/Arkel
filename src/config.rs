@@ -33,6 +33,8 @@ pub struct Config {
     pub install_space: u64,
     /// Another disk or a network share for copies, as the panel sees it.
     pub backup_dir: Option<PathBuf>,
+    /// Folder with the source in the machine, to say how to update.
+    pub source_dir: Option<String>,
     /// Where Discord is; only tests change it.
     pub discord: String,
     /// Where CurseForge is; same.
@@ -75,6 +77,7 @@ impl Config {
             game_user: Some(1000),
             install_space: 20 << 30,
             backup_dir: var("ARKEL_BACKUP_DIR").map(PathBuf::from),
+            source_dir: var("ARKEL_SOURCE_DIR"),
             discord: "https://discord.com".into(),
             curseforge: "https://api.curseforge.com".into(),
         })

@@ -6,7 +6,7 @@ use crate::{
     auth::{User, audit},
     disk,
     error::{Error, Result},
-    game, mods, notify,
+    game, mods, news, notify,
     status::{self, Shown},
     update,
 };
@@ -27,6 +27,7 @@ pub fn routes() -> Router<App> {
         .route("/settings/discord/test", post(test_discord))
         .route("/settings/disk", put(set_disk))
         .route("/disk", get(disk_usage))
+        .route("/news", get(show_news))
         .route("/settings/status", put(set_status))
         .route("/settings/status/link", post(renew_link))
         .route("/status/{link}", get(public_status))
@@ -98,6 +99,11 @@ async fn set_disk(app: Shared, user: User, Body(new): Body<disk::Settings>) -> R
 async fn disk_usage(app: Shared, user: User) -> Result<Json<disk::Usage>> {
     user.require("settings.manage")?;
     Ok(Json(disk::usage(&app).await?))
+}
+
+async fn show_news(app: Shared, user: User) -> Result<Json<news::News>> {
+    user.require("settings.manage")?;
+    Ok(Json(news::read(&app)))
 }
 
 async fn test_discord(app: Shared, user: User) -> Result<StatusCode> {

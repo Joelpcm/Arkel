@@ -74,6 +74,26 @@ export interface Game {
 	disk: 'fine' | 'low' | 'critical';
 	memory_total: number;
 	memory_free: number;
+	/** A newer version of Arkel itself. */
+	panel: string | null;
+}
+
+export interface PanelVersion {
+	version: string;
+	es: string[];
+	en: string[];
+}
+
+/** What is new in Arkel. */
+export interface News {
+	version: string;
+	/** Whether somebody looks for new versions. */
+	watched: boolean;
+	checked_at: number | null;
+	/** Folder of the source in the machine. */
+	source: string | null;
+	newer: PanelVersion[];
+	older: PanelVersion[];
 }
 
 export interface Line {

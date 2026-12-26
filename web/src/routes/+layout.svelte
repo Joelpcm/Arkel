@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import {
+		CircleArrowUp,
 		CircleUser,
 		HardDrive,
 		House,
@@ -42,6 +43,7 @@
 		'/audit': 'audit.view',
 		'/settings': 'settings.manage',
 		'/disk': 'settings.manage',
+		'/version': 'settings.manage',
 		'/servers/new': 'servers.create'
 	};
 	let allowed = $derived.by(() => {
@@ -157,6 +159,14 @@
 			<Sidebar.Footer>
 				<Separator />
 				<Sidebar.Menu>
+					{#if live.game?.panel && can('settings.manage')}
+						<NavItem
+							href="/version"
+							icon={CircleArrowUp}
+							label={t('version.nav_new', { version: live.game.panel })}
+							highlight
+						/>
+					{/if}
 					<NavItem href="/account" icon={CircleUser} label={session.user.username} />
 					<Sidebar.MenuItem>
 						<Sidebar.MenuButton onclick={logout}>
@@ -169,7 +179,13 @@
 					<span
 						class="flex-1 pl-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden"
 					>
-						{session.version}
+						{#if can('settings.manage')}
+							<a class="hover:underline" href="/version" title={t('version.nav')}>
+								{session.version}
+							</a>
+						{:else}
+							{session.version}
+						{/if}
 					</span>
 					<Button
 						variant="ghost"

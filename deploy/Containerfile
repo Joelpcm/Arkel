@@ -10,7 +10,7 @@ FROM docker.io/library/rust:1-slim-trixie AS build
 RUN apt-get -o APT::Sandbox::User=root update \
  && apt-get -o APT::Sandbox::User=root install -y --no-install-recommends gcc libc6-dev cmake make
 WORKDIR /src
-COPY Cargo.toml Cargo.lock ./
+COPY Cargo.toml Cargo.lock CHANGELOG.md ./
 COPY src ./src
 COPY --from=web /src/web/build ./web/build
 RUN cargo build --release --locked && cp target/release/arkel /arkel

@@ -23,6 +23,7 @@ pub mod ini;
 pub mod live;
 pub mod mods;
 pub mod monitor;
+pub mod news;
 pub mod notify;
 pub mod ops;
 pub mod panel_backup;
