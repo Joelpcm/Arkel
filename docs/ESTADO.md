@@ -212,7 +212,7 @@ Probado con ASA real: arranque con reglas en todas las listas; Winter Wonderland
 - «Sin gigantes» sustituye cada uno por nada (`ToClassName=""`).
 - La página pública es de solo lectura, con un enlace de 256 bits que se puede cambiar. Un enlace malo y la página apagada responden lo mismo. No enseña direcciones, identificadores ni errores. El próximo reinicio sale de las tareas y los eventos; una actualización automática no se sabe de antemano.
 
-Probado con ASA real: los otros cinco eventos de temporada (Love Evolved, Eggcellent Adventure, Summer Bash, Fear Ascended y Turkey Trial) se descargan y cargan, y al renovar los dinos aparecen criaturas suyas; el mapa arranca con las cinco plantillas ya hechas a la vez. Sustituir por nada funciona: con los dodos, el guardado pasa de 117 a 0. En ese mundo no había gigantes con los que comprobar la plantilla tal cual.
+Probado con ASA real: los otros cinco eventos de temporada (Love Ascended, Eggcellent Adventure, Summer Bash, Fear Ascended y Turkey Trial) se descargan y cargan, y al renovar los dinos aparecen criaturas suyas; el mapa arranca con las cinco plantillas ya hechas a la vez. Sustituir por nada funciona: con los dodos, el guardado pasa de 117 a 0. En ese mundo no había gigantes con los que comprobar la plantilla tal cual.
 
 ## Más adelante
 
