@@ -9,6 +9,7 @@
 	import Page from '$lib/components/page.svelte';
 	import Pick from '$lib/components/pick.svelte';
 	import Backups from '$lib/components/server/backups.svelte';
+	import Census from '$lib/components/server/census.svelte';
 	import Chat from '$lib/components/server/chat.svelte';
 	import Console from '$lib/components/server/console.svelte';
 	import Events from '$lib/components/server/events.svelte';
@@ -35,6 +36,7 @@
 			{ id: 'chat', label: t('server.chat'), show: can('console.view', id) },
 			{ id: 'players', label: t('server.players'), show: true },
 			{ id: 'tribes', label: t('server.tribes'), show: can('console.view', id) },
+			{ id: 'census', label: t('server.census'), show: can('console.view', id) },
 			{ id: 'settings', label: t('server.settings'), show: true },
 			{ id: 'mods', label: t('server.mods'), show: true },
 			{ id: 'backups', label: t('server.backups'), show: can('backups.view', id) },
@@ -124,9 +126,9 @@
 							{server}
 						/>{:else if tab === 'players'}<People {server} />{:else if tab === 'tribes'}<Tribes
 							{server}
-						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
-							class="space-y-6"
-						>
+						/>{:else if tab === 'census'}<Census {server} />{:else if tab === 'mods'}<Mods
+							{server}
+						/>{:else if tab === 'tasks'}<div class="space-y-6">
 							<Events {server} />
 							<Tasks {server} />
 						</div>{:else}<Overview {server} />{/if}

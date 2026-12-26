@@ -479,3 +479,39 @@ export interface Template {
 	settings: Record<string, string>;
 	rules: Record<string, string[]>;
 }
+
+export interface Species {
+	class: string;
+	name: string;
+	wild: number;
+	tamed: number;
+	/** Highest level among the wild ones. */
+	top: number;
+	/** Wild ones in the census it is compared with. */
+	before?: number;
+}
+
+/** What there is in the saved world of a server. */
+export interface Census {
+	saved_at: number;
+	/** When the one it is compared with was saved. */
+	compared: number | null;
+	wild: number;
+	tamed: number;
+	/** Creatures that could not be read. */
+	lost: number;
+	species: Species[];
+	/** The ones there were in the last month. */
+	gone: { class: string; name: string; seen_at: number; count: number }[];
+}
+
+export interface Creature {
+	level: number;
+	female: boolean;
+	baby: boolean;
+	/** Latitude and longitude. */
+	at?: [number, number];
+	name?: string;
+	tribe?: string;
+	owner?: string;
+}

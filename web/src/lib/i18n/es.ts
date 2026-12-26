@@ -1506,5 +1506,46 @@ export const es = {
 	'version.how_text':
 		'En la máquina, con el usuario que instaló Arkel. Los mapas siguen en marcha mientras se actualiza el panel.',
 	'version.brings': 'Qué trae',
-	'version.history': 'Versiones anteriores'
+	'version.history': 'Versiones anteriores',
+
+	'server.census': 'Criaturas',
+	'census.title': 'Criaturas del mapa',
+	'census.text':
+		'Las que hay en el último mundo guardado. No cuenta las que van dentro de una criocápsula.',
+	'census.save': 'Guardar y contar',
+	'census.save_help': 'Guarda el mundo ahora para contar lo que hay en este momento',
+	'census.none': 'Todavía no hay nada que contar',
+	'census.none_text': 'Aparecerán cuando el mapa guarde su mundo por primera vez.',
+	'census.failed': 'No se han podido contar',
+	'census.wild': 'Salvajes',
+	'census.tamed': 'Domadas',
+	'census.species': 'Especies',
+	'census.saved': 'Mundo guardado {ago}',
+	'census.compared': 'El cambio es respecto al {day}',
+	'census.lost': '{count} no se han podido leer',
+	'census.gone': 'Ya no queda ninguna salvaje de estas',
+	'census.gone_text':
+		'Las hubo en los últimos 30 días. Si no vuelven solas, renueva los dinos: suele pasar cuando otras especies ocupan todo el sitio.',
+	'census.gone_one': '{name} · {count} el {day}',
+	'census.show_all': 'Todas',
+	'census.show_tamed': 'Con domadas',
+	'census.search': 'Buscar especie',
+	'census.column.name': 'Especie',
+	'census.column.wild': 'Salvajes',
+	'census.column.change': 'Cambio',
+	'census.column.tamed': 'Domadas',
+	'census.column.top': 'Nivel máx.',
+	'census.no_tamed': 'Nadie ha domado nada todavía.',
+	'census.nothing': 'Ninguna especie coincide.',
+	'census.more': 'Mostrar {count} más',
+	'census.counts': '{wild} salvajes · {tamed} domadas',
+	'census.map': 'Dónde hay {name}, por latitud y longitud',
+	'census.map_help': 'Coordenadas del GPS del juego',
+	'census.level': 'Nivel {level}',
+	'census.female': 'Hembra',
+	'census.male': 'Macho',
+	'census.baby': 'Cría',
+	'census.unnamed': 'Sin nombre',
+	'error.world_unknown':
+		'Esta versión del juego guarda el mundo de una forma que el panel todavía no entiende.'
 };

@@ -110,6 +110,14 @@ En la pestaña *Chat* de cada servidor se lee el chat global del juego y se cont
 
 La pestaña *Tribus* guarda 90 días de lo que el juego apunta de cada tribu: domas, muertes, destrozos, miembros y alianzas. Se puede filtrar por tribu, por lo que ha pasado o por un nombre. Empieza a contar desde que se instala esta versión. La ve quien tiene permiso para ver la consola.
 
+## Criaturas
+
+La pestaña **Criaturas** cuenta lo que hay en el mundo guardado: cuántas salvajes y domadas de cada especie y el nivel más alto. Se actualiza sola cada vez que el mapa guarda; **Guardar y contar** lo hace en el momento. No cuenta las que van dentro de una criocápsula ni los cadáveres.
+
+Pulsa una especie para ver cada una con su nivel, su sexo y sus coordenadas, las mismas que enseña el GPS del juego, y sobre una cuadrícula. De las domadas sale también su nombre, su tribu y su dueño. Dónde están las domadas solo lo ve quien puede dar órdenes al juego, porque delata las bases. En los mapas de mods no salen coordenadas.
+
+El panel hace una cuenta al día aunque no mires. Con eso enseña el cambio de cada especie y avisa si **ya no queda ninguna** de las que había en los últimos 30 días. Suele pasar cuando otras especies llenan el mapa; se arregla con *Renovar dinos salvajes*, que también puedes programar en *Eventos y tareas*.
+
 ## Mods
 
 En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza solo cada vez que arranca el mapa, y los jugadores los reciben al entrar.

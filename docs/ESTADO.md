@@ -33,6 +33,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 24. Aviso de poco disco | Terminada |
 | 25. Chat del juego en la web | Terminada |
 | 26. Aviso de versión nueva de Arkel | Terminada |
+| 27. Censo del mapa | Terminada |
 
 ## Sin verificar
 
@@ -55,6 +56,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
 
 - El chat de un jugador real: el panel entiende las dos formas en que lo escribe el juego (log y `GetChat`), sacadas del ejecutable, pero aquí solo se han visto los mensajes del servidor.
+- Las criaturas domadas del censo: los campos se conocen por `ark-save-parser` y se probaron escribiéndolos en una copia de un mundo real; aquí no hay ninguna domada de verdad.
 
 ## Dudas para el usuario
 
@@ -230,6 +232,13 @@ Probado con ASA real: los otros cinco eventos de temporada (Love Ascended, Eggce
 Averías probadas con ASA real: el mapa cortado ocho veces en mitad de un guardado (de 2 ms a 3 s después de empezar) vuelve con el mundo entero, también cuando queda el diario a medias; el panel lo levanta solo y a la cuarta caída en diez minutos deja de insistir. Con el juego simulado: 117 cortes al restaurar, la actualización cortada en cada paso y el disco lleno en cada operación.
 
 Repaso de seguridad: `npm audit` y `cargo audit` sin vulnerabilidades. `cargo audit` avisa de que `chrono` y `chrono-tz` ya no se mantienen (RUSTSEC-2026-0543 y 0555); los usa también `croner`, así que se cambiarán cuando él lo haga.
+
+## Decisiones de la fase 27
+
+- `src/census.rs` lee el guardado sin dependencias nuevas: es SQLite y cada objeto lleva sus propiedades con tipo y tamaño. Una criatura es un objeto con `DinoID1` y `_Character` en la clase; el nivel está en su componente de estado. Comprobado con un mundo real: 14 951 criaturas de 114 especies, ninguna sin leer, en 0,6 s.
+- Cuenta sobre una copia, la misma que hacen las copias de seguridad, para no leer mientras el juego escribe. Solo guarda en memoria el último censo.
+- No se sabe qué especies *debería* tener cada mapa (está dentro de archivos comprimidos del juego), así que se compara con lo que hubo: una cuenta diaria por mapa, 30 días.
+- Si una versión del juego cambia el formato, el panel lo dice y nada más deja de funcionar.
 
 ## Más adelante
 

@@ -2,7 +2,7 @@
 
 use crate::{
     auth::{self, LoginLimiter},
-    classes,
+    census, classes,
     config::Config,
     crypto::{self, Vault},
     db::Db,
@@ -35,6 +35,7 @@ pub struct Inner {
     pub copying: tokio::sync::Notify,
     pub notices: notify::Queue,
     pub classes: classes::Cache,
+    pub census: census::Cache,
 }
 
 pub type App = Arc<Inner>;
@@ -60,5 +61,6 @@ pub fn build(config: Config, engine: Arc<dyn Engine>) -> Result<App> {
         copying: Default::default(),
         notices: Default::default(),
         classes: Default::default(),
+        census: Default::default(),
     }))
 }

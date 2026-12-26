@@ -4,6 +4,7 @@ use super::{Body, Shared, servers::authorize};
 use crate::{
     app::App,
     auth::{User, audit},
+    census::{self, Detail, Summary},
     error::Result,
     players::{self, List, Players},
     servers,
@@ -21,6 +22,8 @@ pub fn routes() -> Router<App> {
         .route("/servers/{id}/players", get(show))
         .route("/servers/{id}/players/{player}", put(change))
         .route("/servers/{id}/tribe-log", get(tribe_log))
+        .route("/servers/{id}/census", get(census))
+        .route("/servers/{id}/census/{class}", get(species))
 }
 
 async fn show(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Players>> {
@@ -32,6 +35,17 @@ async fn show(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Pl
 async fn tribe_log(app: Shared, user: User, Path(id): Path<String>, Query(search): Query<Search>) -> Result<Json<Log>> {
     authorize(&app, &user, "console.view", &id)?;
     Ok(Json(tribes::read(&app, &id, &search)?))
+}
+
+async fn census(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Option<Summary>>> {
+    let server = authorize(&app, &user, "console.view", &id)?;
+    Ok(Json(census::summary(&app, &server).await?))
+}
+
+async fn species(app: Shared, user: User, Path((id, class)): Path<(String, String)>) -> Result<Json<Detail>> {
+    let server = authorize(&app, &user, "console.view", &id)?;
+    let bases = user.can("console.command", &id);
+    Ok(Json(census::detail(&app, &server, &class, bases).await?))
 }
 
 #[derive(Deserialize)]
