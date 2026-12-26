@@ -1,0 +1,106 @@
+ArtifactCrate_1|Artifact Container Hunter
+ArtifactCrate_10|Artifact Container Cunning
+ArtifactCrate_11|Artifact Container Brute
+ArtifactCrate_2|Artifact Container Pack
+ArtifactCrate_2_AB|Artifact Container Shadows
+ArtifactCrate_2_SE|Artifact Container Gatekeeper
+ArtifactCrate_3|Artifact Container Massive
+ArtifactCrate_3_AB|Artifact Container Stalker
+ArtifactCrate_3_SE|Artifact Container Crag
+ArtifactCrate_4|Artifact Container Devious
+ArtifactCrate_4_AB|Artifact Container Lost
+ArtifactCrate_5|Artifact Container Clever
+ArtifactCrate_6|Artifact Container Skylord
+ArtifactCrate_7|Artifact Container Devourer
+ArtifactCrate_8|Artifact Container Immune
+ArtifactCrate_9|Artifact Container Strong
+ArtifactCrate_AB|Artifact Container Depths
+ArtifactCrate_Desert_Kaiju_EX|Artifact Container Chaos
+ArtifactCrate_ForestKaiju_EX|Artifact Container Growth
+ArtifactCrate_IceKaiju_EX|Artifact Container Void
+ArtifactCrate_KingKaiju_Alpha_EX|King Titan Alpha
+ArtifactCrate_KingKaiju_Beta_EX|King Titan Beta
+ArtifactCrate_KingKaiju_EX|King Titan Gamma
+ArtifactCrate_SE|Artifact Container Destroyer
+BeaverDam|Beaver Dam
+Fjo_SupplyCrate_Level15|Green Beacon
+Fjo_SupplyCrate_Level45|Yellow Beacon
+Fjo_SupplyCrate_Level60|Red Beacon
+PrimalInventoryBP_BaseMeatFishing|Fishing Meat (Pole)
+PrimalInventoryBP_BaseMeatFishingNet|Fishing Meat (Net)
+PrimalInventoryBP_GenericFishing|Fishing Items (Pole)
+PrimalInventoryBP_NetFishingLoot|Fishing Items (Net)
+StructureBP_Mission_Outpost_LootStructure_Attack_Training_Alpha|Alpha Attack Outpost in City
+StructureBP_Mission_Outpost_LootStructure_Attack_Training_Beta|Beta Attack Outpost in City
+StructureBP_Mission_Outpost_LootStructure_Attack_Training_Gamma|Gamma Attack Outpost in City
+StructureBP_Mission_Outpost_LootStructure_Defend_Alpha|Alpha Defend Outpost outside City
+StructureBP_Mission_Outpost_LootStructure_Defend_Beta|Beta Defend Outpost outside City
+StructureBP_Mission_Outpost_LootStructure_Defend_Gamma|Gamma Defend Outpost outside City
+SupplyCrateBaseBP_Instantaneous_DamLogs_Child|Giant Beaver Dam Logs
+SupplyCrateBaseBP_Instantaneous_DenLogs_Child2|Giant Beaver Dam
+SupplyCrate_Base_Horde_Easy|Orbital Supply Drop Blue
+SupplyCrate_Base_Horde_Hard|Orbital Supply Drop Red
+SupplyCrate_Base_Horde_Legendary|Orbital Supply Drop Purple
+SupplyCrate_Base_Horde_Medium|Orbital Supply Drop Yellow
+SupplyCrate_BuriedTreasure_ShoulderDragon|Dragon Hoard
+SupplyCrate_Cave_QualityTier1|Cave Beacon 1
+SupplyCrate_Cave_QualityTier1_EX|Cave Loot Crate Blue
+SupplyCrate_Cave_QualityTier1_ScorchedEarth|Cave Beacon 1
+SupplyCrate_Cave_QualityTier2|Cave Beacon 2
+SupplyCrate_Cave_QualityTier2_EX|Cave Loot Crate Yellow
+SupplyCrate_Cave_QualityTier2_ScorchedEarth|Cave Beacon 2
+SupplyCrate_Cave_QualityTier3|Cave Beacon 3
+SupplyCrate_Cave_QualityTier3_EX|Cave Loot Crate Red
+SupplyCrate_Cave_QualityTier3_ScorchedEarth|Cave Beacon 3
+SupplyCrate_Cave_QualityTier4|Cave Beacon 4
+SupplyCrate_Chest_Treasure_JacksonL|Treasure Chest
+SupplyCrate_Dungeon_Aberration_Level35|Blue Dungeon Crate
+SupplyCrate_Dungeon_Aberration_Level50|Purple Dungeon Crate
+SupplyCrate_Dungeon_Aberration_Level65|Yellow Dungeon Crate
+SupplyCrate_Dungeon_Aberration_Level80|Red Dungeon Crate
+SupplyCrate_IceCaveTier1|Ice Cave Loot Crate blue
+SupplyCrate_IceCaveTier2|Ice Cave Loot Crate yellow
+SupplyCrate_IceCaveTier3|Ice Cave Loot Crate red
+SupplyCrate_Level03|White Beacon
+SupplyCrate_Level03_Double|White Beacon (Double items)
+SupplyCrate_Level03_Double_ScorchedEarth|White Beacon (Double items)
+SupplyCrate_Level03_ScorchedEarth|White Beacon
+SupplyCrate_Level15|Green Beacon
+SupplyCrate_Level15_Double|Green Beacon (Double items)
+SupplyCrate_Level15_Double_ScorchedEarth|Green Beacon (Double items)
+SupplyCrate_Level15_ScorchedEarth|Green Beacon
+SupplyCrate_Level25|Blue Beacon
+SupplyCrate_Level25_Double|Blue Beacon (Double items)
+SupplyCrate_Level30_Double_ScorchedEarth|Blue Beacon (Double items)
+SupplyCrate_Level30_ScorchedEarth|Blue Beacon
+SupplyCrate_Level35|Purple Beacon
+SupplyCrate_Level35_Double|Purple Beacon (Double items)
+SupplyCrate_Level45|Yellow Beacon
+SupplyCrate_Level45_Double|Yellow Beacon (Double items)
+SupplyCrate_Level45_Double_ScorchedEarth|Purple Beacon (Double items)
+SupplyCrate_Level45_LostIsland|Yellow Beacon
+SupplyCrate_Level45_ScorchedEarth|Purple Beacon
+SupplyCrate_Level55_Double_ScorchedEarth|Yellow Beacon (Double items)
+SupplyCrate_Level55_ScorchedEarth|Yellow Beacon
+SupplyCrate_Level60|Red Beacon
+SupplyCrate_Level60_Double|Red Beacon (Double items)
+SupplyCrate_Level60_LostIsland|Red Beacon
+SupplyCrate_Level70_Double_ScorchedEarth|Red Beacon (Double items)
+SupplyCrate_Level70_ScorchedEarth|Red Beacon
+SupplyCrate_LostLootChest_Cave_T1|Blue Cave Drop
+SupplyCrate_LostLootChest_Cave_T2|Yellow Cave Drop
+SupplyCrate_LostLootChest_Cave_T3|Red Cave Drop
+SupplyCrate_OceanInstant|Deep Sea Loot Crate
+SupplyCrate_SwampCaveTier1|Swamp Cave Loot Crate blue
+SupplyCrate_SwampCaveTier2|Swamp Cave Loot Crate yellow
+SupplyCrate_SwampCaveTier3|Swamp Cave Loot Crate red
+SupplyCrate_UnderwaterCaveTier1|Underwater Caves Loot Crate blue
+SupplyCrate_UnderwaterCaveTier2|Underwater Caves Loot Crate yellow
+SupplyCrate_UnderwaterCaveTier3|Underwater Caves Loot Crate red
+SupplyCreate_OceanInstant_High|Desert Loot Crate
+Val_SupplyCrate_Level35|Purple Beacon
+Val_SupplyCrate_Level35_Double|Purple Beacon (Double items)
+Val_SupplyCrate_Level45|Yellow Beacon
+Val_SupplyCrate_Level45_Double|Yellow Beacon (Double items)
+Val_SupplyCrate_Level60|Red Beacon
+Val_SupplyCrate_Level60_Double|Red Beacon (Double items)

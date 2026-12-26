@@ -51,7 +51,7 @@ impl IniFile {
             Self::Game => "Game.ini",
         }
     }
-    fn section(self) -> &'static str {
+    pub fn section(self) -> &'static str {
         match self {
             Self::User => "ServerSettings",
             Self::Game => "/script/shootergame.shootergamemode",
@@ -95,13 +95,15 @@ pub struct Setting {
 pub static SETTINGS: LazyLock<Vec<Setting>> =
     LazyLock::new(|| serde_json::from_str(include_str!("catalog.json")).unwrap_or_default());
 
-/// Per-level stat multipliers are arrays: `Prefix[0]` to `Prefix[11]`.
-pub const STAT_PREFIXES: [&str; 5] = [
+/// Numbers for each stat are arrays: `Prefix[0]` to `Prefix[11]`.
+pub const STAT_PREFIXES: [&str; 7] = [
     "PerLevelStatsMultiplier_Player",
     "PerLevelStatsMultiplier_DinoTamed",
     "PerLevelStatsMultiplier_DinoTamed_Add",
     "PerLevelStatsMultiplier_DinoTamed_Affinity",
     "PerLevelStatsMultiplier_DinoWild",
+    "PlayerBaseStatMultipliers",
+    "ItemStatClamps",
 ];
 pub const STATS: usize = 12;
 

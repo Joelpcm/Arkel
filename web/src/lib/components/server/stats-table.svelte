@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { Input } from '$lib/components/ui/input';
+	import Number from '$lib/components/rules/number.svelte';
+	import ToggleRow from '$lib/components/toggle-row.svelte';
 	import { t, type Key } from '$lib/i18n';
+	import { isTrue } from '$lib/rules';
 	import { type Values } from '$lib/presets';
 
 	let {
@@ -10,12 +13,28 @@
 	}: { values: Values; disabled: boolean; onchange: (key: string, value: string) => void } =
 		$props();
 
-	const GROUPS = ['Player', 'DinoTamed', 'DinoTamed_Add', 'DinoTamed_Affinity', 'DinoWild'];
-	const keyOf = (group: string, index: number) => `PerLevelStatsMultiplier_${group}[${index}]`;
+	const GROUPS = ['Base', 'Player', 'DinoTamed', 'DinoTamed_Add', 'DinoTamed_Affinity', 'DinoWild'];
+	const keyOf = (group: string, index: number) =>
+		group === 'Base'
+			? `PlayerBaseStatMultipliers[${index}]`
+			: `PerLevelStatsMultiplier_${group}[${index}]`;
+	/** What the game uses for tamed creatures when it is empty. */
+	const NORMAL: Record<string, string> = {
+		'DinoTamed[0]': '0.2',
+		'DinoTamed[8]': '0.17',
+		'DinoTamed_Add[0]': '0.14',
+		'DinoTamed_Add[8]': '0.14',
+		'DinoTamed_Affinity[0]': '0.44',
+		'DinoTamed_Affinity[8]': '0.44'
+	};
+	/** Stats whose starting value the game does not let raise. */
+	const FIXED = [6, 8, 9, 10, 11];
+	/** Item stats, in the order of the game. */
+	const CLAMPS = 8;
 </script>
 
 <div class="overflow-x-auto">
-	<table class="w-full min-w-2xl text-sm">
+	<table class="w-full min-w-3xl text-sm">
 		<thead>
 			<tr class="border-b text-left text-xs text-muted-foreground">
 				<th class="sticky left-0 bg-card py-2 pr-4 font-medium"></th>
@@ -39,8 +58,8 @@
 								min="0"
 								class="h-8 w-full min-w-20"
 								value={values[key] ?? ''}
-								placeholder="1"
-								{disabled}
+								placeholder={NORMAL[`${group}[${index}]`] ?? '1'}
+								disabled={disabled || (group === 'Base' && FIXED.includes(index))}
 								aria-label="{t(`stat.${index}` as Key)}, {t(`stats.${group}` as Key)}"
 								oninput={(event) => onchange(key, event.currentTarget.value)}
 							/>
@@ -50,4 +69,35 @@
 			{/each}
 		</tbody>
 	</table>
+</div>
+<p class="mt-3 text-xs text-muted-foreground">{t('stats.zero')}</p>
+
+<div class="mt-8 space-y-3">
+	<div>
+		<h3 class="text-sm font-medium">{t('clamps.title')}</h3>
+		<p class="mt-1 text-xs text-muted-foreground">{t('clamps.text')}</p>
+	</div>
+	<ToggleRow
+		label={t('clamps.on')}
+		help={t('clamps.on_help')}
+		{disabled}
+		bind:checked={
+			() => isTrue(values.ClampItemStats ?? ''),
+			(on) => onchange('ClampItemStats', on ? 'True' : '')
+		}
+	/>
+	<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+		{#each { length: CLAMPS }, index}
+			<Number
+				class="w-full"
+				label={t(`clamp.${index}` as Key)}
+				step="1"
+				max={65535}
+				placeholder={t('clamps.none')}
+				value={values[`ItemStatClamps[${index}]`] ?? ''}
+				{disabled}
+				onchange={(value) => onchange(`ItemStatClamps[${index}]`, value)}
+			/>
+		{/each}
+	</div>
 </div>

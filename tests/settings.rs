@@ -51,3 +51,36 @@ async fn files_keep_what_the_panel_does_not_know() {
     assert_eq!(client.call(Method::GET, &format!("/servers/{id}/files/other"), Value::Null).await.0, 400);
     assert_eq!(client.get(&format!("{user}?live=true")).await.0, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn lists_are_edited_without_touching_the_rest() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let id =
+        client.post("/servers", json!({ "name": "A", "map": "TheIsland", "max_players": 5 })).await.1["id"].clone();
+    let base = format!("/servers/{}", id.as_str().unwrap());
+    let file = format!("{base}/files/game");
+    let (_, before) = client.get(&file).await;
+    let mine =
+        "[/script/shootergame.shootergamemode]\n; nota\nNPCReplacements=(FromClassName=\"A_C\",ToClassName=\"\")\n";
+    let edit = json!({ "content": mine, "revision": before["revision"] });
+    assert_eq!(client.call(Method::PUT, &file, edit).await.0, StatusCode::OK);
+
+    let rules = format!("{base}/rules");
+    let old = json!(["(FromClassName=\"A_C\",ToClassName=\"\")"]);
+    assert_eq!(client.get(&rules).await.1, json!({ "NPCReplacements": old }));
+    let engrams = json!(["(EngramClassName=\"EngramEntry_Bow_C\",EngramHidden=True)", "(EngramClassName=\"B_C\")"]);
+    let (status, now) = client.call(Method::PATCH, &rules, json!({ "OverrideNamedEngramEntries": engrams })).await;
+    assert_eq!(
+        (status, now),
+        (StatusCode::OK, json!({ "NPCReplacements": old, "OverrideNamedEngramEntries": engrams }))
+    );
+    assert!(client.get(&file).await.1["content"].as_str().unwrap().starts_with(mine));
+    client.call(Method::PATCH, &rules, json!({ "NPCReplacements": [] })).await;
+    assert!(!client.get(&file).await.1["content"].as_str().unwrap().contains("NPCReplacements"));
+
+    let wrong = client.call(Method::PATCH, &rules, json!({ "ServerAdminPassword": ["x"] })).await;
+    assert_eq!(code(&wrong), "unknown_setting");
+    // Nothing to choose from until the game is installed.
+    assert_eq!(client.get(&format!("{base}/classes")).await.1, json!({}));
+}
