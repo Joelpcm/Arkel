@@ -1,0 +1,189 @@
+//! The shared installation of the game and its runtime image.
+
+use crate::{
+    app::App,
+    engine::Mount,
+    error::{Error, Result},
+    files,
+    live::Event,
+    ops::{self, Operation, Progress},
+};
+use serde::Serialize;
+use tokio::sync::OwnedRwLockReadGuard;
+
+/// Folders of the installation where each server mounts its own.
+pub const MOUNT_POINTS: [&str; 2] = ["ShooterGame/Saved", "ShooterGame/Binaries/Win64/ShooterGame"];
+const EXECUTABLE: &str = "ShooterGame/Binaries/Win64/ArkAscendedServer.exe";
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Game {
+    pub installed: bool,
+    pub build: Option<String>,
+    /// Newest build seen on Steam.
+    pub latest: Option<String>,
+    pub checked_at: Option<i64>,
+    pub engine: Option<String>,
+    pub disk_free: u64,
+    pub memory_total: u64,
+    pub memory_free: u64,
+}
+
+fn manifest(app: &App) -> Option<String> {
+    std::fs::read_to_string(app.config.data_dir.join("server/steamapps/appmanifest_2430930.acf")).ok()
+}
+
+fn quoted(text: &str, key: &str) -> Option<String> {
+    let mut parts = text.split('"').skip(1).step_by(2);
+    parts.find(|part| *part == key)?;
+    parts.next().map(str::to_owned)
+}
+
+pub fn build(app: &App) -> Option<String> {
+    quoted(&manifest(app)?, "buildid")
+}
+
+/// Installed completely: SteamCMD's flags are 4 when nothing is pending.
+pub fn installed(app: &App) -> bool {
+    files::exists(&app.config.data_dir.join("server").join(EXECUTABLE))
+        && manifest(app).and_then(|text| quoted(&text, "StateFlags")).as_deref() == Some("4")
+}
+
+fn memory() -> (u64, u64) {
+    let text = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    let read = |name: &str| {
+        text.lines()
+            .find_map(|line| line.strip_prefix(name)?.trim().trim_end_matches(" kB").parse::<u64>().ok())
+            .unwrap_or(0)
+            * 1024
+    };
+    (read("MemTotal:"), read("MemAvailable:"))
+}
+
+pub fn disk_free(app: &App) -> u64 {
+    rustix::fs::statvfs(&app.config.data_dir).map_or(0, |stats| stats.f_bavail * stats.f_frsize)
+}
+
+pub async fn status(app: &App) -> Result<Game> {
+    let (memory_total, memory_free) = memory();
+    Ok(Game {
+        installed: installed(app),
+        build: build(app),
+        latest: app.db.setting("game.latest")?,
+        checked_at: app.db.setting("game.checked_at")?.and_then(|at| at.parse().ok()),
+        engine: app.engine.ping().await.ok(),
+        disk_free: disk_free(app),
+        memory_total,
+        memory_free,
+    })
+}
+
+pub async fn announce(app: &App) {
+    if let Ok(game) = status(app).await {
+        app.live.send(Event::Game(game));
+    }
+}
+
+/// Percentage in SteamCMD's "Update state (0x61) downloading, progress: 13.58 (…".
+fn percent(line: &str) -> Option<(bool, f64)> {
+    let (state, rest) = line.split_once("progress: ")?;
+    let value = rest.split([' ', '(']).next()?.parse().ok()?;
+    Some((state.contains("download"), value))
+}
+
+/// Download the runtime image if it is missing.
+pub async fn ensure_image(app: &App, progress: &Progress) -> Result<()> {
+    if !app.engine.has_image().await? {
+        progress.step("image");
+        app.engine.pull_image(&|_| {}).await?;
+    }
+    Ok(())
+}
+
+/// Install or update. The caller holds the write side of `app.game_lock`.
+pub async fn install(app: &App, progress: &Progress, validate: bool) -> Result<()> {
+    ensure_image(app, progress).await?;
+    let fresh = !installed(app);
+    if fresh && disk_free(app) < app.config.install_space {
+        return Err(Error::conflict("no_space", "At least 20 GB of free disk space are needed to install the game"));
+    }
+    files::shared_dir(app, "server")?;
+    progress.step("download");
+    let mount = Mount { source: "server".into(), target: "/ark/server", read_only: false };
+    let args: &[&str] = if validate { &["install", "validate"] } else { &["install"] };
+    let (mut last, mut errors) = ((true, -1), Vec::new());
+    let mut line = |text: &str| {
+        if let Some((downloading, value)) = percent(text) {
+            // SteamCMD prints several lines per second; whole numbers are enough.
+            if last != (downloading, value as i64) {
+                if last.0 != downloading {
+                    progress.step(if downloading { "download" } else { "verify" });
+                }
+                last = (downloading, value as i64);
+                progress.percent(value);
+            }
+        } else if text.to_lowercase().contains("error") {
+            errors.push(text.to_owned());
+        }
+    };
+    let code = app.engine.job("install", args, &[mount], &mut line).await?;
+    if code != 0 || !installed(app) {
+        let detail = errors.pop().unwrap_or_else(|| format!("exit code {code}"));
+        return Err(Error::engine(format!("SteamCMD could not install the game: {detail}")));
+    }
+    // The installation is mounted read-only, so these must exist beforehand.
+    for path in ["ShooterGame/Binaries/Win64", "ShooterGame"].iter().chain(&MOUNT_POINTS) {
+        files::shared_dir(app, format!("server/{path}"))?;
+    }
+    announce(app).await;
+    Ok(())
+}
+
+/// Make sure the game is there, waiting for whoever is installing it. While
+/// the guard lives nobody can change the files.
+pub async fn ensure(app: &App, progress: &Progress) -> Result<OwnedRwLockReadGuard<()>> {
+    loop {
+        if let Ok(guard) = app.game_lock.clone().try_read_owned()
+            && installed(app)
+        {
+            return Ok(guard);
+        }
+        progress.step("wait_game");
+        let _guard = app.game_lock.write().await;
+        if !installed(app) {
+            install(app, progress, false).await?;
+        }
+    }
+}
+
+/// Install without creating a server, or repair the files.
+pub fn start_install(app: &App) -> Result<Operation> {
+    let owned = app.clone();
+    ops::start(app, "install", None, |progress| async move {
+        let guard = owned.game_lock.write().await;
+        for server in crate::servers::list(&owned)? {
+            if owned.engine.inspect_server(&server.id).await?.is_some_and(|state| state.running) {
+                return Err(Error::conflict("servers_running", "Stop every server first"));
+            }
+        }
+        let result = install(&owned, &progress, true).await;
+        drop(guard);
+        result
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn steamcmd_output() {
+        assert_eq!(percent(" Update state (0x61) downloading, progress: 13.58 (1 / 9)"), Some((true, 13.58)));
+        assert_eq!(percent(" Update state (0x5) verifying install, progress: 7.10 (1 / 9)"), Some((false, 7.10)));
+        assert_eq!(percent("Success! App '2430930' fully installed."), None);
+        let text =
+            "\"AppState\"\n{\n\t\"appid\"\t\t\"2430930\"\n\t\"StateFlags\"\t\t\"4\"\n\t\"buildid\"\t\t\"276\"\n}";
+        assert_eq!(quoted(text, "buildid").as_deref(), Some("276"));
+        assert_eq!(quoted(text, "StateFlags").as_deref(), Some("4"));
+        assert_eq!(quoted(text, "nothing"), None);
+    }
+}

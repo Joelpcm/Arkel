@@ -1,5 +1,5 @@
-use arkel::{api, app, config::Config};
-use std::net::SocketAddr;
+use arkel::{api, app, config::Config, engine::Podman, monitor};
+use std::{net::SocketAddr, sync::Arc};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -16,7 +16,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let config = Config::from_env()?;
     let listen = config.listen;
-    let app = app::build(config)?;
+    let app = app::build(config.clone(), Arc::new(Podman::connect(&config)?))?;
+    tokio::spawn(monitor::run(app.clone()));
     if let Some(code) = app.setup_code.lock().as_deref() {
         tracing::info!("first start: open the panel and use this setup code: {code}");
     }

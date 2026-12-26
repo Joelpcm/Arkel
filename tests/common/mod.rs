@@ -1,20 +1,26 @@
-//! Runs the whole panel on a free port with a temporary data directory.
+//! Runs the whole panel on a free port with a temporary data directory and a
+//! container engine that only exists in memory.
 #![allow(dead_code)]
+
+pub mod engine;
 
 use arkel::{
     api,
     app::{self, App},
     config::{Config, NetworkMode},
+    monitor,
 };
+use engine::FakeEngine;
 use reqwest::{Method, StatusCode, header};
 use serde_json::{Value, json};
-use std::net::SocketAddr;
+use std::{net::SocketAddr, sync::Arc};
 use tempfile::TempDir;
 
 pub struct Panel {
     pub app: App,
     pub url: String,
     pub dir: TempDir,
+    pub engine: Arc<FakeEngine>,
 }
 
 pub fn config(dir: &TempDir) -> Config {
@@ -27,17 +33,21 @@ pub fn config(dir: &TempDir) -> Config {
         network: NetworkMode::Host,
         secure_cookies: false,
         trust_proxy: false,
+        game_user: None,
+        install_space: 0,
     }
 }
 
 pub async fn panel() -> Panel {
     let dir = tempfile::tempdir().unwrap();
-    let app = app::build(config(&dir)).unwrap();
+    let engine = Arc::new(FakeEngine::new(dir.path()).await);
+    let app = app::build(config(&dir), engine.clone()).unwrap();
+    tokio::spawn(monitor::run(app.clone()));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let router = api::router(app.clone()).into_make_service_with_connect_info::<SocketAddr>();
     tokio::spawn(async move { axum::serve(listener, router).await });
-    Panel { app, url, dir }
+    Panel { app, url, dir, engine }
 }
 
 pub const PASSWORD: &str = "a long password";

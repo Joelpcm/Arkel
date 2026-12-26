@@ -1,0 +1,248 @@
+//! Watches the containers: state, log, usage, players and crashes.
+
+use crate::{
+    app::App,
+    db::now,
+    engine::ContainerState,
+    error::Result,
+    game,
+    live::{Event, Failure, Phase},
+    rcon,
+    servers::{self, Server},
+};
+use futures_util::{StreamExt, future::join_all};
+use std::time::Duration;
+
+const TURN: Duration = Duration::from_secs(3);
+const PLAYERS_EVERY: i64 = 30;
+/// More crashes than this within the window and the panel gives up.
+const MAX_CRASHES: usize = 3;
+const CRASH_WINDOW: i64 = 600;
+/// Enough to include the start of any normal boot.
+const LOG_TAIL: u32 = 3000;
+
+pub async fn run(app: App) {
+    let mut engine_up = None;
+    let mut turn = 0_u32;
+    loop {
+        let up = app.engine.ping().await.is_ok();
+        if engine_up != Some(up) {
+            if up {
+                tracing::info!("connected to Podman");
+            } else {
+                tracing::error!("Podman does not answer at {}", app.config.podman_socket);
+            }
+        }
+        if engine_up != Some(up) || turn.is_multiple_of(20) {
+            game::announce(&app).await;
+        }
+        engine_up = Some(up);
+        turn = turn.wrapping_add(1);
+        if up {
+            match servers::list(&app) {
+                Ok(list) => {
+                    join_all(list.iter().map(|server| look(&app, server))).await;
+                }
+                Err(error) => tracing::error!("monitor: {error}"),
+            }
+        }
+        tokio::select! {
+            _ = tokio::time::sleep(TURN) => {}
+            _ = app.live.woken() => {}
+        }
+    }
+}
+
+/// One look at one server.
+pub async fn look(app: &App, server: &Server) {
+    if let Err(error) = update(app, server).await {
+        tracing::warn!(server = server.id, "monitor: {error}");
+    }
+    // It may have been edited or deleted meanwhile.
+    if let Ok(server) = servers::get(app, &server.id) {
+        servers::announce(app, &server);
+    }
+}
+
+async fn update(app: &App, server: &Server) -> Result<()> {
+    let id = &server.id;
+    let epoch = app.live.with(id, |live| live.epoch);
+    let state = app.engine.inspect_server(id).await?;
+    let stale = || app.live.with(id, |live| live.epoch != epoch);
+    if let Some(state) = state.clone().filter(|state| state.running) {
+        return if stale() { Ok(()) } else { running(app, server, state).await };
+    }
+    // Read again now: a stop asked for meanwhile is not a crash. The operation
+    // in course decides what a stopped container means.
+    let server = servers::get(app, id)?;
+    if app.ops.busy(Some(id)) || stale() { Ok(()) } else { stopped(app, &server, state) }
+}
+
+async fn running(app: &App, server: &Server, state: ContainerState) -> Result<()> {
+    let id = &server.id;
+    let follow = app.live.with(id, |live| {
+        if live.started_at != state.started_at {
+            // The log follower may already have seen it start.
+            if live.started_at != 0 {
+                live.begin(state.started_at);
+            }
+            live.started_at = state.started_at;
+        }
+        live.seen = true;
+        live.failure = None;
+        live.fingerprint = state.fingerprint;
+        if live.phase != Phase::Stopping {
+            live.phase = if live.ready_at.is_some() { Phase::Running } else { Phase::Starting };
+        }
+        !std::mem::replace(&mut live.following, true)
+    });
+    if follow {
+        tokio::spawn(follow_log(app.clone(), id.clone()));
+    }
+    let (ready, whole, players_at) =
+        app.live.with(id, |live| (live.ready_at.is_some(), live.complete_log, live.players_at));
+    let usage = app.engine.usage(id);
+    let players = async {
+        // When the panel connects to a map that started long ago, the line
+        // that says it is ready may be gone; RCON tells instead.
+        let unknown = !ready && !whole && now() - state.started_at > 60;
+        if (ready || unknown) && now() - players_at >= PLAYERS_EVERY {
+            Some(servers::rcon_command(app, server, "ListPlayers", Duration::from_secs(5)).await)
+        } else {
+            None
+        }
+    };
+    let (usage, players) = tokio::join!(usage, players);
+    app.live.with(id, |live| {
+        live.usage = usage.ok();
+        if let Some(answer) = players {
+            live.players_at = now();
+            // A busy map can miss one question; keep the last answer.
+            if let Ok(text) = answer {
+                live.players = rcon::parse_players(&text);
+                live.ready_at.get_or_insert(state.started_at);
+            }
+        }
+    });
+    Ok(())
+}
+
+fn stopped(app: &App, server: &Server, state: Option<ContainerState>) -> Result<()> {
+    let id = &server.id;
+    if !server.desired {
+        app.live.with(id, |live| {
+            if live.failure.is_none() {
+                live.phase = Phase::Stopped;
+            }
+        });
+        return Ok(());
+    }
+    let first_look = app.live.with(id, |live| !std::mem::replace(&mut live.seen, true));
+    if first_look {
+        // It was running when the panel or the machine stopped.
+        if server.config.auto_start {
+            tracing::info!(server = id, "starting again: it was running before");
+            servers::start(app, id, "recover")?;
+        } else {
+            servers::set_desired(app, id, false)?;
+        }
+        return Ok(());
+    }
+
+    let retry_at = app.live.with(id, |live| live.failure.as_ref().map(|failure| failure.retry_at));
+    match retry_at {
+        // Already noted, waiting for its turn.
+        Some(Some(at)) if at > now() => {}
+        Some(Some(_)) => {
+            // Forget the date first: if starting fails it counts as a crash.
+            app.live.with(id, |live| live.failure = None);
+            servers::start(app, id, "recover")?;
+        }
+        Some(None) => {}
+        None => crashed(app, server, state.unwrap_or_default())?,
+    }
+    Ok(())
+}
+
+fn crashed(app: &App, server: &Server, state: ContainerState) -> Result<()> {
+    let id = &server.id;
+    let failure = app.live.with(id, |live| {
+        live.crashes.retain(|at| now() - at < CRASH_WINDOW);
+        live.crashes.push(now());
+        let count = live.crashes.len();
+        let again = server.config.auto_restart && count <= MAX_CRASHES;
+        let failure = Failure {
+            reason: match state.exit_code {
+                _ if state.out_of_memory => "out_of_memory",
+                3 => "not_installed",
+                _ => "ended",
+            },
+            exit_code: state.exit_code,
+            at: now(),
+            // 10, 30 and 90 seconds.
+            retry_at: again.then(|| now() + 10 * 3_i64.pow(count as u32 - 1)),
+        };
+        live.phase = Phase::Crashed;
+        live.failure = Some(failure.clone());
+        failure
+    });
+    tracing::warn!(server = id, code = failure.exit_code, "the map stopped by itself: {}", failure.reason);
+    if failure.retry_at.is_none() {
+        servers::set_desired(app, id, false)?;
+    }
+    Ok(())
+}
+
+async fn follow_log(app: App, id: String) {
+    app.live.with(&id, |live| live.log.clear());
+    match app.engine.follow_logs(&id, LOG_TAIL).await {
+        Ok(mut lines) => {
+            while let Some(text) = lines.next().await {
+                read_line(&app, &id, text);
+            }
+        }
+        Err(error) => tracing::warn!(server = id, "log: {error}"),
+    }
+    app.live.with(&id, |live| live.following = false);
+    app.live.wake();
+}
+
+fn read_line(app: &App, id: &str, text: String) {
+    let mut turn = false;
+    let line = app.live.with(id, |live| {
+        if text == "[arkel] starting" {
+            live.complete_log = true;
+        } else if text.contains("is now advertising for join") {
+            live.ready_at = Some(line_time(&text));
+            live.players_at = 0;
+            turn = true;
+        } else if text.contains("World Save Complete") {
+            live.saved_at = Some(line_time(&text));
+        } else if let Some((_, version)) = text.split_once("ARK Version: ") {
+            live.version = Some(version.trim().to_owned());
+        }
+        live.push_line(text)
+    });
+    app.live.send(Event::Log { server: id.to_owned(), line });
+    if turn {
+        app.live.wake();
+    }
+}
+
+/// The game starts its lines with the UTC time: `[2026.12.26-04.15.42:297]`.
+fn line_time(line: &str) -> i64 {
+    line.get(1..20)
+        .and_then(|text| chrono::NaiveDateTime::parse_from_str(text, "%Y.%m.%d-%H.%M.%S").ok())
+        .map_or_else(now, |time| time.and_utc().timestamp())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn times_come_from_the_line() {
+        assert_eq!(line_time("[2026.12.26-04.15.42:297][216]Server has completed"), 1_798_258_542);
+        assert!((line_time("ñ nothing") - now()).abs() <= 1);
+    }
+}
