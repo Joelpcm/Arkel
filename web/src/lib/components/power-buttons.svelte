@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { EllipsisVertical, Play, RotateCw, Skull, Square, Trash2 } from '@lucide/svelte';
+	import { EllipsisVertical, Play, RotateCw, Skull, Sprout, Square, Trash2 } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { api } from '$lib/api/client';
 	import type { Server } from '$lib/api/types';
@@ -42,6 +42,15 @@
 		if (yes) await send('kill');
 	}
 
+	async function wipe() {
+		const yes = await confirm({
+			title: t('power.wipe_title'),
+			text: t('power.wipe_text'),
+			action: t('power.wipe')
+		});
+		if (yes) await attempt(() => api.post(`${path}/wipe-dinos`), t('power.wiped'));
+	}
+
 	async function remove() {
 		const yes = await confirm({
 			title: t('power.delete_title', { name: server.name }),
@@ -55,6 +64,7 @@
 
 	let size = $derived<'icon' | 'default'>(compact ? 'icon' : 'default');
 	let powers = $derived(can('servers.power', server.id));
+	let commands = $derived(can('console.command', server.id));
 	let deletes = $derived(!compact && can('servers.delete', server.id));
 </script>
 
@@ -94,7 +104,7 @@
 			</Button>
 		{/if}
 	{/if}
-	{#if !compact && (powers || deletes)}
+	{#if !compact && (powers || commands || deletes)}
 		<Menu.Root>
 			<Menu.Trigger>
 				{#snippet child({ props })}
@@ -104,6 +114,11 @@
 				{/snippet}
 			</Menu.Trigger>
 			<Menu.Content align="end">
+				{#if commands}
+					<Menu.Item disabled={server.phase !== 'running'} onclick={wipe}>
+						<Sprout />{t('power.wipe')}
+					</Menu.Item>
+				{/if}
 				{#if powers}
 					<Menu.Item disabled={!up} onclick={kill}><Skull />{t('power.kill')}</Menu.Item>
 				{/if}

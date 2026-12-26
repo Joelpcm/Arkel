@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Trees, TriangleAlert, RotateCw } from '@lucide/svelte';
+	import { PartyPopper, Trees, TriangleAlert, RotateCw } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { can } from '$lib/auth.svelte';
@@ -11,6 +11,7 @@
 	import PowerButtons from '$lib/components/power-buttons.svelte';
 	import Backups from '$lib/components/server/backups.svelte';
 	import Console from '$lib/components/server/console.svelte';
+	import Events from '$lib/components/server/events.svelte';
 	import Mods from '$lib/components/server/mods.svelte';
 	import Options from '$lib/components/server/options.svelte';
 	import Overview from '$lib/components/server/overview.svelte';
@@ -20,7 +21,7 @@
 	import StatusBadge from '$lib/components/status-badge.svelte';
 	import { tick } from 'svelte';
 	import * as Tabs from '$lib/components/ui/tabs';
-	import { t } from '$lib/i18n';
+	import { language, t } from '$lib/i18n';
 	import { live, mapName, running } from '$lib/live.svelte';
 
 	let id = $derived(page.params.id!);
@@ -78,6 +79,17 @@
 			</p>
 		{/if}
 
+		{#if server.events.length > 0}
+			<p
+				class="flex items-center gap-3 rounded-xl border border-teal-500/40 bg-teal-500/10 p-4 text-sm"
+				role="status"
+			>
+				<PartyPopper class="h-5 w-5 shrink-0 text-teal-500" />{t('events.active_now', {
+					names: new Intl.ListFormat(language.current).format(server.events)
+				})}
+			</p>
+		{/if}
+
 		<Tabs.Root
 			value={tab}
 			onValueChange={(value) => goto(`?tab=${value}`, { keepFocus: true, noScroll: true })}
@@ -95,9 +107,12 @@
 							{server}
 						/>{:else if tab === 'console'}<Console {server} />{:else if tab === 'backups'}<Backups
 							{server}
-						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<Tasks
-							{server}
-						/>{:else}<Overview {server} />{/if}
+						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
+							class="space-y-6"
+						>
+							<Tasks {server} />
+							<Events {server} />
+						</div>{:else}<Overview {server} />{/if}
 				{/key}
 			</div>
 		</Tabs.Root>

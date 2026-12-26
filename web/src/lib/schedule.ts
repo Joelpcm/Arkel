@@ -1,10 +1,10 @@
 /**
  * The schedules the interface offers, to and from the cron expressions the
- * panel stores: every few hours, every day, or some days of the week.
+ * panel stores: every few minutes or hours, every day, or some days of the week.
  */
 export interface Schedule {
-	kind: 'hourly' | 'daily' | 'weekly';
-	/** For `hourly`: 1, 2, 3, 4, 6, 8 or 12, so it fits in a day. */
+	kind: 'minutes' | 'hourly' | 'daily' | 'weekly';
+	/** One of `EVERY` for `hourly`, or of `EVERY_MINUTES` for `minutes`. */
 	every: number;
 	hour: number;
 	minute: number;
@@ -12,9 +12,15 @@ export interface Schedule {
 	days: number[];
 }
 
+/** Those that fit in a day, and in an hour. */
 export const EVERY = [1, 2, 3, 4, 6, 8, 12];
+export const EVERY_MINUTES = [5, 10, 15, 20, 30];
+
+/** Monday first; 0 is Sunday. */
+export const DAYS = [1, 2, 3, 4, 5, 6, 0];
 
 export function toCron({ kind, every, hour, minute, days }: Schedule): string {
+	if (kind === 'minutes') return `*/${every} * * * *`;
 	if (kind === 'hourly') return `${minute} ${every === 1 ? '*' : `*/${every}`} * * *`;
 	return `${minute} ${hour} * * ${kind === 'daily' ? '*' : [...days].sort().join(',')}`;
 }
@@ -22,6 +28,8 @@ export function toCron({ kind, every, hour, minute, days }: Schedule): string {
 /** `null` for expressions made by other means. */
 export function fromCron(cron: string): Schedule | null {
 	const base = { every: 6, hour: 5, minute: 0, days: [1] };
+	const minutes = Number(/^\*\/(\d+) \* \* \* \*$/.exec(cron)?.[1]);
+	if (EVERY_MINUTES.includes(minutes)) return { ...base, kind: 'minutes', every: minutes };
 	const hourly = /^(\d+) \*(?:\/(\d+))? \* \* \*$/.exec(cron);
 	if (hourly) {
 		const every = Number(hourly[2] ?? 1);
@@ -43,3 +51,9 @@ export function dayName(day: number, language: string, style: 'long' | 'short' =
 
 export const clockTime = (hour: number, minute: number) =>
 	`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+
+/** Unix time as a `datetime-local` input writes it. */
+export function localInput(at: number): string {
+	const date = new Date(at * 1000);
+	return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
