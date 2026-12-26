@@ -4,7 +4,7 @@ use crate::{
     app::App,
     backup,
     catalog::{self, Files, IniFile},
-    crypto,
+    clusters, crypto,
     db::now,
     engine::{Mount, ServerSpec},
     error::{Error, Result},
@@ -129,6 +129,8 @@ pub struct New {
     pub settings: BTreeMap<String, Option<String>>,
     #[serde(default = "spanish")]
     pub language: String,
+    #[serde(default)]
+    pub cluster: Option<String>,
 }
 
 /// Fields that can be changed later; missing ones stay as they are.
@@ -315,13 +317,16 @@ pub fn create(app: &App, new: New) -> Result<Server> {
         auto_start: new.auto_start,
         auto_restart: new.auto_restart,
         extra_args: Vec::new(),
-        cluster: None,
+        cluster: new.cluster,
         mods: Vec::new(),
         keep_backups: ten(),
         language: new.language,
     };
     config.check()?;
     let admin = if new.admin_password.is_empty() { crypto::new_password() } else { new.admin_password };
+    if let Some(cluster) = &config.cluster {
+        clusters::get(app, cluster)?;
+    }
     check_password(&admin, 8)?;
     if !new.join_password.is_empty() {
         check_password(&new.join_password, 1)?;
@@ -550,7 +555,7 @@ fn arguments(config: &Config) -> Vec<String> {
 fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
     let base = folder(&server.id);
     let clusters = match &server.config.cluster {
-        Some(cluster) => Path::new("clusters").join(cluster),
+        Some(cluster) => clusters::folder(cluster),
         None => base.join("saved/clusters"),
     };
     let mount = |source, target, read_only| Mount { source, target, read_only };

@@ -107,6 +107,9 @@ async fn list(app: Shared, user: User) -> Result<Json<Vec<View>>> {
 
 async fn create(app: Shared, user: User, Body(new): Body<New>) -> Result<(StatusCode, Json<View>)> {
     user.require("servers.create")?;
+    if new.cluster.is_some() {
+        user.require("clusters.edit")?;
+    }
     let server = servers::create(&app, new)?;
     audit(&app.db, Some(&user), "server.create", Some(&server.id), &server.config.name);
     Ok((StatusCode::CREATED, Json(servers::view(&app, &server))))

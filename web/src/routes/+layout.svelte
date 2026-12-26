@@ -9,6 +9,7 @@
 		House,
 		LogOut,
 		Moon,
+		Network,
 		Plus,
 		Server,
 		Settings,
@@ -93,6 +94,9 @@
 							/>
 							{#if can('servers.create')}
 								<NavItem href="/servers/new" icon={Plus} label={t('nav.new_server')} />
+							{/if}
+							{#if live.clusters.length > 0 || can('clusters.edit')}
+								<NavItem href="/clusters" icon={Network} label={t('nav.clusters')} />
 							{/if}
 							{#if can('settings.manage')}
 								<NavItem href="/settings" icon={Settings} label={t('nav.settings')} />

@@ -550,5 +550,45 @@ export const es = {
 	'error.bad_webhook': 'Esa dirección no es de un webhook de Discord, o Discord ya no lo reconoce.',
 	'error.no_webhook': 'Guarda primero la dirección del webhook.',
 	'error.discord': 'Discord no responde. Inténtalo dentro de un rato.',
-	'error.bad_language': 'Ese idioma no está disponible.'
+	'error.bad_language': 'Ese idioma no está disponible.',
+
+	'nav.clusters': 'Clústeres',
+	'clusters.title': 'Clústeres',
+	'clusters.subtitle': 'Mapas entre los que se puede viajar',
+	'clusters.one': 'Clúster',
+	'clusters.new': 'Nuevo clúster',
+	'clusters.edit': 'Editar',
+	'clusters.none': 'Todavía no hay clústeres',
+	'clusters.none_text':
+		'Junta varios mapas en un clúster y los jugadores podrán llevar de uno a otro su personaje, sus objetos y sus dinos.',
+	'clusters.name': 'Nombre',
+	'clusters.name_help': 'Solo se ve en el panel.',
+	'clusters.members': 'Mapas del clúster',
+	'clusters.members_help':
+		'Cada mapa puede estar en un solo clúster. Los que estén en marcha entran o salen al reiniciarse.',
+	'clusters.other': 'Ahora está en «{name}»',
+	'clusters.empty': 'Sin mapas',
+	'clusters.waiting': 'En tránsito: {size}',
+	'clusters.waiting_help':
+		'Lo que los jugadores han subido en un mapa y aún no han recogido en otro.',
+	'clusters.start_all': 'Arrancar todos',
+	'clusters.stop_all': 'Parar todos',
+	'clusters.restart_all': 'Reiniciar todos',
+	'clusters.stop_title': '¿Parar los mapas de {name}?',
+	'clusters.restart_title': '¿Reiniciar los mapas de {name}?',
+	'clusters.memory': 'Puede que no quepan todos: cada mapa usa unos 11 GB y hay {free} libres.',
+	'clusters.delete': 'Borrar clúster',
+	'clusters.delete_title': '¿Borrar el clúster {name}?',
+	'clusters.delete_text':
+		'Los servidores y sus mundos no se borran, pero se pierde lo que los jugadores hayan subido y no hayan recogido. Los mapas tienen que estar parados.',
+	'clusters.rules': 'Qué se puede llevar',
+	'clusters.rules_help':
+		'Se aplica a todos los mapas del clúster. Los que estén en marcha lo harán al reiniciarse.',
+	'clusters.survivors': 'Personajes',
+	'clusters.items': 'Objetos',
+	'clusters.dinos': 'Dinos',
+	'clusters.mixed': 'No todos los mapas tienen lo mismo',
+	'clusters.pick_help': 'Para viajar entre este mapa y los demás del clúster.',
+	'clusters.none_picked': 'Ninguno',
+	'error.name_taken': 'Ya hay otro con ese nombre.'
 };

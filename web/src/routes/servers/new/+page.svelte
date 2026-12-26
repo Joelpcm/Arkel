@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { api } from '$lib/api/client';
 	import type { Catalog, Server } from '$lib/api/types';
+	import { can } from '$lib/auth.svelte';
 	import Field from '$lib/components/field.svelte';
 	import Page from '$lib/components/page.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
@@ -30,6 +31,7 @@
 	let map = $state('TheIsland');
 	let name = $state('');
 	let joinPassword = $state('');
+	let cluster = $state('');
 	let adminPassword = $state('');
 	let players = $state('20');
 	let memory = $state('0');
@@ -83,6 +85,7 @@
 				auto_start: autoStart,
 				auto_restart: autoRestart,
 				language: language.current,
+				cluster: cluster || null,
 				settings: values
 			});
 			if (startNow) await attempt(() => api.post(`/servers/${server.id}/start`));
@@ -165,6 +168,18 @@
 								placeholder={mapName(map)}
 							/>
 						</Field>
+						{#if live.clusters.length > 0 && can('clusters.edit')}
+							<Field id="cluster" label={t('clusters.one')} help={t('clusters.pick_help')}>
+								<Pick
+									id="cluster"
+									bind:value={cluster}
+									options={[
+										{ value: '', label: t('clusters.none_picked') },
+										...live.clusters.map(({ id, name }) => ({ value: id, label: name }))
+									]}
+								/>
+							</Field>
+						{/if}
 						<Field id="players" label={t('options.max_players')}>
 							<Pick id="players" bind:value={players} options={playerOptions(Number(players))} />
 						</Field>
