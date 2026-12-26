@@ -1,0 +1,31 @@
+# Build outputs
+/target
+node_modules/
+/web/build/
+/web/.svelte-kit/
+/test-results/
+/playwright-report/
+
+# Runtime data, saves and secrets: never commit
+/data/
+/dev-data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.ark
+*.arkprofile
+*.arktribe
+*.arktributetribe
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_*
+*_deploy*
+
+.DS_Store
+.vscode/
+.idea/
+*.log
