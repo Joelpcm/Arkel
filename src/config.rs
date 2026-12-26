@@ -1,0 +1,66 @@
+//! Settings that come from the environment.
+
+use std::{net::SocketAddr, path::PathBuf};
+
+/// How game containers reach the network.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NetworkMode {
+    /// A private Podman network: only game ports are published.
+    Bridge(String),
+    /// The host's network. Meant for development: RCON listens on the host.
+    Host,
+}
+
+#[derive(Clone, Debug)]
+pub struct Config {
+    pub listen: SocketAddr,
+    pub data_dir: PathBuf,
+    /// `data_dir` as the container engine sees it. They differ when the panel
+    /// itself runs in a container.
+    pub host_data_dir: PathBuf,
+    pub podman_socket: String,
+    pub image: String,
+    pub network: NetworkMode,
+    /// Set when the panel is served over HTTPS, to mark cookies as `Secure`.
+    pub secure_cookies: bool,
+    /// Trust `X-Forwarded-For`, only behind a reverse proxy.
+    pub trust_proxy: bool,
+}
+
+fn var(name: &str) -> Option<String> {
+    std::env::var(name).ok().filter(|v| !v.trim().is_empty())
+}
+
+fn flag(name: &str) -> bool {
+    var(name).is_some_and(|v| matches!(v.to_lowercase().as_str(), "1" | "true" | "yes"))
+}
+
+impl Config {
+    pub fn from_env() -> Result<Self, String> {
+        let data_dir = PathBuf::from(var("ARKEL_DATA_DIR").unwrap_or_else(|| "/data".into()));
+        let listen = var("ARKEL_LISTEN").unwrap_or_else(|| "0.0.0.0:8080".into());
+        let network = match var("ARKEL_NETWORK").as_deref() {
+            Some("host") => NetworkMode::Host,
+            Some(name) => NetworkMode::Bridge(name.to_owned()),
+            None => NetworkMode::Bridge("arkel".into()),
+        };
+        let socket = match var("ARKEL_PODMAN_SOCKET") {
+            Some(socket) => socket,
+            None => match var("XDG_RUNTIME_DIR") {
+                Some(dir) => format!("{dir}/podman/podman.sock"),
+                None => "/run/podman/podman.sock".into(),
+            },
+        };
+        Ok(Self {
+            listen: listen.parse().map_err(|_| format!("ARKEL_LISTEN is not an address: {listen}"))?,
+            host_data_dir: var("ARKEL_HOST_DATA_DIR").map_or_else(|| data_dir.clone(), PathBuf::from),
+            data_dir,
+            podman_socket: socket,
+            image: var("ARKEL_IMAGE")
+                .unwrap_or_else(|| concat!("ghcr.io/joelpcm/arkel-server:", env!("CARGO_PKG_VERSION")).into()),
+            network,
+            secure_cookies: flag("ARKEL_SECURE_COOKIES"),
+            trust_proxy: flag("ARKEL_TRUST_PROXY"),
+        })
+    }
+}

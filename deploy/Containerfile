@@ -1,0 +1,27 @@
+# The panel: one static-ish binary with the interface inside.
+FROM docker.io/library/node:22-trixie-slim AS web
+WORKDIR /src/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
+FROM docker.io/library/rust:1-slim-trixie AS build
+RUN apt-get -o APT::Sandbox::User=root update \
+ && apt-get -o APT::Sandbox::User=root install -y --no-install-recommends gcc libc6-dev cmake make
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+COPY --from=web /src/web/build ./web/build
+RUN cargo build --release --locked && cp target/release/arkel /arkel
+
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get -o APT::Sandbox::User=root update \
+ && apt-get -o APT::Sandbox::User=root install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /arkel /usr/local/bin/arkel
+COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/doc/arkel/
+VOLUME /data
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD ["arkel", "health"]
+ENTRYPOINT ["arkel"]

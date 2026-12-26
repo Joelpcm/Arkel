@@ -1,0 +1,120 @@
+//! SQLite storage and schema migrations.
+
+use crate::error::Result;
+use parking_lot::Mutex;
+use rusqlite::{Connection, OptionalExtension, params};
+use std::{path::Path, sync::Arc};
+
+/// Each entry runs once, in order. Never edit one that has been released.
+const MIGRATIONS: &[&str] = &[
+    // 1: accounts, permissions, audit and settings
+    "
+    CREATE TABLE users (
+        id            TEXT PRIMARY KEY,
+        username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password_hash TEXT NOT NULL,
+        language      TEXT NOT NULL DEFAULT 'es',
+        active        INTEGER NOT NULL DEFAULT 1,
+        created_at    INTEGER NOT NULL,
+        last_login_at INTEGER
+    );
+    CREATE TABLE sessions (
+        token_hash TEXT PRIMARY KEY,
+        user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        client     TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX sessions_user ON sessions(user_id);
+    CREATE TABLE roles (
+        id          TEXT PRIMARY KEY,
+        name        TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        builtin     INTEGER NOT NULL DEFAULT 0,
+        permissions TEXT NOT NULL
+    );
+    CREATE TABLE role_assignments (
+        user_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        role_id   TEXT NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
+        server_id TEXT NOT NULL DEFAULT '',
+        PRIMARY KEY (user_id, role_id, server_id)
+    );
+    CREATE TABLE audit_log (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        at        INTEGER NOT NULL,
+        user_id   TEXT,
+        username  TEXT NOT NULL,
+        action    TEXT NOT NULL,
+        server_id TEXT,
+        detail    TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX audit_at ON audit_log(at);
+    CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    ",
+];
+
+#[derive(Clone)]
+pub struct Db(Arc<Mutex<Connection>>);
+
+pub fn now() -> i64 {
+    chrono::Utc::now().timestamp()
+}
+
+impl Db {
+    pub fn open(path: &Path) -> Result<Self> {
+        Self::prepare(Connection::open(path)?)
+    }
+
+    pub fn in_memory() -> Result<Self> {
+        Self::prepare(Connection::open_in_memory()?)
+    }
+
+    fn prepare(mut conn: Connection) -> Result<Self> {
+        conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;")?;
+        let done: usize = conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? as usize;
+        for (index, sql) in MIGRATIONS.iter().enumerate().skip(done) {
+            let tx = conn.transaction()?;
+            tx.execute_batch(sql)?;
+            tx.pragma_update(None, "user_version", index as i64 + 1)?;
+            tx.commit()?;
+        }
+        Ok(Self(Arc::new(Mutex::new(conn))))
+    }
+
+    /// Run a short query. Everything here is local and small, so it is fine to
+    /// hold the lock without leaving the async thread.
+    pub fn with<T>(&self, run: impl FnOnce(&mut Connection) -> rusqlite::Result<T>) -> Result<T> {
+        Ok(run(&mut self.0.lock())?)
+    }
+
+    pub fn setting(&self, key: &str) -> Result<Option<String>> {
+        self.with(|c| c.query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| r.get(0)).optional())
+    }
+
+    pub fn set_setting(&self, key: &str, value: Option<&str>) -> Result<()> {
+        self.with(|c| match value {
+            Some(value) => c.execute(
+                "INSERT INTO settings (key, value) VALUES (?1, ?2)
+                 ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                params![key, value],
+            ),
+            None => c.execute("DELETE FROM settings WHERE key = ?1", [key]),
+        })?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn migrations_run_once_and_survive_reopening() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("arkel.db");
+        Db::open(&path).unwrap().set_setting("a", Some("1")).unwrap();
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.setting("a").unwrap().as_deref(), Some("1"));
+        db.set_setting("a", None).unwrap();
+        assert_eq!(db.setting("a").unwrap(), None);
+    }
+}
