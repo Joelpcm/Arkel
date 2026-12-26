@@ -37,7 +37,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 28. Bienvenida y normas | Terminada |
 | 29. Ajustes por grupos y fluidez | Terminada |
 | 30. Copias que se hacen solas | Terminada |
-| 31. Actualizar Arkel con un botón | En curso |
+| 31. Actualizar Arkel con un botón | Terminada |
 
 ## Sin verificar
 
@@ -232,7 +232,7 @@ Probado con ASA real: los otros cinco eventos de temporada (Love Ascended, Eggce
 - **Cortes.** Restaurar apunta en `replaced-*/plan` qué va a mover antes de tocar nada; al arrancar, el panel lo deshace si quedó a medias. Una descarga que seguía sola al caer el panel se termina antes de abrir ningún mapa. Una tarea que falla no se repite hasta la siguiente hora.
 - **Disco lleno.** El panel no cierra un mapa que no ha confirmado que guardó. Avisa con 10 GB (se puede cambiar) y otra vez cuando casi no queda nada.
 - **Chat.** Se lee del log. Mientras no se haya visto en él ningún mensaje de un jugador, también se pregunta con `GetChat` cada 5 s si hay alguien conectado: no se sabe si todas las versiones lo escriben. Guarda 30 días o 20 000 mensajes.
-- **Versión nueva.** El repo es privado, así que el panel no puede mirarlo: lo hace un temporizador del usuario con su propio acceso a git y le pasa `CHANGELOG.md` por la entrada de `arkel news`. No instala nada.
+- **Versión nueva.** El repo es privado, así que el panel no puede mirarlo: lo hace un temporizador del usuario con su propio acceso a git y le pasa `CHANGELOG.md` por la entrada de `arkel news`. Desde la fase 31 también la instala, si se pide.
 
 Averías probadas con ASA real: el mapa cortado ocho veces en mitad de un guardado (de 2 ms a 3 s después de empezar) vuelve con el mundo entero, también cuando queda el diario a medias; el panel lo levanta solo y a la cuarta caída en diez minutos deja de insistir. Con el juego simulado: 117 cortes al restaurar, la actualización cortada en cada paso y el disco lleno en cada operación.
 
@@ -264,6 +264,21 @@ Repaso de seguridad: `npm audit` y `cargo audit` sin vulnerabilidades. `cargo au
 - «Antes de actualizar ARK» y «antes de cambiar mods» comparten interruptor.
 - Las copias programadas y las de antes de un cambio se cuentan por separado al borrar las viejas.
 - La elección de la pestaña *Copias* es una tarea normal; «No hacerlas» la deja en pausa.
+
+## Decisiones de la fase 31
+
+- El panel no puede actualizarse desde su contenedor ni debe poder ejecutar nada en la máquina. Deja una palabra (`install` o `check`) en `DATOS/update/request`; `arkel-update.path`, del usuario, arranca `scripts/update.sh`, que hace lo mismo que `git pull && ./install.sh`. El progreso vuelve por `update/state` (una línea por paso) y `update/log`. `src/panel_update.rs` lo lee.
+- `update.sh` toca `state` cada 30 s. Sin noticias en 3 min, la actualización se da por interrumpida; una petición que nadie recoge en 1 min, por no contestada.
+- `install.sh` construye las dos imágenes con la etiqueta `next` y solo las cambia cuando están las dos. Con el panel cerrado guarda la base de datos y las unidades en `update/previous`; si algo falla desde ahí hasta que el panel nuevo contesta tres veces seguidas, vuelve atrás él solo. Vale igual para quien lo ejecuta a mano.
+- `arkel health` es la única orden que el instalador da a un panel que puede ser más viejo: una que no conozca arrancaría un segundo servidor.
+- Nada se actualiza sin pedirlo. Quien instaló una versión sin este botón tiene que ejecutar el instalador una vez más.
+
+Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio de prueba con versiones inventadas y el botón pulsado en el navegador), con un mapa simulado abierto en ella y el mapa real de otra al lado:
+
+- Dos actualizaciones completas, de unos 3 min. El panel dejó de contestar menos de un segundo. El mapa no se cerró, y el real siguió a 30 FPS mientras se compilaba. Hicieron falta unos 2 GB de memoria.
+- Una versión que no compila: sigue la que había. Una que cambia la base de datos y se cae al arrancar: vuelve la de antes en medio minuto, con su base de datos sana.
+- Sin acceso al repositorio, con cambios propios en la carpeta y con la actualización cortada a medias: lo dice, no toca nada y se puede repetir.
+- Sin probar: el botón contra el repositorio de GitHub (aquí el origen era local), y la vuelta atrás cuando también cambia la imagen de los mapas.
 
 ## Más adelante
 

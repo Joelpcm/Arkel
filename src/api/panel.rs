@@ -6,7 +6,7 @@ use crate::{
     auth::{User, audit},
     disk,
     error::{Error, Result},
-    game, mods, news, notify,
+    game, mods, news, notify, panel_update,
     status::{self, Shown},
     update,
 };
@@ -28,6 +28,8 @@ pub fn routes() -> Router<App> {
         .route("/settings/disk", put(set_disk))
         .route("/disk", get(disk_usage))
         .route("/news", get(show_news))
+        .route("/news/log", get(show_update_log))
+        .route("/news/update", post(update_panel))
         .route("/settings/status", put(set_status))
         .route("/settings/status/link", post(renew_link))
         .route("/status/{link}", get(public_status))
@@ -104,6 +106,26 @@ async fn disk_usage(app: Shared, user: User) -> Result<Json<disk::Usage>> {
 async fn show_news(app: Shared, user: User) -> Result<Json<news::News>> {
     user.require("settings.manage")?;
     Ok(Json(news::read(&app)))
+}
+
+async fn show_update_log(app: Shared, user: User) -> Result<Json<String>> {
+    user.require("settings.manage")?;
+    Ok(Json(panel_update::log(&app)?))
+}
+
+#[derive(Deserialize)]
+struct Wanted {
+    want: panel_update::Want,
+}
+
+async fn update_panel(app: Shared, user: User, Body(Wanted { want }): Body<Wanted>) -> Result<StatusCode> {
+    user.require("settings.manage")?;
+    panel_update::ask(&app, want).await?;
+    if want == panel_update::Want::Install {
+        let version = news::latest(&app).unwrap_or_default();
+        audit(&app.db, Some(&user), "settings.update_panel", None, &version);
+    }
+    Ok(StatusCode::ACCEPTED)
 }
 
 async fn test_discord(app: Shared, user: User) -> Result<StatusCode> {

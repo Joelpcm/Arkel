@@ -1,0 +1,10 @@
+# The panel cannot update itself from its container: it leaves a request in
+# its folder, and this starts what attends to it.
+[Unit]
+Description=Update Arkel when its panel asks for it
+
+[Path]
+PathExists=%h/arkel-data/update/request
+
+[Install]
+WantedBy=default.target

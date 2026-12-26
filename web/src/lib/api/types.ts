@@ -86,6 +86,17 @@ export interface PanelVersion {
 	en: string[];
 }
 
+/** The last thing the panel asked its machine for. */
+export interface PanelUpdate {
+	want: 'check' | 'install';
+	status: 'running' | 'done' | 'failed';
+	/** `download`, `build` or `start`; nothing until the machine takes it. */
+	step: string | null;
+	error: string | null;
+	started_at: number;
+	at: number;
+}
+
 /** What is new in Arkel. */
 export interface News {
 	version: string;
@@ -94,6 +105,9 @@ export interface News {
 	checked_at: number | null;
 	/** Folder of the source in the machine. */
 	source: string | null;
+	/** Whether the panel can install them. */
+	updates: boolean;
+	update: PanelUpdate | null;
 	newer: PanelVersion[];
 	older: PanelVersion[];
 }

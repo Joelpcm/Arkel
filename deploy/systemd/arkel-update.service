@@ -1,0 +1,13 @@
+# `install.sh` puts this in ~/.config/systemd/user/ with the folder of the
+# source and yours.
+[Unit]
+Description=Update Arkel
+
+[Service]
+Type=oneshot
+ExecStart=%h/Arkel/scripts/update.sh %h/arkel-data
+TimeoutStartSec=3h
+# It compiles for minutes, next to maps with players in them.
+Nice=15
+IOSchedulingClass=idle
+OOMScoreAdjust=800

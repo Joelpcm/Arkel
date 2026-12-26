@@ -35,6 +35,8 @@ pub struct Config {
     pub backup_dir: Option<PathBuf>,
     /// Folder with the source in the machine, to say how to update.
     pub source_dir: Option<String>,
+    /// The machine installs new versions of the panel when it asks.
+    pub updates: bool,
     /// Where Discord is; only tests change it.
     pub discord: String,
     /// Where CurseForge is; same.
@@ -78,6 +80,7 @@ impl Config {
             install_space: 20 << 30,
             backup_dir: var("ARKEL_BACKUP_DIR").map(PathBuf::from),
             source_dir: var("ARKEL_SOURCE_DIR"),
+            updates: flag("ARKEL_UPDATES"),
             discord: "https://discord.com".into(),
             curseforge: "https://api.curseforge.com".into(),
         })

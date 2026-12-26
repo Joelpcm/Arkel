@@ -1,6 +1,6 @@
 use arkel::{
     api, app, auth, backup, config::Config, copies, crypto, db::Db, engine::Podman, events, mods, monitor, news,
-    notify, panel_backup, tasks, update,
+    notify, panel_backup, panel_update, tasks, update,
 };
 use std::{net::SocketAddr, sync::Arc};
 use tracing_subscriber::EnvFilter;
@@ -32,6 +32,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listen = config.listen;
     let app = app::build(config.clone(), Arc::new(Podman::connect(&config)?))?;
     backup::recover(&app);
+    panel_update::started(&app).map_err(|error| error.to_string())?;
     tokio::spawn(monitor::run(app.clone()));
     tokio::spawn(tasks::run(app.clone()));
     tokio::spawn(update::run(app.clone()));
