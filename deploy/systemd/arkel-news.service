@@ -1,0 +1,8 @@
+# `install.sh` puts this in ~/.config/systemd/user/ with the folder of the source.
+[Unit]
+Description=Tell Arkel about its new versions
+After=network-online.target arkel.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/Arkel/scripts/news.sh

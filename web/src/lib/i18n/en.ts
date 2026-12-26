@@ -1489,5 +1489,19 @@ export const en: Record<keyof typeof es, string> = {
 	'chat.write': 'Write in the chat of the game…',
 	'chat.stopped': 'The server is not running',
 	'chat.send': 'Send',
-	'chat.unread': '{count} unread'
+	'chat.unread': '{count} unread',
+
+	'version.title': 'Arkel version',
+	'version.nav': 'What is new in Arkel',
+	'version.now': 'You have {version}.',
+	'version.new': 'There is a new version: {version}',
+	'version.nav_new': 'New version: {version}',
+	'version.latest': 'It is the latest one. Checked {ago}.',
+	'version.unwatched':
+		'This machine does not look for new versions. Run the installer again from the folder you got with git and it will do it every day.',
+	'version.how': 'How to install it',
+	'version.how_text':
+		'In the machine, as the user that installed Arkel. The maps keep running while the panel is updated.',
+	'version.brings': 'What it brings',
+	'version.history': 'Earlier versions'
 };

@@ -9,7 +9,8 @@
 		label,
 		badge,
 		dot,
-		exact = false
+		exact = false,
+		highlight = false
 	}: {
 		href: string;
 		icon?: Component;
@@ -17,6 +18,8 @@
 		badge?: number;
 		dot?: string;
 		exact?: boolean;
+		/** Something to look at. */
+		highlight?: boolean;
 	} = $props();
 
 	const menu = Sidebar.useSidebar();
@@ -27,7 +30,7 @@
 	<Sidebar.MenuButton isActive={active}>
 		{#snippet child({ props })}
 			<a {href} {...props} title={label} onclick={() => menu.setOpenMobile(false)}>
-				{#if Icon}<Icon />{/if}
+				{#if Icon}<Icon class={highlight ? 'text-teal-600 dark:text-teal-400' : ''} />{/if}
 				{#if dot}<span class="mx-1 h-2 w-2 shrink-0 rounded-full {dot}"></span>{/if}
 				<span class="truncate">{label}</span>
 				{#if badge}

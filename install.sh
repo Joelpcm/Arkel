@@ -15,6 +15,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 
 units="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
 unit="$units/arkel.container"
+news="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 port='' data='' backups='' network='' proxy='' uninstall=''
 
 say() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
@@ -54,7 +55,8 @@ if [ -n "$uninstall" ]; then
     podman stop -t 300 "${maps[@]}" > /dev/null
     podman rm "${maps[@]}" > /dev/null
   fi
-  rm -f "$unit" "$units/arkel.network"
+  systemctl --user disable --now --quiet arkel-news.timer 2> /dev/null || true
+  rm -f "$unit" "$units/arkel.network" "$news"/arkel-news.{service,timer}
   systemctl --user daemon-reload
   podman network rm arkel > /dev/null 2>&1 || true
   podman rmi localhost/arkel:latest localhost/arkel-server:latest > /dev/null 2>&1 || true
@@ -151,6 +153,13 @@ fi
 if [ -n "$backups" ]; then
   sed -i "/^Environment=ARKEL_NETWORK=/a Volume=$backups:/backups\nEnvironment=ARKEL_BACKUP_DIR=/backups" "$unit"
 fi
+# To tell when there is a new version, with your access to the repository.
+if [[ "$PWD" =~ ^/[A-Za-z0-9._/-]+$ ]] && git remote get-url origin > /dev/null 2>&1; then
+  sed -i "/^Environment=ARKEL_NETWORK=/a Environment=ARKEL_SOURCE_DIR=$PWD" "$unit"
+  mkdir -p "$news"
+  sed "s|%h/Arkel|$PWD|" deploy/systemd/arkel-news.service > "$news/arkel-news.service"
+  cp deploy/systemd/arkel-news.timer "$news/"
+fi
 systemctl --user daemon-reload
 since=$(date +%s)
 systemctl --user restart arkel.service || fail "it did not start. See:  journalctl --user -u arkel -n 50"
@@ -166,6 +175,11 @@ for _ in $(seq 30); do
   sleep 1
 done
 podman exec arkel arkel health 2> /dev/null || fail "the panel does not answer. See:  podman logs arkel"
+
+if [ -f "$news/arkel-news.timer" ]; then
+  systemctl --user enable --now --quiet arkel-news.timer
+  scripts/news.sh 2> "$log" || say "Could not look for new versions of Arkel: $(tail -n 1 "$log")"
+fi
 
 # The images that these ones replace.
 podman image prune -f --filter label=arkel.source > /dev/null || true

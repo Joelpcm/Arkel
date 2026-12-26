@@ -1,6 +1,6 @@
 use arkel::{
-    api, app, auth, backup, config::Config, copies, crypto, db::Db, engine::Podman, events, mods, monitor, notify,
-    panel_backup, tasks, update,
+    api, app, auth, backup, config::Config, copies, crypto, db::Db, engine::Podman, events, mods, monitor, news,
+    notify, panel_backup, tasks, update,
 };
 use std::{net::SocketAddr, sync::Arc};
 use tracing_subscriber::EnvFilter;
@@ -17,6 +17,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if std::env::args().nth(1).as_deref() == Some("health") {
         let port = Config::from_env()?.listen.port();
         tokio::net::TcpStream::connect(("127.0.0.1", port)).await?;
+        return Ok(());
+    }
+    // From scripts/news.sh.
+    if std::env::args().nth(1).as_deref() == Some("news") {
+        news::receive(&Config::from_env()?, std::io::stdin()).map_err(|error| error.to_string())?;
         return Ok(());
     }
     tracing_subscriber::fmt()

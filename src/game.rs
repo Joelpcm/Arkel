@@ -7,6 +7,7 @@ use crate::{
     error::{Error, Result},
     files,
     live::Event,
+    news,
     ops::{self, Operation, Progress},
     servers,
 };
@@ -29,6 +30,8 @@ pub struct Game {
     pub disk: Level,
     pub memory_total: u64,
     pub memory_free: u64,
+    /// A newer version of the panel itself.
+    pub panel: Option<String>,
 }
 
 fn manifest(app: &App) -> Option<String> {
@@ -92,6 +95,7 @@ pub async fn status(app: &App) -> Result<Game> {
         disk: disk::level(app, disk_free),
         memory_total,
         memory_free,
+        panel: news::latest(app),
     })
 }
 

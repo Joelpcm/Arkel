@@ -1492,5 +1492,19 @@ export const es = {
 	'chat.write': 'Escribe en el chat del juego…',
 	'chat.stopped': 'El servidor no está en marcha',
 	'chat.send': 'Enviar',
-	'chat.unread': '{count} sin leer'
+	'chat.unread': '{count} sin leer',
+
+	'version.title': 'Versión de Arkel',
+	'version.nav': 'Novedades de Arkel',
+	'version.now': 'Tienes la {version}.',
+	'version.new': 'Hay una versión nueva: {version}',
+	'version.nav_new': 'Versión nueva: {version}',
+	'version.latest': 'Es la última. Comprobado {ago}.',
+	'version.unwatched':
+		'Esta máquina no comprueba si hay versiones nuevas. Vuelve a ejecutar el instalador desde la carpeta que bajaste con git y lo hará cada día.',
+	'version.how': 'Cómo ponerla',
+	'version.how_text':
+		'En la máquina, con el usuario que instaló Arkel. Los mapas siguen en marcha mientras se actualiza el panel.',
+	'version.brings': 'Qué trae',
+	'version.history': 'Versiones anteriores'
 };
