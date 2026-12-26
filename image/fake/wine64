@@ -1,0 +1,153 @@
+#!/usr/bin/python3
+"""Stands in for Wine running ASA: same log lines, RCON and files, no game.
+
+Meant for tests and for trying the panel without 15 GB of game and 11 GB of
+memory. Environment: FAKE_LOAD_SECONDS (3), FAKE_CRASH_AFTER (never).
+"""
+import os
+import re
+import socket
+import sqlite3
+import struct
+import sys
+import threading
+import time
+from datetime import datetime, timezone
+
+if "ArkAscendedServer.exe" not in sys.argv[1:2]:
+    sys.exit(0)  # wineboot, reg.exe...
+
+SAVED = "/ark/server/ShooterGame/Saved"
+INI = f"{SAVED}/Config/WindowsServer/GameUserSettings.ini"
+MAP = sys.argv[2].split("?")[0]
+ARGS = dict(a.lstrip("-").partition("=")[::2] for a in sys.argv[3:])
+lock = threading.Lock()
+
+
+def log(text, frame=4):
+    now = datetime.now(timezone.utc)
+    with lock, open(f"{SAVED}/Logs/ShooterGame.log", "a", encoding="utf-8") as out:
+        out.write(f"[{now:%Y.%m.%d-%H.%M.%S}:{now.microsecond // 1000:03}][{frame:3}]{text}\n")
+
+
+def stamp(text):
+    log(f"{datetime.now(timezone.utc):%Y.%m.%d_%H.%M.%S}: {text}")
+
+
+def rewrite_ini():
+    """Like the game: comments are lost and defaults are added."""
+    with open(INI, encoding="utf-8-sig") as file:
+        lines = [line.rstrip("\n") for line in file if not line.lstrip().startswith(";")]
+    if not any(line.startswith("DayCycleSpeedScale") for line in lines):
+        lines.insert(lines.index("[ServerSettings]") + 1, "DayCycleSpeedScale=1")
+    with open(INI, "w", encoding="utf-8") as file:
+        file.write("\n".join(lines) + "\n")
+
+
+def setting(key, default=""):
+    with open(INI, encoding="utf-8-sig") as file:
+        found = re.findall(rf"(?mi)^\s*{key}\s*=\s*(.*?)\s*$", file.read())
+    return found[-1] if found else default
+
+
+def save():
+    stamp("Saving world...")
+    folder = f"{SAVED}/SavedArks/{MAP}"
+    os.makedirs(folder, exist_ok=True)
+    world = sqlite3.connect(f"{folder}/{MAP}.ark")
+    with world:
+        world.execute("CREATE TABLE IF NOT EXISTS custom (key TEXT PRIMARY KEY, value)")
+        world.execute("INSERT OR REPLACE INTO custom VALUES ('saved', ?)", (time.time(),))
+        world.execute("INSERT OR IGNORE INTO custom VALUES ('born', ?)", (time.time(),))
+    world.close()
+    for name in ("0002fake.arkprofile", "1234.arktribe"):
+        with open(f"{folder}/{name}", "wb") as file:
+            file.write(b"fake")
+    time.sleep(0.5)
+    stamp("World Save Complete. Took: 0.500000")
+
+
+def leave(code=0):
+    log("Log file closed")
+    os._exit(code)
+
+
+players = {}
+
+
+def command(text):
+    name, _, rest = text.partition(" ")
+    name = name.lower()
+    if name == "saveworld":
+        threading.Thread(target=save).start()
+        return "World Saved"
+    if name == "doexit":
+        def close():
+            log("Closing by request")
+            save()
+            leave()
+        threading.Timer(0.5, close).start()
+        return "Exiting..."
+    if name == "listplayers":
+        rows = [f"{i}. {who}, {ident}" for i, (ident, who) in enumerate(players.items())]
+        return "\n".join(rows) or "No Players Connected"
+    if name == "serverchat":
+        stamp(f"SERVER: {rest}")
+    if name == "fakejoin":  # only here, to simulate players
+        ident = f"0002{abs(hash(rest)) % 16**8:08x}"
+        players[ident] = rest
+        stamp(f"{rest} [UniqueNetId:{ident} Platform:None] joined this ARK!")
+    if name == "fakeleave":
+        for ident in [i for i, who in players.items() if who == rest]:
+            del players[ident]
+            stamp(f"{rest} [UniqueNetId:{ident} Platform:None] left this ARK!")
+    if name == "fakecrash":
+        threading.Timer(0.2, os._exit, (1,)).start()
+    return "Server received, But no response!!"
+
+
+def serve(client):
+    def exactly(size):
+        data = b""
+        while len(data) < size:
+            chunk = client.recv(size - len(data))
+            if not chunk:
+                raise ConnectionError
+            data += chunk
+        return data
+
+    def answer(ident, kind, text):
+        body = struct.pack("<ii", ident, kind) + text.encode() + b"\0\0"
+        client.sendall(struct.pack("<i", len(body)) + body)
+
+    logged = False
+    try:
+        while True:
+            data = exactly(struct.unpack("<i", exactly(4))[0])
+            ident, kind = struct.unpack("<ii", data[:8])
+            text = data[8:-2].decode()
+            if kind == 3:
+                logged = text == setting("ServerAdminPassword") and text != ""
+                answer(ident if logged else -1, 2, "")
+            elif logged:
+                answer(ident, 0, command(text))
+    except (OSError, struct.error):
+        client.close()
+
+
+log("Log file open")
+log("ARK Version: 104.13")
+print("a line on the console that is not in the log", flush=True)
+log("UShooterEngine::LoadGameMods with %d mods" % len([m for m in ARGS.get("mods", "").split(",") if m]))
+rewrite_ini()
+time.sleep(float(os.environ.get("FAKE_LOAD_SECONDS", "3")))
+log(f'Server: "{setting("SessionName")}" has successfully started!')
+listener = socket.create_server(("0.0.0.0", int(setting("RCONPort", "27020"))))
+log(f"Commandline:  {' '.join(sys.argv[2:])}")
+log("Full Startup: 3.00 seconds")
+save()
+log("Server has completed startup and is now advertising for join. (0.01GB Mem)", 216)
+if "FAKE_CRASH_AFTER" in os.environ:
+    threading.Timer(float(os.environ["FAKE_CRASH_AFTER"]), os._exit, (1,)).start()
+while True:
+    threading.Thread(target=serve, args=(listener.accept()[0],), daemon=True).start()
