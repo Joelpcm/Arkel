@@ -5,6 +5,7 @@ pub mod app;
 pub mod auth;
 pub mod backup;
 pub mod catalog;
+pub mod chat;
 pub mod classes;
 pub mod clusters;
 pub mod config;

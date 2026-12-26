@@ -4,13 +4,14 @@ use super::{Body, Shared, servers::authorize};
 use crate::{
     app::App,
     auth::{User, audit},
+    chat,
     error::{Error, Result},
     files, ops, servers,
 };
 use axum::{
     Json, Router,
     body::Body as Raw,
-    extract::Path,
+    extract::{Path, Query},
     http::{StatusCode, header},
     response::{IntoResponse, Response},
     routing::{get, post},
@@ -22,6 +23,7 @@ use tokio_util::io::ReaderStream;
 pub fn routes() -> Router<App> {
     Router::new()
         .route("/servers/{id}/command", post(command))
+        .route("/servers/{id}/chat", get(read_chat).post(say))
         .route("/servers/{id}/save", post(save))
         .route("/servers/{id}/wipe-dinos", post(wipe_dinos))
         .route("/servers/{id}/log", get(log))
@@ -39,6 +41,30 @@ async fn command(app: Shared, user: User, Path(id): Path<String>, Body(body): Bo
     audit(&app.db, Some(&user), "console.command", Some(&id), command);
     let answer = servers::command(&app, &id, command).await?;
     Ok(Json(json!({ "answer": answer })))
+}
+
+async fn read_chat(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Query(search): Query<chat::Search>,
+) -> Result<Json<chat::Page>> {
+    authorize(&app, &user, "console.view", &id)?;
+    Ok(Json(chat::list(&app, &id, &search)?))
+}
+
+#[derive(Deserialize)]
+struct Words {
+    text: String,
+}
+
+async fn say(app: Shared, user: User, Path(id): Path<String>, Body(body): Body<Words>) -> Result<StatusCode> {
+    authorize(&app, &user, "console.command", &id)?;
+    let text = body.text.trim();
+    servers::check_command(&if text.is_empty() { String::new() } else { format!("ServerChat {text}") })?;
+    audit(&app.db, Some(&user), "console.chat", Some(&id), text);
+    chat::say(&app, &id, &user.username, text).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn save(app: Shared, user: User, Path(id): Path<String>) -> Result<(StatusCode, Json<ops::Operation>)> {

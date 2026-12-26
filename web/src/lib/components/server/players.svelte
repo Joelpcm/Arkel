@@ -33,7 +33,9 @@
 
 	async function announce(event: SubmitEvent) {
 		event.preventDefault();
-		if (await run(`ServerChat ${message.trim()}`, t('players.announced'))) message = '';
+		const text = message.trim();
+		const say = () => api.post(`/servers/${server.id}/chat`, { text });
+		if (await attempt(say, t('players.announced'))) message = '';
 	}
 </script>
 

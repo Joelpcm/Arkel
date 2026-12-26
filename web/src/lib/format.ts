@@ -40,3 +40,17 @@ export function ago(at: number, now: number): string {
 	if (seconds < 60) return t('time.now');
 	return t('time.ago', { time: duration(seconds) });
 }
+
+/** "26 de diciembre", with the year when it is another one. */
+export function day(at: number): string {
+	const when = new Date(at * 1000);
+	return when.toLocaleDateString(language.current, {
+		day: 'numeric',
+		month: 'long',
+		...(when.getFullYear() !== new Date().getFullYear() && { year: 'numeric' })
+	});
+}
+
+export function time(at: number): string {
+	return new Date(at * 1000).toLocaleTimeString(language.current, { timeStyle: 'short' });
+}

@@ -1472,5 +1472,22 @@ export const en: Record<keyof typeof es, string> = {
 
 	'disk.notice': 'Warning',
 
-	'disk.what': 'What takes it'
+	'disk.what': 'What takes it',
+
+	'server.chat': 'Chat',
+	'notice.chat': 'A player writes in the chat',
+	'audit.console.chat': 'wrote in the chat',
+	'chat.search': 'Search the chat…',
+	'chat.only_players': 'Players only',
+	'chat.nothing': 'Nobody said anything like that.',
+	'chat.none': 'Nobody has said anything yet',
+	'chat.none_text':
+		'What is written in the global chat of the game shows here. It is kept for 30 days.',
+	'chat.older': 'Show older',
+	'chat.latest': 'Go to the latest',
+	'chat.server': 'Server',
+	'chat.write': 'Write in the chat of the game…',
+	'chat.stopped': 'The server is not running',
+	'chat.send': 'Send',
+	'chat.unread': '{count} unread'
 };

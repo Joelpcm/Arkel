@@ -271,7 +271,8 @@ export interface GameEvent extends NewGameEvent {
 	next_at: number | null;
 }
 
-export type NoticeKind = 'down' | 'update' | 'failed' | 'disk' | 'event' | 'join' | 'leave';
+export type NoticeKind =
+	'down' | 'update' | 'failed' | 'disk' | 'event' | 'join' | 'leave' | 'chat';
 
 /** What takes the disk, in bytes. */
 export interface DiskUsage {
@@ -393,6 +394,18 @@ export interface GameClass {
 export type GameClasses = Partial<
 	Record<'engrams' | 'items' | 'creatures' | 'crates' | 'areas', GameClass[]>
 >;
+
+/** Something said in the chat of the game. */
+export interface ChatMessage {
+	id: number;
+	at: number;
+	/** Name of the account, or null when the server speaks. */
+	player: string | null;
+	character: string | null;
+	/** Who wrote it from the panel. */
+	user: string | null;
+	text: string;
+}
 
 export type TribeKind = 'tame' | 'death' | 'kill' | 'destroyed' | 'member' | 'other';
 

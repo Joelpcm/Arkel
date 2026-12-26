@@ -109,6 +109,7 @@ def leave(code=0):
 
 
 players = {}
+chat = []
 WIN64 = "/ark/server/ShooterGame/Binaries/Win64"
 
 
@@ -130,6 +131,15 @@ def command(text):
         return "\n".join(rows) or "No Players Connected"
     if name == "serverchat":
         stamp(f"SERVER: {rest}")
+        chat.append(f"SERVER: {rest}")
+    if name == "getchat":
+        said, chat[:] = "\n".join(chat), []
+        if said:
+            return said
+    if name == "fakechat":  # only here: "fakechat Joel hola"
+        who, _, words = rest.partition(" ")
+        stamp(f"{who} ({who}saurio): {words}")
+        chat.append(f"{who} ({who}saurio): {words}")
     if name in ("banplayer", "unbanplayer", "allowplayertojoinnocheck", "disallowplayertojoinnocheck"):
         ban = name.endswith("banplayer")
         path = f"{WIN64}/" + ("BanList.txt" if ban else "PlayersJoinNoCheckList.txt")

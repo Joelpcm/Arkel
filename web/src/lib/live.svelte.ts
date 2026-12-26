@@ -1,7 +1,7 @@
 import { signedIn, type User } from '$lib/auth.svelte';
 import { toast } from 'svelte-sonner';
 import { api } from '$lib/api/client';
-import type { Catalog, Cluster, Game, Line, Operation, Server } from '$lib/api/types';
+import type { Catalog, ChatMessage, Cluster, Game, Line, Operation, Server } from '$lib/api/types';
 import { t, maybe } from '$lib/i18n';
 
 const LINES = 3000;
@@ -23,6 +23,20 @@ export const consoleLines = $state<{ server: string | null; lines: Line[] }>({
 	lines: []
 });
 
+/** What players said while nobody was looking at the chat of their server. */
+export const unread = $state<Record<string, number>>({});
+let reading: { server: string; tell: (message: ChatMessage) => void } | null = null;
+
+/** Be told of each new message of a server. Returns how to stop. */
+export function readChat(server: string, tell: (message: ChatMessage) => void) {
+	const mine = { server, tell };
+	reading = mine;
+	unread[server] = 0;
+	return () => {
+		if (reading === mine) reading = null;
+	};
+}
+
 type Message =
 	| {
 			type: 'snapshot';
@@ -34,7 +48,8 @@ type Message =
 	| { type: 'game'; data: Game }
 	| { type: 'clusters'; data: Cluster[] }
 	| { type: 'console'; data: { server: string; lines: Line[] } }
-	| { type: 'log'; data: { server: string; line: Line } };
+	| { type: 'log'; data: { server: string; line: Line } }
+	| { type: 'chat'; data: { server: string; message: ChatMessage } };
 
 let socket: WebSocket | null = null;
 let wanted = false;
@@ -116,6 +131,12 @@ function receive(message: Message) {
 			// A map that is loading prints hundreds of lines at once.
 			if (pending.length === 0) setTimeout(flush, 100);
 			pending.push(message.data.line);
+			break;
+		case 'chat': {
+			const { server, message: said } = message.data;
+			if (reading?.server === server) reading.tell(said);
+			else if (said.player) unread[server] = (unread[server] ?? 0) + 1;
+		}
 	}
 }
 

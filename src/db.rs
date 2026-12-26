@@ -217,6 +217,21 @@ const MIGRATIONS: &[&str] = &[
     "
     UPDATE settings SET value = json_insert(value, '$.events[#]', 'disk') WHERE key = 'discord';
     ",
+    // 15: the chat of the game
+    "
+    CREATE TABLE chat (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        at        INTEGER NOT NULL,
+        player    TEXT, -- nobody: the server itself
+        character TEXT,
+        user      TEXT, -- who wrote it from the panel
+        text      TEXT NOT NULL,
+        asked     INTEGER NOT NULL -- by RCON, not from the log
+    );
+    CREATE INDEX chat_server ON chat(server_id, id);
+    CREATE INDEX chat_at ON chat(server_id, at);
+    ",
 ];
 
 #[derive(Clone)]

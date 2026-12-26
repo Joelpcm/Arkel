@@ -20,7 +20,8 @@ Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser.
 - **Settings history**, with a way back, and **templates** to take your loot, levels or creatures to another server.
 - **A page for your friends**: a link, with no account, with the map, who is playing and the next restart.
 - **Players**: history, time played, bans, whitelist and admins.
-- **Live console**, messages and the usual commands one click away.
+- **In-game chat**: read what the players write and answer them from the web.
+- **Live console** and the usual commands one click away.
 - **Safe shutdown**: a map is not stopped until the game confirms that it has saved.
 - **Backups** by hand, scheduled and before every delicate change, restored with one click, whole or just one player or tribe. Import saves from another server or from single player.
 - **Backups elsewhere**: another disk, a NAS, Nextcloud (WebDAV) or any S3-compatible cloud. The panel itself is backed up too, encrypted.
