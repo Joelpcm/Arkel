@@ -18,7 +18,7 @@ use axum::{
 use rusqlite::params;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 
 pub fn routes() -> Router<App> {
     Router::new()
@@ -46,10 +46,19 @@ fn client_address(app: &App, headers: &HeaderMap, peer: SocketAddr) -> String {
     let forwarded = app
         .config
         .trust_proxy
-        .then(|| headers.get("x-forwarded-for")?.to_str().ok()?.rsplit(',').next())
+        .then(|| headers.get_all("x-forwarded-for").iter().next_back()?.to_str().ok()?.rsplit(',').next())
         .flatten()
         .map(|value| value.trim().to_owned());
     forwarded.unwrap_or_else(|| peer.ip().to_string())
+}
+
+/// Whoever has an IPv6 address has a whole /64 of them.
+fn ip_key(address: &str) -> String {
+    match address.parse::<IpAddr>().map(|address| address.to_canonical()) {
+        Ok(IpAddr::V6(address)) => format!("ip:{:x}", u128::from(address) >> 64),
+        Ok(address) => format!("ip:{address}"),
+        Err(_) => format!("ip:{address}"),
+    }
 }
 
 fn cookie(app: &App, value: &str, days: i64) -> String {
@@ -80,7 +89,7 @@ async fn setup(
     Body(body): Body<Setup>,
 ) -> Result<impl IntoResponse> {
     let address = client_address(&app, &headers, peer);
-    let keys = [format!("ip:{address}")];
+    let keys = [ip_key(&address)];
     app.limiter.attempt(&keys)?;
     let code = app.setup_code.lock().clone();
     let Some(code) = code else {
@@ -124,7 +133,8 @@ async fn login(
     Body(body): Body<Login>,
 ) -> Result<impl IntoResponse> {
     let address = client_address(&app, &headers, peer);
-    let keys = [format!("ip:{address}"), format!("user:{}", body.username.to_lowercase())];
+    let name: String = body.username.to_lowercase().chars().take(33).collect();
+    let keys = [ip_key(&address), format!("user:{name}")];
     app.limiter.attempt(&keys)?;
     match auth::check_login(&app.db, &body.username, body.password).await? {
         Some(id) => {
@@ -255,4 +265,17 @@ async fn update_me(
         auth::audit(&app.db, Some(&user), "auth.password", None, "");
     }
     auth::load_user(&app.db, &user.id)?.map(Json).ok_or_else(Error::unauthorized)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ip_key;
+
+    #[test]
+    fn neighbours_share_their_attempts() {
+        assert_eq!(ip_key("2001:db8:1:2::1"), ip_key("2001:db8:1:2:ffff::9"));
+        assert_ne!(ip_key("2001:db8:1:2::1"), ip_key("2001:db8:1:3::1"));
+        assert_eq!(ip_key("::ffff:10.0.0.1"), ip_key("10.0.0.1"));
+        assert_ne!(ip_key("10.0.0.1"), ip_key("10.0.0.2"));
+    }
 }

@@ -22,6 +22,7 @@ use axum::{
 };
 use futures_util::StreamExt;
 use serde::Deserialize;
+use std::path::PathBuf;
 use tokio::io::AsyncWriteExt;
 use tokio_util::io::ReaderStream;
 
@@ -139,6 +140,8 @@ async fn upload(
     std::fs::create_dir_all(&folder)?;
     let upload = crypto::new_id();
     let path = folder.join(&upload);
+    // Also when the browser goes away and nobody is left to finish this.
+    let unfinished = Unfinished(Some(path.clone()));
     let receive = async {
         let mut file = tokio::fs::File::create_new(&path).await?;
         let (mut body, mut received) = (body.into_data_stream(), 0);
@@ -154,11 +157,26 @@ async fn upload(
         let (owned, upload) = (app.0.clone(), upload.clone());
         tokio::task::spawn_blocking(move || backup::analyze(&owned, &upload)).await?
     };
-    let result = receive.await;
-    if result.is_err() {
-        let _ = std::fs::remove_file(&path);
+    let result = receive.await?;
+    unfinished.keep();
+    Ok(Json(result))
+}
+
+/// Deletes the file unless told otherwise.
+struct Unfinished(Option<PathBuf>);
+
+impl Unfinished {
+    fn keep(mut self) {
+        self.0 = None;
     }
-    Ok(Json(result?))
+}
+
+impl Drop for Unfinished {
+    fn drop(&mut self) {
+        if let Some(path) = &self.0 {
+            let _ = std::fs::remove_file(path);
+        }
+    }
 }
 
 async fn import(

@@ -240,7 +240,6 @@ pub async fn run_task(app: &App, task: &Task) {
 }
 
 pub async fn run(app: App) {
-    backup::clean_partial(&app);
     if let Err(error) = users::trim_audit_log(&app, now()) {
         tracing::error!("audit log: {error}");
     }

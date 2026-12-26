@@ -841,7 +841,8 @@ pub fn start(app: &App, id: &str, kind: &'static str) -> Result<Operation> {
     ops::start(app, kind, Some(&server), |progress| async move {
         set_desired(&owned, &id, true)?;
         let result = launch(&owned, &id, &progress).await;
-        if result.is_err() && kind != "recover" {
+        // Asking twice changes nothing.
+        if result.as_ref().is_err_and(|error| error.code != "already_running") && kind != "recover" {
             set_desired(&owned, &id, false)?;
         }
         result

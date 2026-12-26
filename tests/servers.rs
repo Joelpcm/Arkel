@@ -103,6 +103,9 @@ async fn crashes_are_noticed_and_scheduled_again() {
     let panel = panel().await;
     let client = panel.admin().await;
     let id = started(&panel, &client).await;
+    // Asking to start it twice does not stop the panel from watching it.
+    client.post(&format!("/servers/{id}/start"), Value::Null).await;
+    assert_eq!(finished(&client).await["error"][0], "already_running");
     panel.engine.end(&id, 10);
     panel.app.live.wake();
     let view = until(&client, &id, |view| view["phase"] == "crashed").await;
