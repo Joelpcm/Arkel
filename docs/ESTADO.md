@@ -16,7 +16,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 7. Clústeres | Terminada |
 | 8. Usuarios, permisos y auditoría | Terminada |
 | 9. Acabado | Terminada |
-| 10. Mods | En curso |
+| 10. Mods | Terminada |
+| 11. Extra | En curso |
 
 ## Sin verificar
 
@@ -28,8 +29,12 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Actualizar ASA de una compilación a otra: aquí solo está la última. El recorrido entero se probó con el juego simulado, y la consulta a Steam, de verdad.
 - Un aviso en un canal real de Discord (hace falta un webhook): se probó contra un Discord simulado.
 - Un viaje real entre dos mapas de un clúster: necesita dos mapas a la vez (unos 22 GB de memoria; aquí hay 18) y un jugador.
+- CurseForge de verdad: falta la clave. Probado contra uno simulado; el real solo respondió rechazando una clave falsa. Puede que no acepte claves de terceros para ASA; entonces los mods se añaden por número.
+- Actualizar un mod real a una versión nueva y un mapa de mod real (probados con el juego simulado).
 
 ## Dudas para el usuario
+
+- Clave de CurseForge: se pone en *Ajustes → Buscador de mods*.
 
 - Para probar aquí la red de Podman haría falta pasar `/dev/net/tun` al CT 800 (cambio en Proxmox y reinicio del contenedor).
 
@@ -113,6 +118,15 @@ Probado con ASA real: un mapa dentro de un clúster arranca, acepta el identific
 - Con la red privada de Podman todos los clientes llegan con la misma dirección, así que el límite de intentos por IP es común. Un proxy inverso (`--behind-proxy`) lo evita.
 
 Probado con ASA real y red `host`: instalar desde cero (4 min; imágenes de 1,04 GB y 106 MB), primer arranque en el navegador, descarga del juego (8 min), crear y arrancar un mapa, copia en marcha, actualizar el panel con el mapa encendido (sigue jugando), recuperar la contraseña y desinstalar (27 s con guardado).
+
+## Decisiones de la fase 10
+
+- Los mods los descarga y actualiza el propio juego al arrancar, en una carpeta por servidor. El panel no baja archivos de CurseForge: solo pregunta nombres y versiones.
+- Todo funciona sin clave, por número. La clave se comprueba antes de guardarla y se guarda cifrada.
+- Una versión nueva de un mod sigue los mismos ajustes que una de ARK: automática o no, hora y cuenta atrás.
+- Si el juego dice que un mod no se pudo instalar, el error lo nombra en vez de mostrar «código 10».
+
+Probado con ASA real: un mod existente se descarga y carga (mapa listo en 65 s) y uno inexistente cierra el mapa con su explicación.
 
 ## Entorno de desarrollo (CT 800)
 

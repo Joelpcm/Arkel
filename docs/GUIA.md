@@ -31,6 +31,15 @@ Todos los mapas comparten la instalación, así que actualizar los cierra todos 
 
 Un clúster une mapas para llevar personajes, objetos y dinos de uno a otro desde un obelisco. Para viajar tienen que estar encendidos los dos, y cada uno usa su memoria. Lo que un jugador ha subido y no ha recogido no entra en las copias.
 
+## Mods
+
+En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza solo cada vez que arranca el mapa, y los jugadores los reciben al entrar.
+
+- Añádelos por su número, que está en la página del mod como *Project ID*. Con una clave de CurseForge en *Ajustes* también puedes buscarlos por nombre y el panel avisa de las versiones nuevas. La clave es gratuita, pero CurseForge decide si la acepta para ARK.
+- Se cargan de arriba abajo: si dos cambian lo mismo, manda el primero.
+- Quitar un mod borra del mundo lo que añadía. Haz antes una copia.
+- Para jugar en un **mapa de un mod**, elige *Mapa de un mod* al crear el servidor. Hacen falta el número del mod y el nombre interno del mapa, que da su autor.
+
 ## Usuarios
 
 - **Administrador**: todo. **Operador**: encender, apagar, consola y copias. **Espectador**: solo mirar. Puedes crear otros roles.
@@ -44,6 +53,8 @@ Un clúster une mapas para llevar personajes, objetos y dinos de uno a otro desd
 **El servidor no sale en la lista del juego.** Comprueba que pone *En marcha*, que buscas con *Servidores no oficiales* marcado y que el puerto UDP está abierto en el router. A veces tarda unos minutos en aparecer.
 
 **Se cierra solo.** Si pone *El mapa se quedó sin memoria*, sube el límite en *Opciones* o apaga otro mapa. Si se cae tres veces en diez minutos, el panel deja de intentarlo; mira el final de la consola.
+
+**«No se pudieron instalar estos mods».** El número está mal, el mod ya no existe o no sirve para consolas. Quítalo de la lista y el mapa volverá a arrancar.
 
 **«El mapa no confirmó el guardado».** El panel no cierra un mapa si el juego no confirma que ha guardado. Espera e inténtalo otra vez. *Forzar el cierre* pierde lo jugado desde el último guardado.
 
