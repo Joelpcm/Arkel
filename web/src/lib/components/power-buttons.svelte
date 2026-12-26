@@ -5,6 +5,7 @@
 	import type { Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import WarnDialog from '$lib/components/warn-dialog.svelte';
 	import * as Menu from '$lib/components/ui/dropdown-menu';
 	import { confirm } from '$lib/confirm.svelte';
 	import { t } from '$lib/i18n';
@@ -17,24 +18,18 @@
 	let up = $derived(['running', 'starting', 'stopping'].includes(server.phase));
 	let path = $derived(`/servers/${server.id}`);
 
-	async function send(action: 'start' | 'stop' | 'restart' | 'kill') {
+	let asking = $state<'stop' | 'restart' | null>(null);
+
+	async function send(action: 'start' | 'stop' | 'restart' | 'kill', minutes = 0) {
 		sending = true;
-		await attempt(() => api.post(`${path}/${action}`));
+		await attempt(() => api.post(`${path}/${action}`, { minutes }));
 		sending = false;
 	}
 
 	/** Leaving players without a server deserves a question. */
 	async function ask(action: 'stop' | 'restart') {
-		const count = server.players.length;
-		if (count > 0) {
-			const yes = await confirm({
-				title: t(`power.${action}_title`, { name: server.name }),
-				text: t('power.players_online', { count }),
-				action: t(`power.${action}`)
-			});
-			if (!yes) return;
-		}
-		await send(action);
+		if (server.players.length > 0) asking = action;
+		else await send(action);
 	}
 
 	async function kill() {
@@ -121,3 +116,14 @@
 		</Menu.Root>
 	{/if}
 </div>
+
+{#if asking}
+	{@const action = asking}
+	<WarnDialog
+		title={t(`power.${action}_title`, { name: server.name })}
+		text={t('power.players_online', { count: server.players.length })}
+		action={t(`power.${action}`)}
+		onclose={() => (asking = null)}
+		onaccept={(minutes) => send(action, minutes)}
+	/>
+{/if}

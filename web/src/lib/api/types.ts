@@ -30,6 +30,7 @@ export interface Server {
 	cluster: string | null;
 	mods: number[];
 	keep_backups: number;
+	language: 'es' | 'en';
 	created_at: number;
 	phase: Phase;
 	started_at: number | null;
@@ -49,7 +50,9 @@ export interface Operation {
 	server: string | null;
 	step: string;
 	progress: number | null;
-	status: 'running' | 'done' | 'failed';
+	/** When a countdown ends; until then it can be cancelled. */
+	until: number | null;
+	status: 'running' | 'done' | 'failed' | 'cancelled';
 	error: [code: string, message: string] | null;
 	started_at: number;
 	ended_at: number | null;
@@ -121,7 +124,11 @@ export interface Upload {
 	game_ini: string | null;
 }
 
-export type Action = { kind: 'backup' };
+export type Action =
+	| { kind: 'backup' | 'start' }
+	| { kind: 'stop' | 'restart'; minutes: number }
+	| { kind: 'message'; text: string }
+	| { kind: 'command'; command: string };
 
 export interface Task {
 	id: string;
@@ -131,6 +138,19 @@ export interface Task {
 	enabled: boolean;
 	next_at: number | null;
 	last_at: number | null;
-	last_status: 'done' | 'failed' | 'skipped' | 'missed' | null;
+	last_status: 'done' | 'failed' | 'skipped' | 'cancelled' | 'missed' | null;
 	last_error: string | null;
+}
+
+export type NoticeKind = 'down' | 'update' | 'failed' | 'join' | 'leave';
+
+export interface PanelSettings {
+	updates: {
+		auto: boolean;
+		minutes: number;
+		backup: boolean;
+		hour: number | null;
+		timezone: string;
+	};
+	discord: { configured: boolean; events: NoticeKind[]; language: 'es' | 'en' };
 }

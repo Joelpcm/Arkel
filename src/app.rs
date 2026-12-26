@@ -8,6 +8,7 @@ use crate::{
     engine::Engine,
     error::Result,
     live::Live,
+    notify,
     ops::Operations,
 };
 use parking_lot::Mutex;
@@ -26,6 +27,10 @@ pub struct Inner {
     pub ops: Operations,
     /// Held for writing while the game's files change.
     pub game_lock: Arc<RwLock<()>>,
+    /// Only one question to Steam at a time.
+    pub checking: tokio::sync::Mutex<()>,
+    pub backing_up: tokio::sync::Mutex<()>,
+    pub notices: notify::Queue,
 }
 
 pub type App = Arc<Inner>;
@@ -46,5 +51,8 @@ pub fn build(config: Config, engine: Arc<dyn Engine>) -> Result<App> {
         live: Live::default(),
         ops: Operations::default(),
         game_lock: Arc::default(),
+        checking: Default::default(),
+        backing_up: Default::default(),
+        notices: Default::default(),
     }))
 }

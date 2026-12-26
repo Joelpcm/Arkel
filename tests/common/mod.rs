@@ -35,7 +35,13 @@ pub fn config(dir: &TempDir) -> Config {
         trust_proxy: false,
         game_user: None,
         install_space: 0,
+        discord: format!("http://127.0.0.1:{}", free_port()),
     }
+}
+
+/// A port nobody is listening on.
+fn free_port() -> u16 {
+    std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
 }
 
 pub async fn panel() -> Panel {

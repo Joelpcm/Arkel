@@ -59,6 +59,13 @@ pub struct Config {
     /// Automatic backups to keep.
     #[serde(default = "ten")]
     pub keep_backups: u16,
+    /// Language of what the panel writes in the game's chat.
+    #[serde(default = "spanish")]
+    pub language: String,
+}
+
+fn spanish() -> String {
+    "es".into()
 }
 
 fn ten() -> u16 {
@@ -120,6 +127,8 @@ pub struct New {
     pub auto_restart: bool,
     #[serde(default)]
     pub settings: BTreeMap<String, Option<String>>,
+    #[serde(default = "spanish")]
+    pub language: String,
 }
 
 /// Fields that can be changed later; missing ones stay as they are.
@@ -136,6 +145,7 @@ pub struct Change {
     pub auto_restart: Option<bool>,
     pub extra_args: Option<Vec<String>>,
     pub keep_backups: Option<u16>,
+    pub language: Option<String>,
 }
 
 fn read(row: &Row) -> rusqlite::Result<Server> {
@@ -188,6 +198,9 @@ impl Config {
         }
         if self.memory_mb != 0 && !(8192..=262_144).contains(&self.memory_mb) {
             return Err(Error::invalid("bad_memory", "A map needs at least 8 GB"));
+        }
+        if !matches!(self.language.as_str(), "es" | "en") {
+            return Err(Error::invalid("bad_language", "Unknown language"));
         }
         if !(1..=500).contains(&self.keep_backups) {
             return Err(Error::invalid("bad_retention", "Keep 1 to 500 backups"));
@@ -305,6 +318,7 @@ pub fn create(app: &App, new: New) -> Result<Server> {
         cluster: None,
         mods: Vec::new(),
         keep_backups: ten(),
+        language: new.language,
     };
     config.check()?;
     let admin = if new.admin_password.is_empty() { crypto::new_password() } else { new.admin_password };
@@ -356,7 +370,8 @@ pub fn change(app: &App, id: &str, change: Change) -> Result<Server> {
         auto_start,
         auto_restart,
         extra_args,
-        keep_backups
+        keep_backups,
+        language
     );
     config.name = config.name.trim().to_owned();
     config.check()?;
@@ -694,18 +709,108 @@ pub async fn save_world(app: &App, id: &str) -> Result<()> {
     Err(Error::conflict("save_failed", "The map did not confirm that the world was saved"))
 }
 
-/// Stop inside an operation that is already running.
-pub async fn stop_now(app: &App, id: &str, progress: &Progress) -> Result<()> {
-    // Before stopping, so that the monitor does not take it for a crash.
-    set_desired(app, id, false)?;
+/// Close a map that will be opened again, inside an operation that is already
+/// running. It stays wanted, so if the panel dies it opens it on its return.
+pub async fn pause(app: &App, id: &str, progress: &Progress) -> Result<()> {
     let result = shut_down(app, id, progress).await;
     if result.is_err() && app.engine.inspect_server(id).await?.is_some_and(|state| state.running) {
         app.live.with(id, |live| {
             live.phase = if live.ready_at.is_some() { Phase::Running } else { Phase::Starting };
         });
+    }
+    result
+}
+
+/// Stop inside an operation that is already running.
+pub async fn stop_now(app: &App, id: &str, progress: &Progress) -> Result<()> {
+    // Before stopping, so that the monitor does not take it for a crash.
+    set_desired(app, id, false)?;
+    let result = pause(app, id, progress).await;
+    if result.is_err() && app.engine.inspect_server(id).await?.is_some_and(|state| state.running) {
         set_desired(app, id, true)?;
     }
     result
+}
+
+/// What the players are being warned about.
+#[derive(Clone, Copy)]
+pub enum Why {
+    Stop,
+    Restart,
+    Update,
+}
+
+pub fn check_minutes(minutes: u32) -> Result<()> {
+    if minutes <= 60 { Ok(()) } else { Err(Error::invalid("bad_minutes", "Warn up to 60 minutes before")) }
+}
+
+fn warning(why: Why, language: &str, seconds: i64) -> String {
+    let english = language == "en";
+    let (count, unit) = if seconds >= 60 {
+        (seconds / 60, if english { "minute" } else { "minuto" })
+    } else {
+        (seconds, if english { "second" } else { "segundo" })
+    };
+    let time = format!("{count} {unit}{}", if count == 1 { "" } else { "s" });
+    match (why, english) {
+        (Why::Stop, false) => format!("El servidor se cerrará en {time}."),
+        (Why::Stop, true) => format!("The server will close in {time}."),
+        (Why::Restart, false) => format!("El servidor se reiniciará en {time}."),
+        (Why::Restart, true) => format!("The server will restart in {time}."),
+        (Why::Update, false) => format!("El servidor se cerrará en {time} para actualizarse."),
+        (Why::Update, true) => format!("The server will close in {time} to update."),
+    }
+}
+
+/// Seconds left at which the players are told.
+const MARKS: [i64; 10] = [3600, 1800, 900, 600, 300, 120, 60, 30, 10, 5];
+
+/// Tell the players and give them time. Ends early when nobody is playing.
+pub async fn warn(app: &App, id: &str, why: Why, minutes: u32, progress: &Progress) -> Result<()> {
+    let cancelled = || Err(Error::conflict("cancelled", "Cancelled"));
+    let server = get(app, id)?;
+    if minutes == 0 || app.live.with(id, |live| live.ready_at.is_none()) {
+        return if progress.cancelled() { cancelled() } else { Ok(()) };
+    }
+    if let Ok(answer) = rcon_command(app, &server, "ListPlayers", Duration::from_secs(5)).await {
+        app.live.with(id, |live| (live.players, live.players_at) = (rcon::parse_players(&answer), now()));
+    }
+    let whole = i64::from(minutes) * 60;
+    let end = now() + whole;
+    progress.countdown("warn", end);
+    let say = async |text: &str, big: bool| {
+        // A message that does not arrive must not stop anything.
+        for command in if big { &["ServerChat", "Broadcast"][..] } else { &["ServerChat"] } {
+            let _ = rcon_command(app, &server, &format!("{command} {text}"), Duration::from_secs(5)).await;
+        }
+    };
+    let mut told = None;
+    loop {
+        let wanted = get(app, id)?.desired;
+        if progress.cancelled() || !wanted {
+            if told.is_some() && wanted {
+                let english = server.config.language == "en";
+                say(if english { "Cancelled: we stay open." } else { "Cancelado: el servidor sigue abierto." }, false)
+                    .await;
+            }
+            return cancelled();
+        }
+        let left = end - now();
+        let alone = app.live.with(id, |live| live.players.is_empty());
+        let running = app.engine.inspect_server(id).await?.is_some_and(|state| state.running);
+        if alone || left <= 0 || !running {
+            return Ok(());
+        }
+        let next = match told {
+            None => Some(whole),
+            Some(told) => MARKS.into_iter().filter(|mark| *mark >= left && *mark < told).min(),
+        };
+        if let Some(seconds) = next {
+            say(&warning(why, &server.config.language, seconds), told.is_none() || seconds <= 60).await;
+            told = Some(seconds);
+        }
+        tokio::time::sleep(Duration::from_secs(1)).await;
+    }
 }
 
 /// Start inside an operation that is already running.
@@ -714,19 +819,41 @@ pub async fn start_now(app: &App, id: &str, progress: &Progress) -> Result<()> {
     launch(app, id, progress).await
 }
 
-pub fn stop(app: &App, id: &str) -> Result<Operation> {
+/// Close it, after warning the players for some minutes.
+pub fn stop(app: &App, id: &str, minutes: u32) -> Result<Operation> {
+    check_minutes(minutes)?;
     let (owned, id) = (app.clone(), id.to_owned());
     let server = id.clone();
-    ops::start(app, "stop", Some(&server), |progress| async move { stop_now(&owned, &id, &progress).await })
+    ops::start(app, "stop", Some(&server), |progress| async move {
+        warn(&owned, &id, Why::Stop, minutes, &progress).await?;
+        stop_now(&owned, &id, &progress).await
+    })
 }
 
-pub fn restart(app: &App, id: &str) -> Result<Operation> {
+pub fn restart(app: &App, id: &str, minutes: u32) -> Result<Operation> {
+    check_minutes(minutes)?;
     let (owned, id) = (app.clone(), id.to_owned());
     let server = id.clone();
     ops::start(app, "restart", Some(&server), |progress| async move {
-        stop_now(&owned, &id, &progress).await?;
+        warn(&owned, &id, Why::Restart, minutes, &progress).await?;
+        pause(&owned, &id, &progress).await?;
         start_now(&owned, &id, &progress).await
     })
+}
+
+/// These close the map behind the panel's back, which would start it again.
+const FORBIDDEN: [&str; 3] = ["doexit", "exit", "quit"];
+
+pub fn check_command(command: &str) -> Result<()> {
+    if command.trim().is_empty() || command.len() > 1000 || command.contains(['\n', '\r']) {
+        return Err(Error::invalid("bad_command", "Write a command of up to 1000 characters"));
+    }
+    // "cheat DoExit" and "admincheat DoExit" are the same command.
+    let name = command.split_whitespace().map(str::to_lowercase).find(|word| word != "cheat" && word != "admincheat");
+    if name.is_some_and(|name| FORBIDDEN.contains(&name.as_str())) {
+        return Err(Error::invalid("use_stop", "Use the stop button: it saves the world first"));
+    }
+    Ok(())
 }
 
 /// Close without saving. Allowed during other operations: it is the way out

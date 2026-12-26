@@ -28,6 +28,7 @@
 		crossplay: from.crossplay,
 		auto_start: from.auto_start,
 		auto_restart: from.auto_restart,
+		language: from.language,
 		extra_args: [...from.extra_args].sort()
 	});
 
@@ -149,6 +150,21 @@
 					bind:checked={form.battleye}
 					disabled={!editable}
 				/>
+			</div>
+			<div class="mt-6">
+				<Field id="language" label={t('options.language')} help={t('options.language_help')}>
+					<Pick
+						id="language"
+						bind:value={
+							() => form.language, (value) => (form.language = value as Server['language'])
+						}
+						options={(['es', 'en'] as const).map((value) => ({
+							value,
+							label: t(`language.${value}`)
+						}))}
+						disabled={!editable}
+					/>
+				</Field>
 			</div>
 		</Section>
 		<div class="space-y-6">

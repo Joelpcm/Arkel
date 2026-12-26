@@ -7,7 +7,7 @@ use crate::{
     error::Result,
     game,
     live::{Event, Failure, Phase},
-    rcon,
+    notify, rcon,
     servers::{self, Server},
 };
 use futures_util::{StreamExt, future::join_all};
@@ -187,6 +187,7 @@ fn crashed(app: &App, server: &Server, state: ContainerState) -> Result<()> {
         failure
     });
     tracing::warn!(server = id, code = failure.exit_code, "the map stopped by itself: {}", failure.reason);
+    notify::down(app, id, &failure);
     if failure.retry_at.is_none() {
         servers::set_desired(app, id, false)?;
     }
@@ -208,7 +209,7 @@ async fn follow_log(app: App, id: String) {
 }
 
 fn read_line(app: &App, id: &str, text: String) {
-    let mut turn = false;
+    let (mut turn, mut player) = (false, None);
     let line = app.live.with(id, |live| {
         if text == "[arkel] starting" {
             live.complete_log = true;
@@ -223,13 +224,29 @@ fn read_line(app: &App, id: &str, text: String) {
         } else if text.ends_with(" joined this ARK!") || text.ends_with(" left this ARK!") {
             live.players_at = 0;
             turn = true;
+            // Not the ones read again when the panel starts.
+            if now() - line_time(&text) < 120 {
+                player = visitor(&text);
+            }
         }
         live.push_line(text)
     });
     app.live.send(Event::Log { server: id.to_owned(), line });
+    if let Some((name, joined)) = player {
+        notify::player(app, id, &name, joined);
+    }
     if turn {
         app.live.wake();
     }
+}
+
+/// Who came in or left:
+/// `[...][216]2026.12.26_04.20.01: Joel [UniqueNetId:0002 Platform:None] joined this ARK!`
+fn visitor(line: &str) -> Option<(String, bool)> {
+    let joined = line.ends_with(" joined this ARK!");
+    let rest = line.split_once(": ")?.1;
+    let end = rest.rfind(" [UniqueNetId:").or_else(|| rest.rfind(if joined { " joined" } else { " left" }))?;
+    Some((rest[..end].to_owned(), joined))
 }
 
 /// The game starts its lines with the UTC time: `[2026.12.26-04.15.42:297]`.
@@ -242,6 +259,13 @@ fn line_time(line: &str) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn visitors() {
+        let line = "[2026.12.26-04.20.01:000][216]2026.12.26_04.20.01: Joel: [x] [UniqueNetId:0002 Platform:None]";
+        assert_eq!(visitor(&format!("{line} joined this ARK!")), Some(("Joel: [x]".into(), true)));
+        assert_eq!(visitor(&format!("{line} left this ARK!")), Some(("Joel: [x]".into(), false)));
+    }
 
     #[test]
     fn times_come_from_the_line() {

@@ -16,7 +16,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { bytes } from '$lib/format';
-	import { t, type Key } from '$lib/i18n';
+	import { language, t, type Key } from '$lib/i18n';
 	import { attempt, live, loadCatalog, mapName } from '$lib/live.svelte';
 	import { MAIN_MULTIPLIERS, presets, type Values } from '$lib/presets';
 
@@ -82,6 +82,7 @@
 				crossplay,
 				auto_start: autoStart,
 				auto_restart: autoRestart,
+				language: language.current,
 				settings: values
 			});
 			if (startNow) await attempt(() => api.post(`/servers/${server.id}/start`));
