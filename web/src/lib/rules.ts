@@ -12,6 +12,37 @@ export interface Entry {
 /** Lines of each key. */
 export type Rules = Record<string, string[]>;
 
+/** The lists that each editor changes. */
+export const LISTS = {
+	levels: ['LevelExperienceRampOverrides', 'OverridePlayerLevelEngramPoints'],
+	creatures: [
+		'NPCReplacements',
+		'PreventDinoTameClassNames',
+		'DinoSpawnWeightMultipliers',
+		'DinoClassDamageMultipliers',
+		'DinoClassResistanceMultipliers',
+		'TamedDinoClassDamageMultipliers',
+		'TamedDinoClassResistanceMultipliers',
+		'TamedDinoClassSpeedMultipliers',
+		'TamedDinoClassStaminaMultipliers'
+	],
+	areas: [
+		'ConfigOverrideNPCSpawnEntriesContainer',
+		'ConfigAddNPCSpawnEntriesContainer',
+		'ConfigSubtractNPCSpawnEntriesContainer'
+	],
+	engrams: ['OverrideNamedEngramEntries', 'EngramEntryAutoUnlocks'],
+	items: [
+		'HarvestResourceItemAmountClassMultipliers',
+		'ConfigOverrideItemMaxQuantity',
+		'ConfigOverrideItemCraftingCosts'
+	],
+	crates: ['ConfigOverrideSupplyCrateItems']
+};
+export type ListName = keyof typeof LISTS;
+export const listOf = (key: string): ListName | undefined =>
+	(Object.keys(LISTS) as ListName[]).find((name) => LISTS[name].includes(key));
+
 export function parse(text: string): Node {
 	let at = 0;
 	function space() {

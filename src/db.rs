@@ -191,6 +191,18 @@ const MIGRATIONS: &[&str] = &[
     ALTER TABLE events ADD COLUMN ran INTEGER NOT NULL DEFAULT 0;
     UPDATE events SET ran = active;
     ",
+    // 12: settings of a server after each change, without its passwords
+    "
+    CREATE TABLE config_versions (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        at        INTEGER NOT NULL,
+        author    TEXT,
+        user      TEXT NOT NULL,
+        game      TEXT NOT NULL
+    );
+    CREATE INDEX config_versions_server ON config_versions(server_id, id);
+    ",
 ];
 
 #[derive(Clone)]

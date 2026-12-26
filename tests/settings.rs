@@ -84,3 +84,46 @@ async fn lists_are_edited_without_touching_the_rest() {
     // Nothing to choose from until the game is installed.
     assert_eq!(client.get(&format!("{base}/classes")).await.1, json!({}));
 }
+
+#[tokio::test]
+async fn a_change_can_be_undone() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let new = json!({ "name": "A", "map": "TheIsland", "max_players": 5, "settings": { "XPMultiplier": "1.5" } });
+    let id = client.post("/servers", new).await.1["id"].as_str().unwrap().to_owned();
+    let base = format!("/servers/{id}");
+    let versions = async || client.get(&format!("{base}/versions")).await.1;
+    assert_eq!(versions().await, json!([]));
+
+    client.call(Method::PATCH, &format!("{base}/settings"), json!({ "XPMultiplier": "2" })).await;
+    let ban = json!({ "PreventDinoTameClassNames": ["\"Rex_Character_BP_C\""] });
+    client.call(Method::PATCH, &format!("{base}/rules"), ban.clone()).await;
+    // Neither a new name nor a new password are settings.
+    client.call(Method::PATCH, &base, json!({ "name": "B" })).await;
+    client.call(Method::PUT, &format!("{base}/passwords"), json!({ "admin": "otherpassword", "join": "" })).await;
+
+    let all = versions().await;
+    assert_eq!(all.as_array().unwrap().len(), 2, "{all}");
+    assert!(!all.to_string().contains("password"));
+    assert_eq!(all[0]["author"], "admin");
+    let banned = json!([{ "key": "PreventDinoTameClassNames", "names": ["Rex_Character_BP_C"] }]);
+    assert_eq!(all[0]["changes"], banned);
+    assert_eq!(all[1]["changes"], json!([{ "key": "XPMultiplier", "before": "1.5", "after": "2" }]));
+
+    // Before both changes.
+    let undo = format!("{base}/versions/{}/restore", all[1]["previous"]);
+    assert_eq!(client.post(&undo, Value::Null).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(client.get(&format!("{base}/settings")).await.1["XPMultiplier"], "1.5");
+    assert_eq!(client.get(&format!("{base}/rules")).await.1, json!({}));
+    assert_eq!(client.get(&base).await.1["name"], "B");
+    assert_eq!(client.get(&format!("{base}/passwords")).await.1["admin"], "otherpassword");
+    // Going back can be undone too.
+    let all = versions().await;
+    assert_eq!((all.as_array().unwrap().len(), all[0]["changes"].as_array().unwrap().len()), (3, 2));
+    client.post(&format!("{base}/versions/{}/restore", all[0]["previous"]), Value::Null).await;
+    assert_eq!(client.get(&format!("{base}/rules")).await.1, ban);
+
+    let other = client.post("/servers", json!({ "name": "C", "map": "TheIsland", "max_players": 5 })).await.1;
+    let wrong = format!("/servers/{}/versions/{}/restore", other["id"].as_str().unwrap(), all[0]["id"]);
+    assert_eq!(client.post(&wrong, Value::Null).await.0, StatusCode::NOT_FOUND);
+}

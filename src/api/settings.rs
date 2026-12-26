@@ -10,6 +10,7 @@ use crate::{
     mods,
     rules::{self, Rules},
     servers::{self, FileText},
+    versions::{self, Version},
 };
 use axum::{
     Json, Router,
@@ -26,6 +27,8 @@ pub fn routes() -> Router<App> {
         .route("/servers/{id}/settings/copy", post(copy))
         .route("/servers/{id}/rules", get(read_rules).patch(write_rules))
         .route("/servers/{id}/classes", get(list_classes))
+        .route("/servers/{id}/versions", get(list_versions))
+        .route("/servers/{id}/versions/{version}/restore", post(restore))
         .route("/servers/{id}/files/{file}", get(read_file).put(write_file))
 }
 
@@ -42,6 +45,7 @@ async fn write(
 ) -> Result<Json<BTreeMap<String, String>>> {
     authorize(&app, &user, "config.edit", &id)?;
     servers::change_settings(&app, &id, &changes)?;
+    versions::sign(&app, &id, &user)?;
     let detail: Vec<String> =
         changes.iter().map(|(key, value)| format!("{key}={}", value.as_deref().unwrap_or(""))).collect();
     audit(&app.db, Some(&user), "config.edit", Some(&id), &detail.join(", "));
@@ -61,10 +65,24 @@ async fn write_rules(
 ) -> Result<Json<Rules>> {
     authorize(&app, &user, "config.edit", &id)?;
     let rules = rules::change(&app, &id, &changes)?;
+    versions::sign(&app, &id, &user)?;
     // The lines can be very long.
     let detail: Vec<String> = changes.iter().map(|(key, values)| format!("{key} ({})", values.len())).collect();
     audit(&app.db, Some(&user), "config.edit", Some(&id), &detail.join(", "));
     Ok(Json(rules))
+}
+
+async fn list_versions(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Vec<Version>>> {
+    authorize(&app, &user, "config.view", &id)?;
+    Ok(Json(versions::list(&app, &id)?))
+}
+
+async fn restore(app: Shared, user: User, Path((id, version)): Path<(String, i64)>) -> Result<StatusCode> {
+    authorize(&app, &user, "config.edit", &id)?;
+    versions::restore(&app, &id, version)?;
+    versions::sign(&app, &id, &user)?;
+    audit(&app.db, Some(&user), "config.restore", Some(&id), "");
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// Everything there is in the game this server has, to choose from.
@@ -95,6 +113,7 @@ async fn copy(app: Shared, user: User, Path(id): Path<String>, Body(body): Body<
     }
     for to in body.to.iter().filter(|to| **to != id) {
         servers::copy_settings(&app, &id, to)?;
+        versions::sign(&app, to, &user)?;
         if body.mods {
             mods::set(&app, to, source.config.mods.clone()).await?;
         }
@@ -135,6 +154,7 @@ async fn write_file(
 ) -> Result<Json<FileText>> {
     authorize(&app, &user, "config.edit", &id)?;
     servers::write_file(&app, &id, file, &new.content, &new.revision)?;
+    versions::sign(&app, &id, &user)?;
     audit(&app.db, Some(&user), "config.edit_file", Some(&id), file.name());
     Ok(Json(servers::read_file(&app, &id, file)?))
 }

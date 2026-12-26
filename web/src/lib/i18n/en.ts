@@ -1359,9 +1359,28 @@ export const en: Record<keyof typeof es, string> = {
 	'config.group.creatures': 'Creatures',
 	'config.group.items': 'Items',
 	'config.group.server': 'Server',
-	'config.group.advanced': 'Files',
+	'config.group.advanced': 'More',
 	'rules.part.changed': 'What you changed',
 	'rules.part.common': 'Most wanted',
 	'rules.part.map': 'From this map',
-	'rules.part.rest': 'Everything else'
+	'rules.part.rest': 'Everything else',
+
+	'config.versions': 'History',
+	'versions.text':
+		'The last 100 changes to the settings, and how to go back. It leaves out the name, ports and passwords.',
+	'versions.none': 'No changes yet.',
+	'versions.panel': 'The panel',
+	'versions.normal': 'as in the game',
+	'versions.table': 'table changed',
+	'versions.and_more': 'and {count} more',
+	'versions.whole': 'Show everything',
+	'versions.undo': 'Undo',
+	'versions.before': 'Go back to before this',
+	'versions.undo_title': 'Go back to how it was?',
+	'versions.undo_text':
+		'This change is undone. It applies on the next start, and you can undo it too.',
+	'versions.undo_later':
+		'This change and the {count} after it are undone. It applies on the next start, and you can undo it too.',
+	'versions.undone': 'Settings brought back',
+	'audit.config.restore': 'went back to earlier settings'
 };

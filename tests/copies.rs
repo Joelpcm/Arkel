@@ -151,9 +151,14 @@ async fn servers_can_be_copied() {
     let new = json!({ "admin": "otherpassword", "join": "" });
     client.call(Method::PUT, &format!("/servers/{c}/passwords"), new.clone()).await;
     client.call(Method::PATCH, &format!("/servers/{a}/settings"), json!({ "XPMultiplier": "7" })).await;
+    let rules = json!({ "PreventDinoTameClassNames": ["\"Rex_Character_BP_C\""] });
+    client.call(Method::PATCH, &format!("/servers/{a}/rules"), rules.clone()).await;
     let to = json!({ "to": [c, a] });
     assert_eq!(client.post(&format!("/servers/{a}/settings/copy"), to).await.0, StatusCode::NO_CONTENT);
     assert_eq!(client.get(&format!("/servers/{c}/settings")).await.1["XPMultiplier"], "7");
+    assert_eq!(client.get(&format!("/servers/{c}/rules")).await.1, rules);
+    let (_, d) = client.post(&copy, json!({ "name": "D" })).await;
+    assert_eq!(client.get(&format!("/servers/{}/rules", d["id"].as_str().unwrap())).await.1, rules);
     assert_eq!(passwords(c).await, new);
     assert_eq!(client.get(&format!("/servers/{c}")).await.1["name"], "C");
 }

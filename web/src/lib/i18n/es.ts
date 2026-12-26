@@ -1362,9 +1362,28 @@ export const es = {
 	'config.group.creatures': 'Criaturas',
 	'config.group.items': 'Objetos',
 	'config.group.server': 'Servidor',
-	'config.group.advanced': 'Archivos',
+	'config.group.advanced': 'Más',
 	'rules.part.changed': 'Lo que has cambiado',
 	'rules.part.common': 'Lo más buscado',
 	'rules.part.map': 'De este mapa',
-	'rules.part.rest': 'Todo lo demás'
+	'rules.part.rest': 'Todo lo demás',
+
+	'config.versions': 'Historial',
+	'versions.text':
+		'Los últimos 100 cambios de la configuración, y cómo volver atrás. No incluye el nombre, los puertos ni las contraseñas.',
+	'versions.none': 'Todavía no hay cambios apuntados.',
+	'versions.panel': 'El panel',
+	'versions.normal': 'como en el juego',
+	'versions.table': 'tabla cambiada',
+	'versions.and_more': 'y {count} más',
+	'versions.whole': 'Ver todo',
+	'versions.undo': 'Deshacer',
+	'versions.before': 'Volver a antes de esto',
+	'versions.undo_title': '¿Volver a cómo estaba antes?',
+	'versions.undo_text':
+		'Se deshace este cambio. Se aplicará en el próximo arranque, y también podrás deshacerlo.',
+	'versions.undo_later':
+		'Se deshacen este cambio y los {count} posteriores. Se aplicará en el próximo arranque, y también podrás deshacerlo.',
+	'versions.undone': 'Configuración recuperada',
+	'audit.config.restore': 'volvió a una configuración anterior'
 };
