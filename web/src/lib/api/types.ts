@@ -283,6 +283,20 @@ export interface PanelSettings {
 	discord: { configured: boolean; events: NoticeKind[]; language: 'es' | 'en' };
 	/** Whether there is a CurseForge key. */
 	curseforge: boolean;
+	/** The page for people without an account. */
+	status: { enabled: boolean; servers: string[]; names: boolean; link: string | null };
+}
+
+/** What that page tells about a server. */
+export interface ShownServer {
+	name: string;
+	map: string;
+	phase: Phase;
+	max_players: number;
+	online: number;
+	players: string[];
+	events: string[];
+	next: { kind: 'start' | 'stop' | 'restart'; at: number } | null;
 }
 
 export interface Cluster {

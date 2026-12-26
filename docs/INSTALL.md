@@ -76,6 +76,20 @@ El proxy debe conservar la cabecera `Host` (Caddy lo hace; en nginx, `proxy_set_
 
 Con eso marca las cookies como seguras y se fía de la dirección de cliente que manda el proxy. Úsalo solo si nadie puede llegar al panel sin pasar por él, y ten en cuenta que ya no podrás entrar por HTTP.
 
+### Solo la página para amigos
+
+Si solo quieres que se vea desde fuera la página de estado, deja pasar sus rutas y nada más:
+
+```text
+ark.ejemplo.com {
+	@amigos path /status/* /api/v1/status/* /_app/* /icon.svg
+	reverse_proxy @amigos 127.0.0.1:8080
+	respond 404
+}
+```
+
+En ese caso no uses `--behind-proxy`: tú sigues entrando por tu red. El enlace que copia el panel lleva la dirección con la que has entrado; cambia esa parte por la de fuera.
+
 ## Actualizar
 
 ```bash

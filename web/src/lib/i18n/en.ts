@@ -1417,5 +1417,36 @@ export const en: Record<keyof typeof es, string> = {
 	'versions.undo_one':
 		'This change and the next one are undone. It applies on the next start, and you can undo it too.',
 
-	'templates.same': 'This server already has it.'
+	'templates.same': 'This server already has it.',
+
+	'status.title': 'Page for your friends',
+	'status.text': 'A link that shows how the servers are doing, with no account needed.',
+	'status.enabled': 'Turn the page on',
+	'status.enabled_help':
+		'Whoever has the link sees the map, how many are playing, the events and the next restart. They cannot touch anything.',
+	'status.link': 'Link',
+	'status.link_help':
+		'Your friends must be able to open this address: if it only works at your home, they will not see it from outside.',
+	'status.open': 'Open the page',
+	'status.renew': 'Change the link',
+	'status.renew_title': 'Change the link?',
+	'status.renew_text': 'The current one stops working and you will have to send the new one.',
+	'status.names': 'Show who is playing',
+	'status.names_help': 'Otherwise only how many they are.',
+	'status.servers': 'Servers it shows',
+	'status.heading': 'ARK servers',
+	'status.gone': 'This link does not work',
+	'status.gone_text': 'It may have been changed. Ask whoever runs the servers for the new one.',
+	'status.offline': 'There is no connection with the servers right now. It will try again.',
+	'status.empty': 'There are no servers to show',
+	'status.empty_text': 'Whoever runs them has not chosen any yet.',
+	'status.online': '{count} of {max} players',
+	'status.who': 'Who is playing',
+	'status.nobody': 'Nobody is playing.',
+	'status.event': 'Event: {name}',
+	'status.next_start': 'Opens in {time} ({date})',
+	'status.next_stop': 'Closes in {time} ({date})',
+	'status.next_restart': 'Next restart in {time} ({date})',
+	'audit.settings.status': 'changed the page for friends',
+	'audit.settings.status_link': 'changed the link of the page for friends'
 };

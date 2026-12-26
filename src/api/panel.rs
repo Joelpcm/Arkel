@@ -5,11 +5,14 @@ use crate::{
     app::App,
     auth::{User, audit},
     error::{Error, Result},
-    mods, notify, update,
+    mods, notify,
+    status::{self, Shown},
+    update,
 };
 use axum::{
     Json, Router,
-    http::StatusCode,
+    extract::Path,
+    http::{HeaderName, StatusCode, header},
     routing::{get, post, put},
 };
 use serde::{Deserialize, Serialize};
@@ -21,6 +24,9 @@ pub fn routes() -> Router<App> {
         .route("/settings/discord", put(set_discord))
         .route("/settings/curseforge", put(set_curseforge))
         .route("/settings/discord/test", post(test_discord))
+        .route("/settings/status", put(set_status))
+        .route("/settings/status/link", post(renew_link))
+        .route("/status/{link}", get(public_status))
 }
 
 #[derive(Serialize)]
@@ -37,12 +43,18 @@ struct Settings {
     discord: Discord,
     /// Whether there is a key: it is never sent back.
     curseforge: bool,
+    status: status::Settings,
 }
 
 async fn show(app: Shared, user: User) -> Result<Json<Settings>> {
     user.require("settings.manage")?;
     let discord = Discord { configured: notify::configured(&app)?, settings: notify::settings(&app)? };
-    Ok(Json(Settings { updates: update::settings(&app)?, discord, curseforge: mods::configured(&app)? }))
+    Ok(Json(Settings {
+        updates: update::settings(&app)?,
+        discord,
+        curseforge: mods::configured(&app)?,
+        status: status::settings(&app)?,
+    }))
 }
 
 async fn set_updates(app: Shared, user: User, Body(new): Body<update::Settings>) -> Result<StatusCode> {
@@ -87,4 +99,26 @@ async fn set_curseforge(app: Shared, user: User, Body(new): Body<Key>) -> Result
     mods::set_key(&app, &new.key).await?;
     audit(&app.db, Some(&user), "settings.curseforge", None, "");
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn set_status(app: Shared, user: User, Body(new): Body<status::Settings>) -> Result<StatusCode> {
+    user.require("settings.manage")?;
+    status::save(&app, new)?;
+    audit(&app.db, Some(&user), "settings.status", None, "");
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn renew_link(app: Shared, user: User) -> Result<StatusCode> {
+    user.require("settings.manage")?;
+    status::renew(&app)?;
+    audit(&app.db, Some(&user), "settings.status_link", None, "");
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// The only thing the panel tells to somebody without an account.
+async fn public_status(
+    app: Shared,
+    Path(link): Path<String>,
+) -> Result<([(HeaderName, &'static str); 1], Json<Vec<Shown>>)> {
+    Ok(([(header::CACHE_CONTROL, "no-store")], Json(status::page(&app, &link)?)))
 }

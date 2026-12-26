@@ -28,6 +28,12 @@ En *Configuración* hay un editor para cada cosa. Las listas salen del juego ins
 
 Los cambios de criaturas solo afectan a las que aparezcan después: usa *Renovar los dinos salvajes* para verlos ya. Si traías un `Game.ini` de otro panel, sus líneas salen en estos editores.
 
+### Historial y plantillas
+
+- En *Configuración → Historial* está cada cambio, con quién lo hizo y qué valía antes. **Volver a antes de esto** deshace ese cambio y todos los que vinieron después; eso también queda en el historial, así que se puede deshacer. Se guardan los últimos 100 de cada servidor. Las contraseñas no entran.
+- El botón **Plantillas** guarda partes de la configuración (el botín, los niveles, las criaturas…) para usarlas en cualquier servidor. Usar una guardada **sustituye** esa parte entera; usar una ya hecha **añade** a lo que tengas. En los dos casos ves los cambios y decides si los guardas.
+- Las plantillas son de todo el panel: las ve cualquiera que pueda cambiar la configuración de algún servidor. Las borra quien las hizo o quien administra el panel.
+
 ## Copias
 
 - Llevan mundo, personajes, tribus y configuración. Se pueden hacer con el servidor en marcha.
@@ -110,6 +116,14 @@ En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza so
 - Un rol se da para todo el panel o para un servidor concreto.
 - En *Actividad* está quién hizo qué.
 - **Verificación en dos pasos**: cada uno la activa en *Mi cuenta* con una app de códigos del móvil. Guarda los códigos de recuperación. Muy recomendable si el panel se ve desde internet.
+
+## Página para tus amigos
+
+En *Ajustes → Página para tus amigos* activas un enlace que se abre sin cuenta. Enseña el mapa, si está abierto, cuántos juegan (y quiénes, si quieres), el evento activo y el próximo reinicio programado. Nada más: ni la dirección, ni los ajustes, ni las contraseñas.
+
+- Tú eliges qué servidores salen. Los que crees después no salen hasta que los marques.
+- Quien tenga el enlace puede verla. Si se te escapa, **Cambiar el enlace** deja el viejo sin servicio.
+- Tus amigos tienen que poder llegar al panel. Para no abrirlo entero, el proxy puede dejar pasar [solo esta página](INSTALL.md#solo-la-página-para-amigos).
 
 ## Problemas frecuentes
 
