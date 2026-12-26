@@ -9,25 +9,34 @@ const KEEP: i64 = 30 * 86400;
 /// Points a chart can show.
 const POINTS: i64 = 240;
 
+pub struct Sample {
+    pub cpu: f64,
+    pub memory: u64,
+    pub players: usize,
+    /// The game does not say it until it is ready.
+    pub fps: Option<u32>,
+}
+
 /// The sample due now, if any. A map that is still loading has no players.
-pub fn due(live: &mut Runtime) -> Option<(f64, u64, usize)> {
+pub fn due(live: &mut Runtime) -> Option<Sample> {
     let usage = live.usage.as_ref()?;
     if now() - live.sampled_at < EVERY {
         return None;
     }
     live.sampled_at = now();
-    Some((usage.cpu_percent, usage.memory, live.players.len()))
+    Some(Sample { cpu: usage.cpu_percent, memory: usage.memory, players: live.players.len(), fps: live.fps })
 }
 
-pub fn note(app: &App, id: &str, (cpu, memory, players): (f64, u64, usize)) -> Result<()> {
+pub fn note(app: &App, id: &str, sample: Sample) -> Result<()> {
     app.db.with(|c| {
         let at = now() / EVERY * EVERY;
-        c.prepare_cached("INSERT OR REPLACE INTO usage VALUES (?1, ?2, ?3, ?4, ?5)")?.execute(params![
+        c.prepare_cached("INSERT OR REPLACE INTO usage VALUES (?1, ?2, ?3, ?4, ?5, ?6)")?.execute(params![
             id,
             at,
-            cpu,
-            memory as i64,
-            players as i64
+            sample.cpu,
+            sample.memory as i64,
+            sample.players as i64,
+            sample.fps
         ])?;
         c.prepare_cached("DELETE FROM usage WHERE server_id = ?1 AND at < ?2")?.execute(params![id, at - KEEP])
     })?;
@@ -42,6 +51,8 @@ pub struct Point {
     pub memory: f64,
     /// The most there were at once.
     pub players: i64,
+    /// The worst minute, if the game said it.
+    pub fps: Option<u32>,
 }
 
 #[derive(Serialize)]
@@ -60,11 +71,11 @@ pub fn read(app: &App, id: &str, hours: i64) -> Result<History> {
     let from = (to - span) / step * step;
     let points = app.db.with(|c| {
         c.prepare(
-            "SELECT at / ?3 * ?3, avg(cpu), avg(memory), max(players) FROM usage
+            "SELECT at / ?3 * ?3, avg(cpu), avg(memory), max(players), min(fps) FROM usage
              WHERE server_id = ?1 AND at >= ?2 GROUP BY 1 ORDER BY 1",
         )?
         .query_map(params![id, from, step], |r| {
-            Ok(Point { at: r.get(0)?, cpu: r.get(1)?, memory: r.get(2)?, players: r.get(3)? })
+            Ok(Point { at: r.get(0)?, cpu: r.get(1)?, memory: r.get(2)?, players: r.get(3)?, fps: r.get(4)? })
         })?
         .collect()
     })?;

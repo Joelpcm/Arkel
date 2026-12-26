@@ -103,6 +103,19 @@ def install_mods(mods):
         leave(10)
 
 
+fps = 30.3
+
+
+def perf():
+    log(f"ServerPerf: fps={fps} gtMs=8.3 gtMaxMs=29 gtCpuMs=-1.0 players={len(players)} npc=20000")
+
+
+def every_minute():
+    while True:
+        time.sleep(60)
+        perf()
+
+
 def leave(code=0):
     log("Log file closed")
     os._exit(code)
@@ -162,6 +175,10 @@ def command(text):
             stamp(f"{rest} [UniqueNetId:{ident} Platform:None] left this ARK!")
     if name == "faketribe":
         stamp(f"Tribe Los Dodos, ID 1234567: Day 12, 03:04:05: {rest})")
+    if name == "fakefps":  # "fakefps 12": the server is struggling
+        global fps
+        fps = float(rest)
+        perf()
     if name == "fakecrash":
         threading.Timer(0.2, os._exit, (1,)).start()
     return "Server received, But no response!!"
@@ -210,6 +227,7 @@ log(f"Commandline:  {' '.join(sys.argv[2:])}")
 log("Full Startup: 3.00 seconds")
 save()
 log("Server has completed startup and is now advertising for join. (0.01GB Mem)", 216)
+threading.Thread(target=every_minute, daemon=True).start()
 if "FAKE_CRASH_AFTER" in os.environ:
     threading.Timer(float(os.environ["FAKE_CRASH_AFTER"]), os._exit, (1,)).start()
 while True:

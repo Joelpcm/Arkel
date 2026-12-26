@@ -248,6 +248,7 @@ const MIGRATIONS: &[&str] = &[
     );
     ALTER TABLE players ADD COLUMN greeted_at INTEGER;
     ",
+    "ALTER TABLE usage ADD COLUMN fps INTEGER;",
 ];
 
 #[derive(Clone)]

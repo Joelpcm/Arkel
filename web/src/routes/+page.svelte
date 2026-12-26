@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		Activity,
 		CircleCheck,
 		CircleMinus,
 		CircleX,
@@ -48,7 +49,7 @@
 	</PageHeader>
 
 	{#if live.ready}
-		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
 			<StatCard
 				icon={Server}
 				label={t('dashboard.running')}
@@ -82,7 +83,7 @@
 					detail={t('dashboard.disk_detail')}
 					tone={{ fine: 'teal', low: 'amber', critical: 'red' }[game.disk] as
 						'teal' | 'amber' | 'red'}
-					href={can('settings.manage') ? '/disk' : undefined}
+					href={can('settings.manage') ? '/settings?view=disk' : undefined}
 				/>
 			{/if}
 		</div>
@@ -102,37 +103,37 @@
 				</div>
 				<div class="space-y-6">
 					<GameSection />
-					<Section title={t('dashboard.activity')}>
-						<ul class="space-y-3">
-							{#each activity as operation (operation.id)}
-								<li class="flex gap-3 text-sm">
-									{#if operation.status === 'running'}
-										<LoaderCircle class="mt-0.5 h-4 w-4 shrink-0 animate-spin text-teal-500" />
-									{:else if operation.status === 'done'}
-										<CircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
-									{:else if operation.status === 'cancelled'}
-										<CircleMinus class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-									{:else}
-										<CircleX class="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-									{/if}
-									<div class="min-w-0 flex-1">
-										<p>{maybe(`operation.${operation.kind}`) ?? operation.kind}</p>
-										<p class="text-xs text-muted-foreground">
-											{#if nameOf(operation.server)}{nameOf(operation.server)} ·
-											{/if}{ago(operation.started_at, clock.now)}
-										</p>
-										{#if operation.status === 'cancelled'}
-											<p class="text-xs text-muted-foreground">{t('operation.cancelled')}</p>
-										{:else if operation.error}
-											<p class="text-xs text-red-600 dark:text-red-400">{reason(operation)}</p>
+					{#if activity.length}
+						<Section icon={Activity} title={t('dashboard.activity')}>
+							<ul class="space-y-3">
+								{#each activity as operation (operation.id)}
+									<li class="flex gap-3 text-sm">
+										{#if operation.status === 'running'}
+											<LoaderCircle class="mt-0.5 h-4 w-4 shrink-0 animate-spin text-teal-500" />
+										{:else if operation.status === 'done'}
+											<CircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
+										{:else if operation.status === 'cancelled'}
+											<CircleMinus class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+										{:else}
+											<CircleX class="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
 										{/if}
-									</div>
-								</li>
-							{:else}
-								<li class="text-sm text-muted-foreground">{t('dashboard.no_activity')}</li>
-							{/each}
-						</ul>
-					</Section>
+										<div class="min-w-0 flex-1">
+											<p>{maybe(`operation.${operation.kind}`) ?? operation.kind}</p>
+											<p class="text-xs text-muted-foreground">
+												{#if nameOf(operation.server)}{nameOf(operation.server)} ·
+												{/if}{ago(operation.started_at, clock.now)}
+											</p>
+											{#if operation.status === 'cancelled'}
+												<p class="text-xs text-muted-foreground">{t('operation.cancelled')}</p>
+											{:else if operation.error}
+												<p class="text-xs text-red-600 dark:text-red-400">{reason(operation)}</p>
+											{/if}
+										</div>
+									</li>
+								{/each}
+							</ul>
+						</Section>
+					{/if}
 				</div>
 			</div>
 		{/if}

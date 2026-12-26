@@ -7,8 +7,15 @@
 	let {
 		dirty,
 		onsave,
-		ondiscard
-	}: { dirty: boolean; onsave: () => Promise<unknown>; ondiscard: () => void } = $props();
+		ondiscard,
+		keeps = () => false
+	}: {
+		dirty: boolean;
+		onsave: () => Promise<unknown>;
+		ondiscard: () => void;
+		/** Whether what is not saved is still there after going to that address. */
+		keeps?: (to: URL) => boolean;
+	} = $props();
 	let saving = $state(false);
 
 	async function save() {
@@ -18,6 +25,7 @@
 	}
 
 	beforeNavigate((navigation) => {
+		if (navigation.to && keeps(navigation.to.url)) return;
 		if (dirty && !window.confirm(t('save.leave'))) navigation.cancel();
 	});
 </script>

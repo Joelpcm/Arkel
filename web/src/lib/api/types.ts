@@ -43,6 +43,8 @@ export interface Server {
 	players: Player[];
 	cpu: number | null;
 	memory: number | null;
+	/** Times a second that the game moves the world. */
+	fps: number | null;
 	needs_restart: boolean;
 	/** Names of the active events. */
 	events: string[];
@@ -119,6 +121,8 @@ export interface Usage {
 	cpu: number;
 	memory: number;
 	players: number;
+	/** The worst minute. */
+	fps: number | null;
 }
 
 export interface History {

@@ -35,6 +35,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 26. Aviso de versión nueva de Arkel | Terminada |
 | 27. Censo del mapa | Terminada |
 | 28. Bienvenida y normas | Terminada |
+| 29. Ajustes por grupos y fluidez | Terminada |
 
 ## Sin verificar
 
@@ -55,10 +56,10 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Líneas reales del registro de tribus: hace falta una tribu. El formato y las frases salen del ejecutable de ASA; la prueba es con el juego simulado.
 - La página pública detrás de un proxy real: se probó cortando en el navegador las rutas que la guía dice que no pasan.
 - Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
-
 - El chat de un jugador real: el panel entiende las dos formas en que lo escribe el juego (log y `GetChat`), sacadas del ejecutable, pero aquí solo se han visto los mensajes del servidor.
 - Las criaturas domadas del censo: los campos se conocen por `ark-save-parser` y se probaron escribiéndolos en una copia de un mundo real; aquí no hay ninguna domada de verdad.
 - La bienvenida con un jugador real: con ASA real se comprobó que los mensajes salen en el chat, y la entrada, con el juego simulado.
+- La fluidez con jugadores: solo se ha visto el mapa real vacío, a 30.
 
 ## Dudas para el usuario
 
@@ -247,6 +248,12 @@ Repaso de seguridad: `npm audit` y `cargo audit` sin vulnerabilidades. `cargo au
 - El mensaje va por `ServerChat`, que ven todos. ASA admite `ServerChatTo` y `ServerChatToPlayer` (salen en el log como `SERVER: …`), pero contesta y anota lo mismo aunque ese jugador no exista: sin uno real no se sabe si solo lo ve él.
 - «Nuevo» es quien el panel ve por primera vez después de activar la bienvenida. Se espera a que salga en la lista de jugadores; si se ha ido, no se dice nada.
 - Los datos (`{jugador}`, `{mapa}`…) se rellenan de una sola pasada, para que un nombre con llaves no cambie el mensaje. Con ASA real se comprobó que `|` no separa órdenes por RCON.
+
+## Decisiones de la fase 29
+
+- *Ajustes* se divide como *Configuración*, con el mismo menú (`side-menu.svelte`), y la parte abierta va en la dirección (`/settings?view=…`). *Disco* y *Versión* dejan de ser páginas sueltas. Lo que está sin guardar en una parte espera mientras se miran las otras.
+- **Fluidez.** ASA anota cada minuto en el log las veces por segundo que mueve el mundo (`ServerPerf: fps=…`); el tope visto es 30. Se avisa por debajo de 25 y de 15, elegidos a ojo. En la gráfica sale el peor minuto de cada tramo, porque la media esconde los tirones. Con el mapa real y sin jugadores marca 30.
+- En el móvil las tarjetas de datos van de dos en dos y los botones de cada fila a la derecha.
 
 ## Más adelante
 

@@ -9,9 +9,10 @@ test('axes end on a round number that covers everything', () => {
 });
 
 test('a stopped map leaves a gap', () => {
-	const at = (time: number) => ({ at: time, cpu: 1, memory: 1, players: 1 });
+	const at = (time: number) => ({ at: time, cpu: 1, memory: 1, players: 1, fps: null });
 	const lines = pieces([at(0), at(60), at(120), at(600)], 60, (point) => point.cpu);
 	expect(lines.map((line) => line.length)).toEqual([3, 1]);
+	expect(pieces([at(0), at(60)], 60, (point) => point.fps)).toEqual([]);
 });
 
 test('few enough marks', () => {

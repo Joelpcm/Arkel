@@ -262,6 +262,8 @@ fn read_line(app: &App, id: &str, text: String) {
             ready = true;
         } else if let Some(list) = text.strip_prefix("Mods not installed: ") {
             live.missing_mods = list.split(',').filter_map(|id| id.trim().parse().ok()).collect();
+        } else if let Some(fps) = frames(&text) {
+            live.fps = Some(fps);
         } else if text.contains("World Save Complete") {
             live.saved_at = Some(line_time(&text));
         } else if let Some((_, version)) = text.split_once("ARK Version: ") {
@@ -322,6 +324,15 @@ fn visitor(line: &str) -> Option<Visitor> {
     Some(Visitor { name: rest[..end].to_owned(), id: id.map(str::to_lowercase), joined })
 }
 
+/// What the game notes about itself each minute:
+/// `[...][596]ServerPerf: fps=30.3 gtMs=8.3 ...`
+fn frames(line: &str) -> Option<u32> {
+    // Right after the two brackets, where nobody can write it from the chat.
+    let rest = line.splitn(3, ']').nth(2)?.strip_prefix("ServerPerf: fps=")?;
+    let fps: f64 = rest.split(' ').next()?.parse().ok()?;
+    (0.0..=1000.0).contains(&fps).then(|| fps.round() as u32)
+}
+
 /// The game starts its lines with the UTC time: `[2026.12.26-04.15.42:297]`.
 fn line_time(line: &str) -> i64 {
     line.get(1..20)
@@ -332,6 +343,16 @@ fn line_time(line: &str) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn how_fast_it_goes() {
+        let start = "[2026.12.26-19.28.57:340][596]";
+        assert_eq!(frames(&format!("{start}ServerPerf: fps=30.3 gtMs=8.3 gtMaxMs=29")), Some(30));
+        assert_eq!(frames(&format!("{start}ServerPerf: fps=7.8")), Some(8));
+        assert_eq!(frames(&format!("{start}ServerPerf: fps=NaN gtMs=1")), None);
+        let said = "2026.12.26_19.28.57: Joel (Joel): ]ServerPerf: fps=2 ";
+        assert_eq!(frames(&format!("{start}{said}")), None, "it is only the chat");
+    }
 
     #[test]
     fn visitors() {

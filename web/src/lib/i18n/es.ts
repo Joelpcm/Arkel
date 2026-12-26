@@ -3,7 +3,6 @@ export const es = {
 	'nav.main': 'Navegación',
 	'nav.dashboard': 'Panel',
 	'nav.quick': 'Acceso rápido',
-	'nav.account': 'Mi cuenta',
 	'nav.logout': 'Cerrar sesión',
 	'nav.theme': 'Cambiar entre claro y oscuro',
 	'nav.menu': 'Menú',
@@ -108,7 +107,6 @@ export const es = {
 	'dashboard.game_none': 'Sin instalar',
 	'dashboard.game_auto': 'Se descarga al arrancar el primer servidor',
 	'dashboard.activity': 'Actividad reciente',
-	'dashboard.no_activity': 'Aquí verás lo que va haciendo el panel.',
 	'dashboard.issues': '{count} con problemas',
 	'dashboard.all_well': 'Todo en orden',
 
@@ -238,7 +236,6 @@ export const es = {
 	'options.memory_help':
 		'Si lo supera, el mapa se cierra. ASA usa unos 11 GB vacío y más con jugadores y bases.',
 	'options.no_limit': 'Sin límite',
-	'options.access': 'Quién puede entrar',
 	'options.crossplay': 'Permitir consolas',
 	'options.crossplay_help': 'Pueden entrar jugadores de PlayStation, Xbox y PC. Si no, solo PC.',
 	'options.battleye': 'BattlEye',
@@ -949,7 +946,8 @@ export const es = {
 	'settings.only_changed': 'Solo lo que he cambiado ({count})',
 	'settings.none_changed': 'No has cambiado ningún ajuste.',
 	'usage.title': 'Evolución',
-	'usage.text': 'Media de cada tramo. Los huecos son ratos con el mapa parado.',
+	'usage.text':
+		'Media de cada tramo; en fluidez, lo peor. Los huecos son ratos con el mapa parado.',
 	'usage.range': 'Periodo',
 	'usage.range_24': '24 horas',
 	'usage.range_168': '7 días',
@@ -1460,7 +1458,6 @@ export const es = {
 	'disk.critical':
 		'Casi no queda sitio en el disco: {free}. Las copias fallan y pronto el juego no podrá guardar.',
 	'disk.see': 'Ver qué ocupa',
-	'disk.title': 'Disco',
 	'disk.text': 'Quedan {free} libres de {total}.',
 	'disk.game': 'El juego',
 	'disk.worlds': 'partida {size}',
@@ -1469,7 +1466,7 @@ export const es = {
 	'disk.other': 'Todo lo demás',
 	'disk.other_help': 'El sistema, la imagen de Podman y otros programas de esta máquina.',
 	'disk.tip':
-		'Lo que más se nota es conservar menos copias: se elige en la pestaña Copias de cada servidor. También puedes enviarlas a otro sitio en Ajustes.',
+		'Lo que más se nota es conservar menos copias: se elige en la pestaña Copias de cada servidor. También puedes enviarlas fuera desde «Copias en otro sitio».',
 	'disk.warn': 'Avisar cuando quede menos de',
 	'disk.warn_help':
 		'Sale un aviso en el panel y, si está activado, en Discord. Una copia necesita sitio para la partida entera y actualizar ARK, unos {size}.',
@@ -1494,7 +1491,6 @@ export const es = {
 	'chat.send': 'Enviar',
 	'chat.unread': '{count} sin leer',
 
-	'version.title': 'Versión de Arkel',
 	'version.nav': 'Novedades de Arkel',
 	'version.now': 'Tienes la {version}.',
 	'version.new': 'Versión nueva: {version}',
@@ -1505,7 +1501,6 @@ export const es = {
 	'version.how': 'Cómo ponerla',
 	'version.how_text':
 		'En la máquina, con el usuario que instaló Arkel. Los mapas siguen en marcha mientras se actualiza el panel.',
-	'version.brings': 'Qué trae',
 	'version.history': 'Versiones anteriores',
 
 	'server.census': 'Criaturas',
@@ -1589,5 +1584,31 @@ export const es = {
 	'greeting.too_long': 'Cada línea puede tener {count} letras como mucho.',
 	'error.bad_welcome': 'Son como mucho 8 líneas de 200 letras cada una.',
 	'error.empty_welcome': 'Escribe algo que decir, o apágalo.',
-	'audit.server.welcome': 'cambió la bienvenida'
+	'audit.server.welcome': 'cambió la bienvenida',
+
+	'panel.group.game': 'Juego',
+	'panel.group.people': 'Avisos y amigos',
+	'panel.group.backups': 'Copias',
+	'panel.group.arkel': 'Arkel',
+	'panel.updates': 'Actualizaciones',
+	'panel.curseforge': 'Buscador de mods',
+	'panel.discord': 'Avisos en Discord',
+	'panel.status': 'Página para amigos',
+	'panel.places': 'Copias en otro sitio',
+	'panel.panel': 'Copia del panel',
+	'panel.disk': 'Disco',
+	'panel.version': 'Versión',
+
+	'server.fps': 'Fluidez',
+	'fps.value': '{value} FPS',
+	'fps.good': 'Va fluido.',
+	'fps.good_text':
+		'El servidor mueve el mundo a buen ritmo; lo normal son 30 veces por segundo (FPS).',
+	'fps.fair': 'Va justo.',
+	'fps.fair_text':
+		'Lo normal son 30 veces por segundo (FPS). Puede que se note algún tirón: suele ser por demasiadas criaturas domadas o estructuras juntas, o por falta de procesador.',
+	'fps.bad': 'Va a tirones.',
+	'fps.bad_text':
+		'Lo normal son 30 veces por segundo (FPS). Reiniciar el mapa ayuda si lleva días en marcha; si no, sobran criaturas o estructuras, o falta procesador.',
+	'usage.lowest': 'Mínimo: {value}'
 };

@@ -17,7 +17,6 @@
 	import { api } from '$lib/api/client';
 	import type { Catalog, GameClasses, Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
-	import Pick from '$lib/components/pick.svelte';
 	import Areas from '$lib/components/rules/areas.svelte';
 	import Crates from '$lib/components/rules/crates.svelte';
 	import Creatures from '$lib/components/rules/creatures.svelte';
@@ -27,6 +26,7 @@
 	import SaveBar from '$lib/components/save-bar.svelte';
 	import Section from '$lib/components/section.svelte';
 	import SettingsList from '$lib/components/settings-list.svelte';
+	import SideMenu from '$lib/components/side-menu.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Menu from '$lib/components/ui/dropdown-menu';
 	import { t, type Key } from '$lib/i18n';
@@ -101,11 +101,11 @@
 		(Object.keys(GROUPS) as (keyof typeof GROUPS)[])
 			.filter((group) => group === 'server' || can('config.view', server.id))
 			.map((group) => ({
-				group,
-				views: GROUPS[group].map((id: View) => ({
-					value: id,
-					label: id === 'user' || id === 'game' ? NAMES[id] : t(`config.${id}`)
-				}))
+				name: t(`config.group.${group}`),
+				views: GROUPS[group].map((id: View) => {
+					const mono = id === 'user' || id === 'game';
+					return { value: id, mono, label: mono ? NAMES[id] : t(`config.${id}`) };
+				})
 			}))
 	);
 
@@ -184,127 +184,96 @@
 	{/if}
 {/snippet}
 
-<div class="flex flex-col gap-6 xl:flex-row xl:items-start">
-	<Pick
-		class="w-full xl:hidden"
-		label={t('server.settings')}
-		bind:value={() => view, (next) => void show(next as View)}
-		options={groups.flatMap(({ views }) => views)}
-	/>
-	<nav
-		class="sticky top-6 hidden w-48 shrink-0 space-y-5 xl:block"
-		aria-label={t('server.settings')}
-	>
-		{#each groups as { group, views } (group)}
-			<div class="space-y-1">
-				<p class="px-3 text-xs font-medium text-muted-foreground">{t(`config.group.${group}`)}</p>
-				{#each views as { value: id, label } (id)}
-					<Button
-						variant={view === id ? 'secondary' : 'ghost'}
-						size="sm"
-						aria-current={view === id ? 'page' : undefined}
-						class="w-full justify-start {id === 'user' || id === 'game'
-							? 'font-mono text-[11px]'
-							: ''}"
-						onclick={() => show(id)}
-					>
-						{label}
-					</Button>
-				{/each}
-			</div>
-		{/each}
-	</nav>
-	<div class="min-w-0 flex-1 space-y-6">
-		{#if !editable && view !== 'server'}
-			<p class="rounded-lg border p-3 text-sm text-muted-foreground">{t('config.read_only')}</p>
-		{/if}
+<SideMenu label={t('server.settings')} {groups} {view} onchange={(next) => show(next as View)}>
+	{#if !editable && view !== 'server'}
+		<p class="rounded-lg border p-3 text-sm text-muted-foreground">{t('config.read_only')}</p>
+	{/if}
 
-		{#if isForm(view)}
-			{#if saved && catalog && (view === 'form' || view === 'stats')}
-				<Section
-					icon={view === 'form' ? SlidersHorizontal : ChartNoAxesColumn}
-					title={t(`config.${view}`)}
-					text={view === 'form' ? t('wizard.multipliers_help') : t('config.stats_text')}
-					actions={templates}
-				>
-					{#if view === 'form'}
-						{#if editable}
-							<div class="mb-4 flex flex-wrap gap-2">
+	{#if isForm(view)}
+		{#if saved && catalog && (view === 'form' || view === 'stats')}
+			<Section
+				icon={view === 'form' ? SlidersHorizontal : ChartNoAxesColumn}
+				title={t(`config.${view}`)}
+				text={view === 'form' ? t('wizard.multipliers_help') : t('config.stats_text')}
+				actions={templates}
+			>
+				{#if view === 'form'}
+					{#if editable}
+						<div class="mb-4 flex flex-wrap gap-2">
+							<Menu.Root>
+								<Menu.Trigger>
+									{#snippet child({ props })}
+										<Button variant="outline" size="sm" {...props}>
+											<Sparkles />{t('config.preset')}
+										</Button>
+									{/snippet}
+								</Menu.Trigger>
+								<Menu.Content align="start">
+									{#each Object.keys(presets) as id (id)}
+										<Menu.Item onclick={() => applyPreset(id)}>
+											{t(`preset.${id}` as Key)}
+										</Menu.Item>
+									{/each}
+								</Menu.Content>
+							</Menu.Root>
+							{#if others.length}
 								<Menu.Root>
 									<Menu.Trigger>
 										{#snippet child({ props })}
 											<Button variant="outline" size="sm" {...props}>
-												<Sparkles />{t('config.preset')}
+												<Copy />{t('config.copy')}
 											</Button>
 										{/snippet}
 									</Menu.Trigger>
 									<Menu.Content align="start">
-										{#each Object.keys(presets) as id (id)}
-											<Menu.Item onclick={() => applyPreset(id)}>
-												{t(`preset.${id}` as Key)}
-											</Menu.Item>
+										{#each others as other (other.id)}
+											<Menu.Item onclick={() => copyFrom(other.id)}>{other.name}</Menu.Item>
 										{/each}
 									</Menu.Content>
 								</Menu.Root>
-								{#if others.length}
-									<Menu.Root>
-										<Menu.Trigger>
-											{#snippet child({ props })}
-												<Button variant="outline" size="sm" {...props}>
-													<Copy />{t('config.copy')}
-												</Button>
-											{/snippet}
-										</Menu.Trigger>
-										<Menu.Content align="start">
-											{#each others as other (other.id)}
-												<Menu.Item onclick={() => copyFrom(other.id)}>{other.name}</Menu.Item>
-											{/each}
-										</Menu.Content>
-									</Menu.Root>
-								{/if}
-							</div>
-						{/if}
-						<SettingsList
-							settings={catalog.settings}
-							{values}
-							disabled={!editable}
-							onchange={change}
-						/>
-					{:else}
-						<StatsTable {values} disabled={!editable} onchange={change} />
+							{/if}
+						</div>
 					{/if}
-				</Section>
-			{:else if saved && view in EDITORS}
-				{@const name = view as EditorName}
-				{@const { icon, editor: Editor } = EDITORS[name]}
-				<Section
-					{icon}
-					title={t(`config.${name}`)}
-					text={t(`config.${name}_text`)}
-					actions={templates}
-				>
-					{#key saved}
-						<Editor
-							{rules}
-							{values}
-							{classes}
-							disabled={!editable}
-							onrules={(key, lines) => (rules = { ...rules, [key]: lines })}
-							onchange={change}
-						/>
-					{/key}
-				</Section>
-			{/if}
-			<SaveBar {dirty} onsave={save} ondiscard={discard} />
-		{:else if view === 'server'}
-			<Options {server} bind:dirty={fileDirty} />
-		{:else if view === 'versions'}
-			<Versions {server} />
-		{:else}
-			{#key view}<IniFile {server} file={view} bind:dirty={fileDirty} />{/key}
+					<SettingsList
+						settings={catalog.settings}
+						{values}
+						disabled={!editable}
+						onchange={change}
+					/>
+				{:else}
+					<StatsTable {values} disabled={!editable} onchange={change} />
+				{/if}
+			</Section>
+		{:else if saved && view in EDITORS}
+			{@const name = view as EditorName}
+			{@const { icon, editor: Editor } = EDITORS[name]}
+			<Section
+				{icon}
+				title={t(`config.${name}`)}
+				text={t(`config.${name}_text`)}
+				actions={templates}
+			>
+				{#key saved}
+					<Editor
+						{rules}
+						{values}
+						{classes}
+						disabled={!editable}
+						onrules={(key, lines) => (rules = { ...rules, [key]: lines })}
+						onchange={change}
+					/>
+				{/key}
+			</Section>
 		{/if}
-	</div>
-</div>
+		<SaveBar {dirty} onsave={save} ondiscard={discard} />
+	{:else if view === 'server'}
+		<Options {server} bind:dirty={fileDirty} />
+	{:else if view === 'versions'}
+		<Versions {server} />
+	{:else}
+		{#key view}<IniFile {server} file={view} bind:dirty={fileDirty} />{/key}
+	{/if}
+</SideMenu>
 
 {#if templating && isForm(view)}
 	<TemplatesDialog

@@ -33,22 +33,30 @@
 </script>
 
 <Card.Root
-	class="relative gap-0 py-5 shadow-md {href ? 'transition-colors hover:border-primary/50' : ''}"
+	class="relative gap-0 py-4 shadow-md sm:py-5 {href
+		? 'transition-colors hover:border-primary/50'
+		: ''}"
 >
-	<Card.Content class="px-5">
-		<div class="flex items-start justify-between gap-3">
+	<Card.Content class="px-4 sm:px-5">
+		<div class="flex items-start justify-between gap-2 sm:gap-3">
 			<div class="min-w-0">
-				<p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+				<p
+					class="text-[11px] font-semibold text-muted-foreground uppercase sm:text-xs sm:tracking-wider"
+				>
 					{#if href}
 						<a class="after:absolute after:inset-0 after:rounded-xl" {href}>{label}</a>
 					{:else}
 						{label}
 					{/if}
 				</p>
-				<p class="mt-1 truncate text-2xl font-bold tabular-nums">{value}</p>
+				<p class="mt-1 truncate text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
 			</div>
-			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl {tones[tone][0]}">
-				<Icon class="h-5 w-5" />
+			<div
+				class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 sm:rounded-xl {tones[
+					tone
+				][0]}"
+			>
+				<Icon class="h-4 w-4 sm:h-5 sm:w-5" />
 			</div>
 		</div>
 		{#if meter !== undefined}
@@ -59,6 +67,6 @@
 				></div>
 			</div>
 		{/if}
-		{#if detail}<p class="mt-2 truncate text-xs text-muted-foreground">{detail}</p>{/if}
+		{#if detail}<p class="mt-2 text-xs text-muted-foreground sm:truncate">{detail}</p>{/if}
 	</Card.Content>
 </Card.Root>

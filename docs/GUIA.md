@@ -34,6 +34,14 @@ Los cambios de criaturas solo afectan a las que aparezcan después: usa *Renovar
 - El botón **Plantillas** guarda partes de la configuración (el botín, los niveles, las criaturas…) para usarlas en cualquier servidor. Usar una guardada **sustituye** esa parte entera; usar una ya hecha **añade** a lo que tengas. En los dos casos ves los cambios y decides si los guardas.
 - Las plantillas son de todo el panel: las ve cualquiera que pueda cambiar la configuración de algún servidor. Las borra quien las hizo o quien administra el panel.
 
+## Si va a tirones
+
+En *Resumen* está la **fluidez**: cuántas veces por segundo mueve el servidor el mundo. Lo normal son 30. Por debajo de 25 va justo y por debajo de 15 se notan los tirones, aunque la conexión de los jugadores sea buena. La gráfica enseña el peor minuto de cada tramo, así que se ve a qué hora empezó y con cuántos jugadores.
+
+- Si lleva días en marcha, reinicia el mapa. Mejor aún, programa un reinicio diario en *Eventos y tareas*.
+- Baja el número de dinos o de domados por tribu en *Configuración*.
+- Si el procesador está alto en todos los mapas a la vez, a la máquina le falta potencia: cierra alguno.
+
 ## Copias
 
 - Llevan mundo, personajes, tribus y configuración. Se pueden hacer con el servidor en marcha.
@@ -68,7 +76,7 @@ Después instala el juego y, en cada servidor, trae de vuelta y restaura su últ
 
 ## Actualizaciones
 
-Todos los mapas comparten la instalación, así que actualizar los cierra todos a la vez y los vuelve a abrir. Los jugadores con el juego actualizado no pueden entrar hasta que el servidor también lo esté. En *Ajustes* puedes dejarlo automático y elegir a qué hora.
+Todos los mapas comparten la instalación, así que actualizar los cierra todos a la vez y los vuelve a abrir. Los jugadores con el juego actualizado no pueden entrar hasta que el servidor también lo esté. En *Ajustes → Actualizaciones* puedes dejarlo automático y elegir a qué hora.
 
 ## Tareas y eventos
 
@@ -128,7 +136,7 @@ El panel hace una cuenta al día aunque no mires. Con eso enseña el cambio de c
 
 En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza solo cada vez que arranca el mapa, y los jugadores los reciben al entrar.
 
-- Añádelos por su número, que está en la página del mod como *Project ID*. Con una clave de CurseForge en *Ajustes* también puedes buscarlos por nombre y el panel avisa de las versiones nuevas. La clave es gratuita, pero CurseForge decide si la acepta para ARK.
+- Añádelos por su número, que está en la página del mod como *Project ID*. Con una clave de CurseForge en *Ajustes → Buscador de mods* también puedes buscarlos por nombre y el panel avisa de las versiones nuevas. La clave es gratuita, pero CurseForge decide si la acepta para ARK.
 - Se cargan de arriba abajo: si dos cambian lo mismo, manda el primero.
 - Quitar un mod borra del mundo lo que añadía. Haz antes una copia.
 - Para jugar en un **mapa de un mod**, elige *Mapa de un mod* al crear el servidor. Hacen falta el número del mod y el nombre interno del mapa, que da su autor.
@@ -142,7 +150,7 @@ En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza so
 
 ## Página para tus amigos
 
-En *Ajustes → Página para tus amigos* activas un enlace que se abre sin cuenta. Enseña el mapa, si está abierto, cuántos juegan (y quiénes, si quieres), el evento activo y el próximo reinicio programado. Nada más: ni la dirección, ni los ajustes, ni las contraseñas.
+En *Ajustes → Página para amigos* activas un enlace que se abre sin cuenta. Enseña el mapa, si está abierto, cuántos juegan (y quiénes, si quieres), el evento activo y el próximo reinicio programado. Nada más: ni la dirección, ni los ajustes, ni las contraseñas.
 
 - Tú eliges qué servidores salen. Los que crees después no salen hasta que los marques.
 - Quien tenga el enlace puede verla. Si se te escapa, **Cambiar el enlace** deja el viejo sin servicio.
@@ -150,7 +158,7 @@ En *Ajustes → Página para tus amigos* activas un enlace que se abre sin cuent
 
 ## Disco
 
-Pulsa *Disco libre* en el panel para ver qué ocupa cada servidor: su partida, sus mods y sus copias. Ahí eliges con cuánto sitio quieres que te avise (10 GB si no cambias nada): sale una franja arriba en todas las páginas y, si lo tienes activado, un mensaje en Discord. Avisa otra vez cuando casi no queda nada.
+Pulsa *Disco libre* en el panel, o ve a *Ajustes → Disco*, para ver qué ocupa cada servidor: su partida, sus mods y sus copias. Ahí eliges con cuánto sitio quieres que te avise (10 GB si no cambias nada): sale una franja arriba en todas las páginas y, si lo tienes activado, un mensaje en Discord. Avisa otra vez cuando casi no queda nada.
 
 Con el disco lleno las copias fallan y el juego no puede guardar. El panel no cierra un mapa que no ha podido guardar: haz sitio y vuelve a intentarlo.
 

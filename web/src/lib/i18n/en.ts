@@ -5,7 +5,6 @@ export const en: Record<keyof typeof es, string> = {
 	'nav.main': 'Navigation',
 	'nav.dashboard': 'Dashboard',
 	'nav.quick': 'Quick access',
-	'nav.account': 'My account',
 	'nav.logout': 'Sign out',
 	'nav.theme': 'Switch between light and dark',
 	'nav.menu': 'Menu',
@@ -110,7 +109,6 @@ export const en: Record<keyof typeof es, string> = {
 	'dashboard.game_none': 'Not installed',
 	'dashboard.game_auto': 'It is downloaded when the first server starts',
 	'dashboard.activity': 'Recent activity',
-	'dashboard.no_activity': 'What the panel does will show up here.',
 	'dashboard.issues': '{count} with problems',
 	'dashboard.all_well': 'All good',
 
@@ -238,7 +236,6 @@ export const en: Record<keyof typeof es, string> = {
 	'options.memory_help':
 		'Above it, the map is closed. ASA uses about 11 GB when empty, more with players and bases.',
 	'options.no_limit': 'No limit',
-	'options.access': 'Who can join',
 	'options.crossplay': 'Allow consoles',
 	'options.crossplay_help': 'PlayStation, Xbox and PC players can join. Otherwise, only PC.',
 	'options.battleye': 'BattlEye',
@@ -952,7 +949,8 @@ export const en: Record<keyof typeof es, string> = {
 	'settings.only_changed': 'Only what I changed ({count})',
 	'settings.none_changed': 'You have not changed any setting.',
 	'usage.title': 'History',
-	'usage.text': 'Average of each interval. Gaps are times when the map was stopped.',
+	'usage.text':
+		'Average of each interval; for smoothness, the worst. Gaps are times when the map was stopped.',
 	'usage.range': 'Period',
 	'usage.range_24': '24 hours',
 	'usage.range_168': '7 days',
@@ -1456,7 +1454,6 @@ export const en: Record<keyof typeof es, string> = {
 	'disk.critical':
 		'The disk is almost full: {free} left. Backups fail and soon the game will not be able to save.',
 	'disk.see': 'See what takes it',
-	'disk.title': 'Disk',
 	'disk.text': '{free} free of {total}.',
 	'disk.game': 'The game',
 	'disk.worlds': 'world {size}',
@@ -1465,7 +1462,7 @@ export const en: Record<keyof typeof es, string> = {
 	'disk.other': 'Everything else',
 	'disk.other_help': 'The system, the Podman image and other programs in this machine.',
 	'disk.tip':
-		'Keeping fewer backups makes the most difference: choose how many in the Backups tab of each server. You can also send them somewhere else in Settings.',
+		'Keeping fewer backups makes the most difference: choose how many in the Backups tab of each server. You can also send them out from “Backups elsewhere”.',
 	'disk.warn': 'Warn with less than',
 	'disk.warn_help':
 		'It shows in the panel and, if turned on, in Discord. A backup needs room for the whole world, and updating ARK about {size}.',
@@ -1491,7 +1488,6 @@ export const en: Record<keyof typeof es, string> = {
 	'chat.send': 'Send',
 	'chat.unread': '{count} unread',
 
-	'version.title': 'Arkel version',
 	'version.nav': 'What is new in Arkel',
 	'version.now': 'You have {version}.',
 	'version.new': 'New version: {version}',
@@ -1502,7 +1498,6 @@ export const en: Record<keyof typeof es, string> = {
 	'version.how': 'How to install it',
 	'version.how_text':
 		'In the machine, as the user that installed Arkel. The maps keep running while the panel is updated.',
-	'version.brings': 'What it brings',
 	'version.history': 'Earlier versions',
 
 	'server.census': 'Creatures',
@@ -1585,5 +1580,30 @@ export const en: Record<keyof typeof es, string> = {
 	'greeting.too_long': 'Each line can have {count} letters at most.',
 	'error.bad_welcome': 'Up to 8 lines of 200 letters each.',
 	'error.empty_welcome': 'Write something to say, or turn it off.',
-	'audit.server.welcome': 'changed the welcome'
+	'audit.server.welcome': 'changed the welcome',
+
+	'panel.group.game': 'Game',
+	'panel.group.people': 'Notices and friends',
+	'panel.group.backups': 'Backups',
+	'panel.group.arkel': 'Arkel',
+	'panel.updates': 'Updates',
+	'panel.curseforge': 'Mod search',
+	'panel.discord': 'Discord notices',
+	'panel.status': 'Page for friends',
+	'panel.places': 'Backups elsewhere',
+	'panel.panel': 'Backup of the panel',
+	'panel.disk': 'Disk',
+	'panel.version': 'Version',
+
+	'server.fps': 'Smoothness',
+	'fps.value': '{value} FPS',
+	'fps.good': 'It runs smoothly.',
+	'fps.good_text': 'The server moves the world at a good pace; 30 times a second (FPS) is normal.',
+	'fps.fair': 'It is struggling a little.',
+	'fps.fair_text':
+		'30 times a second (FPS) is normal. There may be some lag: usually too many tamed creatures or structures together, or not enough processor.',
+	'fps.bad': 'It is lagging.',
+	'fps.bad_text':
+		'30 times a second (FPS) is normal. Restarting the map helps if it has been running for days; otherwise there are too many creatures or structures, or not enough processor.',
+	'usage.lowest': 'Lowest: {value}'
 };

@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { CircleUser, MonitorSmartphone } from '@lucide/svelte';
+	import { CircleUser, KeyRound, Languages, MonitorSmartphone } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import Field from '$lib/components/field.svelte';
@@ -60,12 +59,8 @@
 <Page>
 	<PageHeader icon={CircleUser} title={t('account.title')} subtitle={t('account.subtitle')} />
 	<div class="grid gap-6 lg:grid-cols-2">
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>{t('account.language')}</Card.Title>
-				<Card.Description>{t('account.language_help')}</Card.Description>
-			</Card.Header>
-			<Card.Content class="flex gap-2">
+		<Section icon={Languages} title={t('account.language')} text={t('account.language_help')}>
+			<div class="flex gap-2">
 				{#each [['es', 'Español'], ['en', 'English']] as const as [value, name] (value)}
 					<Button
 						variant={language.current === value ? 'default' : 'outline'}
@@ -74,38 +69,32 @@
 						{name}
 					</Button>
 				{/each}
-			</Card.Content>
-		</Card.Root>
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>{t('account.password')}</Card.Title>
-				<Card.Description>{t('account.password_help')}</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<form class="space-y-4" onsubmit={change}>
-					<Field id="current" label={t('account.current')}>
-						<Input
-							id="current"
-							type="password"
-							required
-							autocomplete="current-password"
-							bind:value={current}
-						/>
-					</Field>
-					<Field id="new" label={t('account.new')} help={t('setup.password_help')}>
-						<Input
-							id="new"
-							type="password"
-							required
-							minlength={10}
-							autocomplete="new-password"
-							bind:value={password}
-						/>
-					</Field>
-					<Button type="submit" disabled={busy}>{t('common.save')}</Button>
-				</form>
-			</Card.Content>
-		</Card.Root>
+			</div>
+		</Section>
+		<Section icon={KeyRound} title={t('account.password')} text={t('account.password_help')}>
+			<form class="space-y-4" onsubmit={change}>
+				<Field id="current" label={t('account.current')}>
+					<Input
+						id="current"
+						type="password"
+						required
+						autocomplete="current-password"
+						bind:value={current}
+					/>
+				</Field>
+				<Field id="new" label={t('account.new')} help={t('setup.password_help')}>
+					<Input
+						id="new"
+						type="password"
+						required
+						minlength={10}
+						autocomplete="new-password"
+						bind:value={password}
+					/>
+				</Field>
+				<Button type="submit" disabled={busy}>{t('common.save')}</Button>
+			</form>
+		</Section>
 		<div class="lg:col-span-2"><TwoFactor onchange={load} /></div>
 		<div class="lg:col-span-2">
 			<Section

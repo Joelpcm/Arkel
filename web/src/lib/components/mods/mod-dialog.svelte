@@ -153,7 +153,7 @@
 			<p class="rounded-lg border bg-muted/30 p-4 text-sm">
 				{t('mods.no_key')}
 				{#if can('settings.manage')}
-					<a class="underline" href="/settings">{t('mods.set_key')}</a>
+					<a class="underline" href="/settings?view=curseforge">{t('mods.set_key')}</a>
 				{/if}
 			</p>
 		{/if}

@@ -16,13 +16,19 @@ export function ticks(max: number, unit = 1, whole = false): number[] {
 	return Array.from({ length: count + 1 }, (_, index) => index * step * unit);
 }
 
-/** The line stops where the map was not running. */
-export function pieces(points: Usage[], step: number, read: (point: Usage) => number): Dot[][] {
+/** The line stops where the map was not running, or that is not known. */
+export function pieces(
+	points: Usage[],
+	step: number,
+	read: (point: Usage) => number | null
+): Dot[][] {
 	const result: Dot[][] = [];
 	let before = -Infinity;
 	for (const point of points) {
+		const value = read(point);
+		if (value === null) continue;
 		if (point.at - before > step * 2) result.push([]);
-		result.at(-1)!.push({ at: point.at, value: read(point) });
+		result.at(-1)!.push({ at: point.at, value });
 		before = point.at;
 	}
 	return result;
