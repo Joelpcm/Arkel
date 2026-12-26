@@ -187,3 +187,56 @@ export function curve(levels: number, first: number, last: number, bend: number)
 		return before;
 	});
 }
+
+/** A copy of a list with one of its things changed, or removed with `null`. */
+export const replaceAt = (nodes: Node[], index: number, node: Node | null): Node[] =>
+	nodes.flatMap((old, at) => (at !== index ? [old] : node === null ? [] : [node]));
+
+/** `0.25` as `25`, and back. */
+export const toPercent = (value: string) =>
+	value !== '' && Number.isFinite(+value) ? String(+(+value * 100).toFixed(4)) : '';
+export const fromPercent = (value: string) =>
+	value === '' ? '' : String(+(+value / 100).toFixed(6));
+
+// ------------------------------------------------------------ Spawn areas
+
+const LIMITS = 'NPCSpawnLimits';
+const LIMIT = 'MaxPercentageOfDesiredNumToAllow';
+
+/** Creatures of a spawn area, without repeating them. */
+export const creaturesOf = (area: Node): string[] => [
+	...new Set(
+		items(area, 'NPCSpawnEntries').flatMap((group) =>
+			items(group, 'NPCsToSpawnStrings').map((name) => unquote(write(name)))
+		)
+	)
+];
+
+export const limitOf = (area: Node, name: string): string =>
+	text(items(area, LIMITS).find((limit) => text(limit, 'NPCClassString') === name) ?? '', LIMIT);
+
+/**
+ * Put the groups of an area. Each creature needs its limit: the ones that
+ * are new get a tenth of the area, and the ones that are gone lose theirs.
+ */
+export function putGroups(area: Node, groups: Node[], limits = true): Node {
+	const next = put(area, 'NPCSpawnEntries', list(groups));
+	const old = items(area, LIMITS);
+	return put(
+		next,
+		LIMITS,
+		list(
+			creaturesOf(next).map(
+				(name) =>
+					old.find((limit) => text(limit, 'NPCClassString') === name) ??
+					make({ NPCClassString: quote(name), ...(limits ? { [LIMIT]: '0.1' } : {}) })
+			)
+		)
+	);
+}
+
+export function putLimit(area: Node, name: string, value: string): Node {
+	const change = (limit: Node) =>
+		text(limit, 'NPCClassString') === name ? put(limit, LIMIT, value) : limit;
+	return put(area, LIMITS, list(items(area, LIMITS).map(change)));
+}

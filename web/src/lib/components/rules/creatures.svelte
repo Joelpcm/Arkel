@@ -3,7 +3,18 @@
 	import ToggleRow from '$lib/components/toggle-row.svelte';
 	import { find, label, type Editor } from '$lib/classes';
 	import { t, type Key } from '$lib/i18n';
-	import { byClass, change, flag, make, put, quote, text, type Node } from '$lib/rules';
+	import {
+		byClass,
+		change,
+		flag,
+		fromPercent,
+		make,
+		put,
+		quote,
+		text,
+		toPercent,
+		type Node
+	} from '$lib/rules';
 	import ClassList from './class-list.svelte';
 	import ClassPick from './class-pick.svelte';
 	import Fold from './fold.svelte';
@@ -66,9 +77,6 @@
 		for (const [key, value] of Object.entries(changes)) node = put(node, key, value);
 		onrules(SPAWN, change(rules[SPAWN], 'DinoNameTag', tag, node.length > 1 ? node : null));
 	}
-	const percent = (value: string) =>
-		value && globalThis.Number.isFinite(+value) ? String(+(+value * 100).toFixed(4)) : '';
-
 	function reset(name: string, tag?: string) {
 		replace(name, null);
 		tamable(name, true);
@@ -174,12 +182,12 @@
 							label={t('creatures.limit')}
 							{about}
 							max={100}
-							value={percent(text(spawned, 'SpawnLimitPercentage'))}
+							value={toPercent(text(spawned, 'SpawnLimitPercentage'))}
 							{disabled}
 							onchange={(value) =>
 								spawn(tag, {
 									OverrideSpawnLimitPercentage: value ? flag(true) : '',
-									SpawnLimitPercentage: value ? String(+(+value / 100).toFixed(6)) : ''
+									SpawnLimitPercentage: fromPercent(value)
 								})}
 						/>
 					</div>

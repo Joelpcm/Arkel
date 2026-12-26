@@ -187,7 +187,7 @@ fn names(text: &'static str) -> Names {
 
 /// Class, name and family.
 static CREATURES: LazyLock<Names> = LazyLock::new(|| names(include_str!("names/creatures.txt")));
-/// Class and name.
+/// Class and names.
 static CRATES: LazyLock<Names> = LazyLock::new(|| names(include_str!("names/crates.txt")));
 /// End of the class, shared by an item and its engram, and its names.
 static ITEMS: LazyLock<Names> = LazyLock::new(|| names(include_str!("names/items.txt")));
@@ -333,8 +333,11 @@ fn describe(path: &str) -> Option<(Kind, Class)> {
         if ["Explo", "Spawn", "Icon", "Destr", "Emitter", "Material"].iter().any(|part| stem.contains(part)) {
             return None;
         }
-        let name = CRATES.get(stem).map_or_else(|| words(stem), |(name, _)| (*name).to_owned());
-        return Some((Kind::Crates, class(name, None, None, None)?));
+        let (name, es) = match CRATES.get(stem) {
+            Some((name, es)) => ((*name).to_owned(), es.map(str::to_owned)),
+            None => (words(stem), None),
+        };
+        return Some((Kind::Crates, class(name, es, None, None)?));
     }
     if stem.contains("_Character") && (path.contains("Dino") || path.contains("Boss") || CREATURES.contains_key(stem)) {
         if ["_Interface", "AnimB", "_Anim", "Settings", "Status", "_Skeleton", "_Physics"]
