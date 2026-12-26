@@ -7,7 +7,7 @@ use crate::{
     error::Result,
     game,
     live::{Event, Failure, Phase},
-    mods, notify, rcon,
+    mods, notify, players as people, rcon,
     servers::{self, Server},
 };
 use futures_util::{StreamExt, future::join_all};
@@ -113,6 +113,7 @@ async fn running(app: &App, server: &Server, state: ContainerState) -> Result<()
         }
     };
     let (usage, players) = tokio::join!(usage, players);
+    let mut online = Vec::new();
     app.live.with(id, |live| {
         live.usage = usage.ok();
         if let Some(answer) = players {
@@ -121,9 +122,13 @@ async fn running(app: &App, server: &Server, state: ContainerState) -> Result<()
             if let Ok(text) = answer {
                 live.players = rcon::parse_players(&text);
                 live.ready_at.get_or_insert(state.started_at);
+                online = live.players.clone();
             }
         }
     });
+    if !online.is_empty() {
+        people::seen(app, id, &online)?;
+    }
     Ok(())
 }
 

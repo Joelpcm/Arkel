@@ -25,7 +25,6 @@ export const START_ARGS = [
 	'ForceRespawnDinos',
 	'ForceAllowCaveFlyers',
 	'NoTransferFromFiltering',
-	'exclusivejoin',
 	'noundermeshkilling',
 	'DisableCustomCosmetics'
 ] as const;

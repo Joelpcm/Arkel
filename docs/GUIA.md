@@ -39,6 +39,16 @@ Todos los mapas comparten la instalación, así que actualizar los cierra todos 
 
 Un clúster une mapas para llevar personajes, objetos y dinos de uno a otro desde un obelisco. Para viajar tienen que estar encendidos los dos, y cada uno usa su memoria. Lo que un jugador ha subido y no ha recogido no entra en las copias.
 
+## Jugadores
+
+La pestaña *Jugadores* recuerda quién ha entrado, cuánto ha jugado y cuándo. Desde el menú de cada uno:
+
+- **Vetar**: sale y no puede volver. Con *En todos mis servidores* vale para todos a la vez.
+- **Lista blanca**: puede entrar aunque el servidor esté lleno. Con *Solo pueden entrar los de la lista*, los demás no pueden.
+- **Administrador**: usa las órdenes de administrador en el juego sin escribir la contraseña. Se aplica al reiniciar.
+
+A quien no ha entrado nunca se le añade con su identificador de Epic (EOS), de 32 letras y números.
+
 ## Mods
 
 En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza solo cada vez que arranca el mapa, y los jugadores los reciben al entrar.

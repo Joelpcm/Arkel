@@ -16,7 +16,8 @@ Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser.
 
 - **One server per map**, each in its own rootless Podman container. The game installation (14 GB) is shared by all of them.
 - **Creation wizard** with starting points (official, solo or with friends…) and 182 explained settings. You can also edit the INI files by hand.
-- **Live console**, connected players, messages, kicks and the usual commands one click away.
+- **Players**: history, time played, bans, whitelist and admins.
+- **Live console**, messages and the usual commands one click away.
 - **Safe shutdown**: a map is not stopped until the game confirms that it has saved.
 - **Backups** by hand, scheduled and before every delicate change, restored with one click. Import saves from another server or from single player.
 - **Updates** by hand or automatic, with a countdown in the chat, a backup first and a restart.

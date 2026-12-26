@@ -20,6 +20,7 @@ pub mod mods;
 pub mod monitor;
 pub mod notify;
 pub mod ops;
+pub mod players;
 pub mod rcon;
 pub mod servers;
 pub mod tasks;
