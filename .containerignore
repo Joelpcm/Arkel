@@ -1,0 +1,10 @@
+*
+!Cargo.toml
+!Cargo.lock
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!src
+!web
+web/node_modules
+web/build
+web/.svelte-kit

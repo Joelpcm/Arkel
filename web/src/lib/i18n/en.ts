@@ -1,0 +1,56 @@
+import type { es } from './es';
+
+export const en: Record<keyof typeof es, string> = {
+	'app.tagline': 'Your ARK: Survival Ascended servers',
+	'nav.main': 'Navigation',
+	'nav.dashboard': 'Dashboard',
+	'nav.quick': 'Quick access',
+	'nav.account': 'My account',
+	'nav.logout': 'Sign out',
+	'nav.theme': 'Switch between light and dark',
+	'nav.menu': 'Menu',
+
+	'common.save': 'Save',
+	'common.cancel': 'Cancel',
+	'common.close': 'Close',
+	'common.retry': 'Try again',
+	'common.loading': 'Loading…',
+	'common.saved': 'Saved',
+
+	'login.user': 'User name',
+	'login.password': 'Password',
+	'login.enter': 'Sign in',
+	'login.title': 'Sign in to manage your servers',
+	'setup.title': 'Welcome. Create the administrator account to get started.',
+	'setup.code': 'Setup code',
+	'setup.code_help': 'It is in the panel log: podman logs arkel',
+	'setup.confirm': 'Repeat the password',
+	'setup.password_help': 'At least 10 characters',
+	'setup.create': 'Create administrator',
+	'setup.mismatch': 'The passwords do not match',
+
+	'account.title': 'My account',
+	'account.subtitle': 'Language and password',
+	'account.language': 'Language',
+	'account.language_help': 'Applies to the whole interface',
+	'account.password': 'Change password',
+	'account.password_help': 'Signs you out on your other devices',
+	'account.current': 'Current password',
+	'account.new': 'New password',
+	'account.changed': 'Password changed',
+
+	'error.offline': 'The panel does not answer. Check that it is running.',
+	'error.internal': 'Internal error. The details are in the panel log.',
+	'error.unauthorized': 'Your session has ended. Sign in again.',
+	'error.forbidden': 'You do not have permission to do this.',
+	'error.not_found': 'It does not exist or is gone.',
+	'error.bad_login': 'Wrong user name or password.',
+	'error.too_many_attempts': 'Too many attempts. Wait 15 minutes.',
+	'error.bad_setup_code': 'Wrong code. It is in the panel log.',
+	'error.already_set_up': 'The panel already has an administrator.',
+	'error.bad_username': 'Use 3 to 32 letters, digits, dots, dashes or underscores.',
+	'error.weak_password': 'The password must have between 10 and 256 characters.',
+	'error.bad_current_password': 'The current password is not right.',
+	'error.bad_origin':
+		'The request comes from another site. If you use a proxy, it must keep the Host header.'
+};

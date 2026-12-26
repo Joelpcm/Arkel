@@ -167,7 +167,7 @@ stop_server() {
 }
 
 run_server() {
-  local pid code
+  local code
   if [ ! -f "$BIN_DIR/ArkAscendedServer.exe" ]; then
     say "ERROR: server files are not installed"
     exit 3
@@ -194,7 +194,7 @@ run_server() {
     code=$?
   done
   # Wine's launcher can end before the game does.
-  while pid=$(server_pid); do sleep 2; done
+  while server_pid >/dev/null; do sleep 2; done
   [ $STOPPING = 1 ] && return
   say "server process ended by itself (code ${code:-unknown})"
   tail -n 20 /tmp/wine.log

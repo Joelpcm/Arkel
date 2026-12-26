@@ -1,0 +1,184 @@
+//! First start, sign in and the user's own account.
+
+use super::{Body, COOKIE, Shared, token};
+use crate::{
+    app::App,
+    auth::{self, ADMIN_ROLE, SESSION_DAYS, User},
+    db::now,
+    error::{Error, Result},
+};
+use axum::{
+    Json, Router,
+    extract::{ConnectInfo, State},
+    http::{HeaderMap, StatusCode, header},
+    response::IntoResponse,
+    routing::{get, post},
+};
+use rusqlite::params;
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::net::SocketAddr;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/status", get(status))
+        .route("/setup", post(setup))
+        .route("/auth/login", post(login))
+        .route("/auth/logout", post(logout))
+        .route("/auth/me", get(me).patch(update_me))
+}
+
+async fn status(State(app): Shared) -> Json<Value> {
+    Json(json!({
+        "version": env!("CARGO_PKG_VERSION"),
+        "setup_needed": app.setup_code.lock().is_some(),
+    }))
+}
+
+fn client_address(app: &App, headers: &HeaderMap, peer: SocketAddr) -> String {
+    // The last address is the one our own proxy added; the rest can be forged.
+    let forwarded = app
+        .config
+        .trust_proxy
+        .then(|| headers.get("x-forwarded-for")?.to_str().ok()?.rsplit(',').next())
+        .flatten()
+        .map(|value| value.trim().to_owned());
+    forwarded.unwrap_or_else(|| peer.ip().to_string())
+}
+
+fn cookie(app: &App, value: &str, days: i64) -> String {
+    let secure = if app.config.secure_cookies { "; Secure" } else { "" };
+    format!("{COOKIE}={value}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}{secure}", days * 86400)
+}
+
+fn signed_in(app: &App, user_id: &str, headers: &HeaderMap) -> Result<impl IntoResponse + use<>> {
+    let agent = headers.get(header::USER_AGENT).and_then(|v| v.to_str().ok()).unwrap_or_default();
+    let token = auth::open_session(&app.db, user_id, agent)?;
+    let user = auth::load_user(&app.db, user_id)?.ok_or_else(Error::unauthorized)?;
+    auth::audit(&app.db, Some(&user), "auth.login", None, "");
+    Ok(([(header::SET_COOKIE, cookie(app, &token, SESSION_DAYS))], Json(user)))
+}
+
+#[derive(Deserialize)]
+struct Setup {
+    code: String,
+    username: String,
+    password: String,
+    language: String,
+}
+
+async fn setup(
+    State(app): Shared,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Body(body): Body<Setup>,
+) -> Result<impl IntoResponse> {
+    let keys = [format!("ip:{}", client_address(&app, &headers, peer))];
+    app.limiter.attempt(&keys)?;
+    let code = app.setup_code.lock().clone();
+    let Some(code) = code else {
+        return Err(Error::conflict("already_set_up", "The panel already has an administrator"));
+    };
+    if body.code.trim() != code {
+        return Err(Error::invalid("bad_setup_code", "Wrong setup code; it is in the panel log"));
+    }
+    app.limiter.clear(&keys);
+    auth::check_username(&body.username)?;
+    auth::check_password(&body.password)?;
+    check_language(&body.language)?;
+    let hash = auth::hash_password(body.password).await?;
+    // Take the code only now, and only one request can.
+    if app.setup_code.lock().take().is_none() {
+        return Err(Error::conflict("already_set_up", "The panel already has an administrator"));
+    }
+    let roles = [(ADMIN_ROLE.to_owned(), String::new())];
+    match auth::create_user(&app.db, &body.username, &hash, &body.language, &roles) {
+        Ok(id) => signed_in(&app, &id, &headers),
+        Err(error) => {
+            *app.setup_code.lock() = Some(code);
+            Err(error)
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct Login {
+    username: String,
+    password: String,
+}
+
+async fn login(
+    State(app): Shared,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Body(body): Body<Login>,
+) -> Result<impl IntoResponse> {
+    let address = client_address(&app, &headers, peer);
+    let keys = [format!("ip:{address}"), format!("user:{}", body.username.to_lowercase())];
+    app.limiter.attempt(&keys)?;
+    match auth::check_login(&app.db, &body.username, body.password).await? {
+        Some(id) => {
+            app.limiter.clear(&keys);
+            signed_in(&app, &id, &headers)
+        }
+        None => {
+            let name: String = body.username.chars().take(32).collect();
+            auth::audit(&app.db, None, "auth.failed", None, &format!("{name} ({address})"));
+            Err(Error::new(StatusCode::UNAUTHORIZED, "bad_login", "Wrong user or password"))
+        }
+    }
+}
+
+async fn logout(State(app): Shared, headers: HeaderMap) -> Result<impl IntoResponse> {
+    if let Some(token) = token(&headers) {
+        auth::close_session(&app.db, token)?;
+    }
+    Ok(([(header::SET_COOKIE, cookie(&app, "", 0))], StatusCode::NO_CONTENT))
+}
+
+async fn me(user: User) -> Json<User> {
+    Json(user)
+}
+
+fn check_language(language: &str) -> Result<()> {
+    if matches!(language, "es" | "en") { Ok(()) } else { Err(Error::invalid("bad_language", "Unknown language")) }
+}
+
+#[derive(Deserialize)]
+struct UpdateMe {
+    language: Option<String>,
+    current_password: Option<String>,
+    new_password: Option<String>,
+}
+
+async fn update_me(
+    State(app): Shared,
+    user: User,
+    headers: HeaderMap,
+    Body(body): Body<UpdateMe>,
+) -> Result<Json<User>> {
+    if let Some(language) = &body.language {
+        check_language(language)?;
+        app.db.with(|c| c.execute("UPDATE users SET language = ?2 WHERE id = ?1", params![user.id, language]))?;
+    }
+    if let Some(password) = body.new_password {
+        auth::check_password(&password)?;
+        let keys = [format!("password:{}", user.id)];
+        app.limiter.attempt(&keys)?;
+        let current = body.current_password.unwrap_or_default();
+        if auth::check_login(&app.db, &user.username, current).await?.is_none() {
+            return Err(Error::invalid("bad_current_password", "The current password is not right"));
+        }
+        app.limiter.clear(&keys);
+        let hash = auth::hash_password(password).await?;
+        app.db.with(|c| {
+            c.execute(
+                "UPDATE users SET password_hash = ?2, last_login_at = ?3 WHERE id = ?1",
+                params![user.id, hash, now()],
+            )
+        })?;
+        auth::close_sessions(&app.db, &user.id, token(&headers))?;
+        auth::audit(&app.db, Some(&user), "auth.password", None, "");
+    }
+    auth::load_user(&app.db, &user.id)?.map(Json).ok_or_else(Error::unauthorized)
+}
