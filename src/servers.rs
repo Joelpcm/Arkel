@@ -29,6 +29,8 @@ const FIRST_GAME_PORT: u16 = 7777;
 const FIRST_RCON_PORT: u16 = 27020;
 /// Saving a big world and closing can take minutes.
 const STOP_GRACE: Duration = Duration::from_secs(300);
+/// With less than this a world does not fit.
+const NEARLY_FULL: u64 = 200 << 20;
 const SETTINGS: &str = "ServerSettings";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -887,6 +889,9 @@ pub async fn save_world(app: &App, id: &str) -> Result<()> {
         return Ok(());
     }
     tracing::warn!(server = id, "save not confirmed: {output}");
+    if game::disk_free(app) < NEARLY_FULL {
+        return Err(Error::disk_full());
+    }
     Err(Error::conflict("save_failed", "The map did not confirm that the world was saved"))
 }
 

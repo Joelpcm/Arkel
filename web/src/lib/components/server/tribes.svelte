@@ -130,7 +130,7 @@
 				</div>
 				<ul class="divide-y">
 					{#each entries as entry (entry.id)}
-						{@const { icon: Icon, color } = KINDS[entry.kind]}
+						{@const { icon: Icon, color } = KINDS[entry.kind] ?? KINDS.other}
 						<li class="flex gap-3 py-3">
 							<span
 								class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {color}"

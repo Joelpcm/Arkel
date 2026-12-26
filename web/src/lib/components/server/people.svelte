@@ -30,10 +30,13 @@
 
 	const LISTS = { banned: Ban, allowed: ListChecks, admins: Crown };
 	const NAMES = Object.keys(LISTS) as ListName[];
+	/** How many to show at first: some servers have known thousands. */
+	const PAGE = 50;
 
 	let lists = $state<PlayerLists | null>(null);
 	let shown = $state<'known' | ListName>('known');
 	let search = $state('');
+	let count = $state(PAGE);
 	let changing = $state<ListChange | null>(null);
 	let online = $derived(server.players.map((player) => player.id));
 	const allowed = (list: ListName) =>
@@ -48,6 +51,11 @@
 	$effect(() => {
 		void online.join();
 		void load();
+	});
+
+	$effect(() => {
+		void [shown, search];
+		count = PAGE;
 	});
 
 	interface Row {
@@ -152,7 +160,7 @@
 				{/if}
 
 				<ul class="divide-y">
-					{#each rows as row (row.id)}
+					{#each rows.slice(0, count) as row (row.id)}
 						{@const here = online.includes(row.id)}
 						<li class="flex items-center gap-3 py-3">
 							<span
@@ -226,6 +234,13 @@
 						</li>
 					{/each}
 				</ul>
+				{#if rows.length > count}
+					<div class="flex justify-center">
+						<Button variant="ghost" size="sm" onclick={() => (count += PAGE * 2)}>
+							{t('rules.show_more', { count: rows.length - count })}
+						</Button>
+					</div>
+				{/if}
 			</div>
 		</Section>
 	{/if}

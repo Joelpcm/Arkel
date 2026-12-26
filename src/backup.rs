@@ -21,7 +21,6 @@ use crate::{
     people::{self, Person, Wanted},
     servers::{self, Server},
 };
-use axum::http::StatusCode;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -287,7 +286,7 @@ fn build(app: &App, server: &Server, target: &Path, progress: &Progress) -> Resu
     found.sort();
     let total: u64 = found.iter().map(|(_, size)| size).sum();
     if game::disk_free(app) < total * 2 + (1 << 30) {
-        return Err(Error::conflict("disk_full", "There is not enough free disk space"));
+        return Err(Error::disk_full());
     }
 
     // Stream output: the size of each entry goes after its data.
@@ -507,7 +506,7 @@ fn extract(
         wanted.push((index, path, entry.size()));
     }
     if game::disk_free(app) < total + (1 << 30) {
-        return Err(Error::conflict("disk_full", "There is not enough free disk space"));
+        return Err(Error::disk_full());
     }
     let (mut done, mut written) = (0, Vec::new());
     for (index, path, size) in wanted {
@@ -1008,11 +1007,6 @@ fn apply_import(
         apply_settings(app, &server, user, game)?;
     }
     Ok(())
-}
-
-/// Error for uploads over the free space.
-pub fn too_big() -> Error {
-    Error::new(StatusCode::PAYLOAD_TOO_LARGE, "disk_full", "There is not enough free disk space")
 }
 
 #[cfg(test)]

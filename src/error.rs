@@ -41,6 +41,9 @@ impl Error {
     pub fn internal(message: impl Into<String>) -> Self {
         Self::new(StatusCode::INTERNAL_SERVER_ERROR, "internal", message)
     }
+    pub fn disk_full() -> Self {
+        Self::new(StatusCode::INSUFFICIENT_STORAGE, "disk_full", "There is not enough free disk space")
+    }
     pub fn engine(message: impl Into<String>) -> Self {
         Self::new(StatusCode::BAD_GATEWAY, "engine", message)
     }
@@ -48,13 +51,19 @@ impl Error {
 
 impl From<rusqlite::Error> for Error {
     fn from(error: rusqlite::Error) -> Self {
-        Self::internal(format!("database: {error}"))
+        match error.sqlite_error_code() {
+            Some(rusqlite::ErrorCode::DiskFull) => Self::disk_full(),
+            _ => Self::internal(format!("database: {error}")),
+        }
     }
 }
 
 impl From<std::io::Error> for Error {
     fn from(error: std::io::Error) -> Self {
-        Self::internal(format!("disk: {error}"))
+        match error.kind() {
+            std::io::ErrorKind::StorageFull | std::io::ErrorKind::QuotaExceeded => Self::disk_full(),
+            _ => Self::internal(format!("disk: {error}")),
+        }
     }
 }
 

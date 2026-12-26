@@ -261,13 +261,13 @@ async fn scheduled_backups_run_and_old_ones_go() {
     assert_eq!(client.call(Method::PATCH, &format!("/servers/{id}"), config).await.0, StatusCode::OK);
     let task = tasks::get(&panel.app, &id, task["id"].as_str().unwrap()).unwrap();
     let status = || tasks::get(&panel.app, &id, &task.id).unwrap().last_status;
-    tasks::run_task(&panel.app, &task).await;
+    tasks::run_task(&panel.app, &task).await.unwrap();
     assert_eq!(status().as_deref(), Some("skipped"), "stopped and nothing new");
     for turn in 1..4 {
         put(&panel, &id, ISLAND, &world(&turn.to_string()));
         let later = std::time::SystemTime::now() + std::time::Duration::from_secs(5);
         fs::File::options().write(true).open(saved(&panel, &id).join(ISLAND)).unwrap().set_modified(later).unwrap();
-        tasks::run_task(&panel.app, &task).await;
+        tasks::run_task(&panel.app, &task).await.unwrap();
         assert_eq!(status().as_deref(), Some("done"));
     }
     let (_, list) = client.get(&format!("/servers/{id}/backups")).await;

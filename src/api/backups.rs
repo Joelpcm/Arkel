@@ -134,7 +134,7 @@ async fn upload(
     let room = game::disk_free(&app).saturating_sub(RESERVE);
     let declared = headers.get(header::CONTENT_LENGTH).and_then(|size| size.to_str().ok()?.parse::<u64>().ok());
     if declared.is_some_and(|size| size > room) {
-        return Err(backup::too_big());
+        return Err(Error::disk_full());
     }
     let folder = backup::uploads(&app);
     std::fs::create_dir_all(&folder)?;
@@ -149,7 +149,7 @@ async fn upload(
             let chunk = chunk.map_err(|_| Error::invalid("bad_upload", "The upload was cut"))?;
             received += chunk.len() as u64;
             if received > room {
-                return Err(backup::too_big());
+                return Err(Error::disk_full());
             }
             file.write_all(&chunk).await?;
         }
@@ -248,6 +248,10 @@ async fn run_task(app: Shared, user: User, Path((id, task)): Path<(String, Strin
     user.require_on(task.action.permission(), &id)?;
     audit(&app.db, Some(&user), "task.run", Some(&id), "");
     let owned = app.0.clone();
-    tokio::spawn(async move { tasks::run_task(&owned, &Task { next_at: None, ..task }).await });
+    tokio::spawn(async move {
+        if let Err(error) = tasks::run_task(&owned, &Task { next_at: None, ..task }).await {
+            tracing::error!("task: {error}");
+        }
+    });
     Ok(StatusCode::ACCEPTED)
 }
