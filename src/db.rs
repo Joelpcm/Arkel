@@ -87,6 +87,14 @@ const MIGRATIONS: &[&str] = &[
         last_error  TEXT
     );
     ",
+    // 4: clusters
+    "
+    CREATE TABLE clusters (
+        id         TEXT PRIMARY KEY,
+        name       TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+    );
+    ",
 ];
 
 #[derive(Clone)]

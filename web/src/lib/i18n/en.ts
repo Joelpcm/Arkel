@@ -551,5 +551,45 @@ export const en: Record<keyof typeof es, string> = {
 		'That is not the address of a Discord webhook, or Discord no longer knows it.',
 	'error.no_webhook': 'Save the webhook address first.',
 	'error.discord': 'Discord does not answer. Try again later.',
-	'error.bad_language': 'That language is not available.'
+	'error.bad_language': 'That language is not available.',
+
+	'nav.clusters': 'Clusters',
+	'clusters.title': 'Clusters',
+	'clusters.subtitle': 'Maps players can travel between',
+	'clusters.one': 'Cluster',
+	'clusters.new': 'New cluster',
+	'clusters.edit': 'Edit',
+	'clusters.none': 'No clusters yet',
+	'clusters.none_text':
+		'Put several maps in a cluster and players can take their character, items and dinos from one to another.',
+	'clusters.name': 'Name',
+	'clusters.name_help': 'Only shown in the panel.',
+	'clusters.members': 'Maps in the cluster',
+	'clusters.members_help':
+		'Each map can be in only one cluster. Running ones join or leave when they restart.',
+	'clusters.other': 'Now in “{name}”',
+	'clusters.empty': 'No maps',
+	'clusters.waiting': 'In transit: {size}',
+	'clusters.waiting_help':
+		'What players uploaded on one map and have not collected on another yet.',
+	'clusters.start_all': 'Start all',
+	'clusters.stop_all': 'Stop all',
+	'clusters.restart_all': 'Restart all',
+	'clusters.stop_title': 'Stop the maps of {name}?',
+	'clusters.restart_title': 'Restart the maps of {name}?',
+	'clusters.memory': 'They may not all fit: each map uses about 11 GB and {free} are free.',
+	'clusters.delete': 'Delete cluster',
+	'clusters.delete_title': 'Delete the cluster {name}?',
+	'clusters.delete_text':
+		'Servers and their worlds are kept, but what players uploaded and did not collect is lost. The maps must be stopped.',
+	'clusters.rules': 'What can travel',
+	'clusters.rules_help':
+		'Applies to every map in the cluster. Running ones apply it when they restart.',
+	'clusters.survivors': 'Characters',
+	'clusters.items': 'Items',
+	'clusters.dinos': 'Dinos',
+	'clusters.mixed': 'Not every map has the same',
+	'clusters.pick_help': 'To travel between this map and the others in the cluster.',
+	'clusters.none_picked': 'None',
+	'error.name_taken': 'There is already one with that name.'
 };

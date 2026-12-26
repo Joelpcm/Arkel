@@ -2,6 +2,7 @@
 
 mod account;
 mod backups;
+mod clusters;
 mod console;
 mod panel;
 mod servers;
@@ -32,6 +33,7 @@ pub fn router(app: App) -> Router {
         .merge(console::routes())
         .merge(settings::routes())
         .merge(backups::routes())
+        .merge(clusters::routes())
         .merge(panel::routes())
         .merge(ws::routes())
         .fallback(|| async { Error::not_found("Route") })

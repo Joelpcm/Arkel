@@ -7,7 +7,7 @@
 	import { clock } from '$lib/clock.svelte';
 	import { ago, bytes, date, duration, percent } from '$lib/format';
 	import { t } from '$lib/i18n';
-	import { live, mapName } from '$lib/live.svelte';
+	import { clusterName, live, mapName } from '$lib/live.svelte';
 
 	let { server }: { server: Server } = $props();
 	let limit = $derived(server.memory_mb * 1024 ** 2);
@@ -58,7 +58,7 @@
 		<div class="space-y-6">
 			<Section icon={Info} title={t('server.details')}>
 				<dl class="space-y-2 text-sm">
-					{#each [[t('server.map'), mapName(server.map)], [t('server.port'), `${server.game_port} UDP`], [t('server.version'), server.version ?? '—'], [t('server.last_save'), server.saved_at ? ago(server.saved_at, clock.now) : '—'], [t('server.created'), date(server.created_at)]] as [label, value] (label)}
+					{#each [[t('server.map'), mapName(server.map)], ...(server.cluster ? [[t('clusters.one'), clusterName(server.cluster) ?? '—']] : []), [t('server.port'), `${server.game_port} UDP`], [t('server.version'), server.version ?? '—'], [t('server.last_save'), server.saved_at ? ago(server.saved_at, clock.now) : '—'], [t('server.created'), date(server.created_at)]] as [label, value] (label)}
 						<div class="flex justify-between gap-4">
 							<dt class="text-muted-foreground">{label}</dt>
 							<dd class="truncate font-medium">{value}</dd>

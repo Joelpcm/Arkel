@@ -1,6 +1,6 @@
 import { toast } from 'svelte-sonner';
 import { api } from '$lib/api/client';
-import type { Catalog, Game, Line, Operation, Server } from '$lib/api/types';
+import type { Catalog, Cluster, Game, Line, Operation, Server } from '$lib/api/types';
 import { t, maybe } from '$lib/i18n';
 
 const LINES = 3000;
@@ -13,7 +13,8 @@ export const live = $state<{
 	servers: Server[];
 	operations: Operation[];
 	game: Game | null;
-}>({ ready: false, connected: false, servers: [], operations: [], game: null });
+	clusters: Cluster[];
+}>({ ready: false, connected: false, servers: [], operations: [], game: null, clusters: [] });
 
 /** Lines of the console being watched. */
 export const consoleLines = $state<{ server: string | null; lines: Line[] }>({
@@ -22,11 +23,12 @@ export const consoleLines = $state<{ server: string | null; lines: Line[] }>({
 });
 
 type Message =
-	| { type: 'snapshot'; data: { servers: Server[]; operations: Operation[]; game: Game } }
+	| { type: 'snapshot'; data: Pick<typeof live, 'servers' | 'operations' | 'game' | 'clusters'> }
 	| { type: 'server'; data: Server }
 	| { type: 'removed'; data: string }
 	| { type: 'operation'; data: Operation }
 	| { type: 'game'; data: Game }
+	| { type: 'clusters'; data: Cluster[] }
 	| { type: 'console'; data: { server: string; lines: Line[] } }
 	| { type: 'log'; data: { server: string; line: Line } };
 
@@ -93,6 +95,9 @@ function receive(message: Message) {
 		case 'game':
 			live.game = message.data;
 			break;
+		case 'clusters':
+			live.clusters = message.data;
+			break;
 		case 'console':
 			pending = [];
 			consoleLines.server = message.data.server;
@@ -136,7 +141,14 @@ export function disconnect() {
 	clearTimeout(timer);
 	socket?.close();
 	socket = null;
-	Object.assign(live, { ready: false, connected: false, servers: [], operations: [], game: null });
+	Object.assign(live, {
+		ready: false,
+		connected: false,
+		servers: [],
+		operations: [],
+		game: null,
+		clusters: []
+	});
 }
 
 let watched: string | null = null;
@@ -189,6 +201,9 @@ export const MAP_NAMES: Record<string, string> = {
 	Dragontopia: 'Dragontopia'
 };
 export const mapName = (id: string) => MAP_NAMES[id] ?? id;
+
+export const clusterName = (id: string | null) =>
+	live.clusters.find((cluster) => cluster.id === id)?.name;
 
 /** Run something against the API and show its error, if any. */
 export async function attempt(work: () => Promise<unknown>, done?: string): Promise<boolean> {

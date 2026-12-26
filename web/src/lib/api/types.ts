@@ -154,3 +154,9 @@ export interface PanelSettings {
 	};
 	discord: { configured: boolean; events: NoticeKind[]; language: 'es' | 'en' };
 }
+
+export interface Cluster {
+	id: string;
+	name: string;
+	created_at: number;
+}

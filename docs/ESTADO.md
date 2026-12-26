@@ -13,7 +13,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 4. Configuración | Terminada |
 | 5. Copias | Terminada |
 | 6. Actualizaciones, tareas y avisos | Terminada |
-| 7. Clústeres | En curso |
+| 7. Clústeres | Terminada |
+| 8. Usuarios, permisos y auditoría | En curso |
 
 ## Sin verificar
 
@@ -22,6 +23,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Entrada de un jugador real a un servidor.
 - Actualizar ASA de una compilación a otra: aquí solo está la última. El recorrido entero se probó con el juego simulado, y la consulta a Steam, de verdad.
 - Un aviso en un canal real de Discord (hace falta un webhook): se probó contra un Discord simulado.
+- Un viaje real entre dos mapas de un clúster: necesita dos mapas a la vez (unos 22 GB de memoria; aquí hay 18) y un jugador.
 
 ## Dudas para el usuario
 
@@ -79,6 +81,14 @@ Probado con ASA real: copia en marcha (9 s, 52 MB que quedan en 7,7 MB) y restau
 - Programar una acción exige también el permiso de hacerla a mano.
 - Del webhook solo se guardan (cifrados) su identificador y su clave; la dirección la forma el panel, así que nunca puede llamar a otro sitio. Los nombres de jugadores van sin formato y sin menciones.
 - El TLS de las peticiones salientes usa `rustls` con `aws-lc-rs` (ISC/Apache-2.0) y los certificados del sistema.
+
+## Decisiones de la fase 7
+
+- Un clúster es una carpeta `clusters/<id>` montada en todos sus mapas con `-clusterid=<id>`. Borrarlo exige los mapas parados y pierde lo que haya en tránsito.
+- Las copias de un servidor no incluyen lo que está en tránsito en el clúster: restaurarlo duplicaría objetos y dinos.
+- ASA usa un mutex de Windows (`ASAClusterMutex_<id>`) entre procesos de la misma máquina. Con un contenedor por mapa cada uno ve el suyo; es como funcionan también los demás proyectos con contenedores.
+
+Probado con ASA real: un mapa dentro de un clúster arranca, acepta el identificador y se reinicia bien. Dos paneles de prueba con `ARKEL_NETWORK=host` no pueden tener mapas en marcha a la vez: chocan los puertos de RCON.
 
 ## Entorno de desarrollo (CT 800)
 

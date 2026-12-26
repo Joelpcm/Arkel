@@ -4,6 +4,7 @@ use super::{Shared, servers::visible, token};
 use crate::{
     app::App,
     auth::{self, User},
+    clusters,
     error::{Error, Result},
     game,
     live::{Event, Line},
@@ -56,7 +57,9 @@ async fn snapshot(app: &App, user: &User) -> Result<Value> {
     let mut operations = app.ops.list();
     operations.retain(|operation| visible(user, operation.server.as_deref()));
     let game = game::status(app).await?;
-    Ok(json!({ "type": "snapshot", "data": { "servers": servers, "operations": operations, "game": game } }))
+    let clusters = clusters::list(app)?;
+    let data = json!({ "servers": servers, "operations": operations, "game": game, "clusters": clusters });
+    Ok(json!({ "type": "snapshot", "data": data }))
 }
 
 fn console(app: &App, id: &str) -> Value {
@@ -83,7 +86,7 @@ async fn serve(app: App, mut socket: WebSocket, mut user: User, token: String) -
                 Ok(event) => {
                     let wanted = match &*event {
                         Event::Server(view) => user.can("servers.view", &view.id),
-                        Event::Removed(_) | Event::Game(_) => true,
+                        Event::Removed(_) | Event::Game(_) | Event::Clusters(_) => true,
                         Event::Operation(operation) => visible(&user, operation.server.as_deref()),
                         Event::Log { server, .. } => watching.as_ref() == Some(server),
                     };

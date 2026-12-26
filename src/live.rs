@@ -107,6 +107,7 @@ pub enum Event {
     Removed(String),
     Operation(Operation),
     Game(Game),
+    Clusters(Vec<crate::clusters::Cluster>),
     Log { server: String, line: Line },
 }
 
