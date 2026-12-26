@@ -9,7 +9,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 0. Análisis y diseño | Terminada |
 | 1. Base | Terminada |
 | 2. Un mapa | Terminada |
-| 3. Consola | En curso |
+| 3. Consola | Terminada |
+| 4. Configuración | En curso |
 
 ## Sin verificar
 
@@ -38,6 +39,13 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - El asistente y el formulario comparten catálogo (`src/catalog.json`, 182 ajustes en español e inglés).
 
 Probado con ASA real desde el panel: crear, arrancar (100 s), reiniciar con guardado verificado (30 s hasta volver a lanzar), parar a mitad de carga (64 s, código 0), nombre con eñe y tildes.
+
+## Decisiones de la fase 3
+
+- `DoExit`, `Exit` y `Quit` se rechazan en la consola: el panel lo tomaría por una caída y volvería a arrancar el mapa.
+- ASA solo entiende ASCII por RCON (comprobado: «ñ» llega como dos caracteres raros). El panel quita tildes y eñes al enviar.
+- ASA no avisa de las órdenes que no existen: responde como si no hubiera respuesta.
+- Las 14 órdenes que ofrece la consola están probadas con ASA real.
 
 ## Entorno de desarrollo (CT 800)
 

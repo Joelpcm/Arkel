@@ -61,7 +61,7 @@ pub async fn run(address: &str, password: &str, command: &str, limit: Duration) 
         if id == -1 {
             return Err(std::io::Error::other("wrong admin password"));
         }
-        send(&mut stream, 2, COMMAND, command).await?;
+        send(&mut stream, 2, COMMAND, &plain(command)).await?;
         let mut answer = receive(&mut stream).await?.2;
         // Long answers arrive in several packets, with no mark for the last.
         while let Ok(Ok((_, _, more))) = timeout(Duration::from_millis(100), receive(&mut stream)).await {
@@ -72,6 +72,37 @@ pub async fn run(address: &str, password: &str, command: &str, limit: Duration) 
     let answer = timeout(limit, work).await.map_err(|_| failure("no answer in time"))?.map_err(failure)?;
     let answer = answer.trim();
     Ok(if answer == NO_ANSWER { String::new() } else { answer.to_owned() })
+}
+
+/// ARK reads commands as plain ASCII and turns anything else into garbage, so
+/// "mañana" is sent as "manana".
+fn plain(text: &str) -> String {
+    text.chars()
+        .filter_map(|c| {
+            Some(match c {
+                c if c.is_ascii() => c,
+                'á' | 'à' | 'ä' | 'â' | 'ã' | 'å' => 'a',
+                'é' | 'è' | 'ë' | 'ê' => 'e',
+                'í' | 'ì' | 'ï' | 'î' => 'i',
+                'ó' | 'ò' | 'ö' | 'ô' | 'õ' => 'o',
+                'ú' | 'ù' | 'ü' | 'û' => 'u',
+                'ñ' => 'n',
+                'ç' => 'c',
+                'Á' | 'À' | 'Ä' | 'Â' | 'Ã' | 'Å' => 'A',
+                'É' | 'È' | 'Ë' | 'Ê' => 'E',
+                'Í' | 'Ì' | 'Ï' | 'Î' => 'I',
+                'Ó' | 'Ò' | 'Ö' | 'Ô' | 'Õ' => 'O',
+                'Ú' | 'Ù' | 'Ü' | 'Û' => 'U',
+                'Ñ' => 'N',
+                'Ç' => 'C',
+                '“' | '”' | '«' | '»' => '"',
+                '‘' | '’' => '\'',
+                '–' | '—' => '-',
+                '¿' | '¡' => return None,
+                _ => '?',
+            })
+        })
+        .collect()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
@@ -98,6 +129,11 @@ pub fn parse_players(answer: &str) -> Vec<Player> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accents_are_dropped() {
+        assert_eq!(plain("¡Mañana, avisaré! 日"), "Manana, avisare! ?");
+    }
 
     #[test]
     fn players_with_strange_names() {

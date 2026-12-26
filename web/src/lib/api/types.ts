@@ -69,6 +69,8 @@ export interface Game {
 export interface Line {
 	seq: number;
 	text: string;
+	/** Written here, not by the game: a command or its answer. */
+	kind?: 'in' | 'out';
 }
 
 export interface Setting {

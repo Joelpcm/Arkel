@@ -647,7 +647,11 @@ pub async fn command(app: &App, id: &str, text: &str) -> Result<String> {
     if app.live.with(id, |live| live.ready_at.is_none() || live.phase != Phase::Running) {
         return Err(Error::conflict("not_ready", "The server is not accepting players yet"));
     }
-    rcon_command(app, &server, text, Duration::from_secs(15)).await
+    let answer = rcon_command(app, &server, text, Duration::from_secs(15)).await?;
+    // It may have kicked somebody.
+    app.live.with(id, |live| live.players_at = 0);
+    app.live.wake();
+    Ok(answer)
 }
 
 pub async fn rcon_command(app: &App, server: &Server, text: &str, limit: Duration) -> Result<String> {

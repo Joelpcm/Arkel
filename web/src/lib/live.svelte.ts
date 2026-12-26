@@ -49,8 +49,16 @@ export function reason(operation: Operation): string {
 	return maybe(`error.${code}`) ?? message;
 }
 
+/** Show a command or its answer among the lines of the game. */
+export function echo(text: string, kind: 'in' | 'out') {
+	if (pending.length) flush();
+	const last = consoleLines.lines.at(-1)?.seq ?? 0;
+	// Between the last line and the next one, which will be a whole number.
+	consoleLines.lines.push({ seq: last + 0.0001, text, kind });
+}
+
 function flush() {
-	const last = consoleLines.lines.at(-1)?.seq ?? -1;
+	const last = Math.floor(consoleLines.lines.at(-1)?.seq ?? -1);
 	consoleLines.lines = [...consoleLines.lines, ...pending.filter((line) => line.seq > last)].slice(
 		-LINES
 	);
