@@ -39,6 +39,9 @@ async fn create(
     Body(new): Body<NewEvent>,
 ) -> Result<(StatusCode, Json<GameEvent>)> {
     allowed(&app, &user, &id)?;
+    if !new.mods.is_empty() {
+        user.require_on("mods.edit", &id)?;
+    }
     let event = events::create(&app, &id, new)?;
     audit(&app.db, Some(&user), "event.create", Some(&id), &event.new.name);
     Ok((StatusCode::CREATED, Json(event)))
@@ -51,6 +54,9 @@ async fn update(
     Body(new): Body<NewEvent>,
 ) -> Result<Json<GameEvent>> {
     allowed(&app, &user, &id)?;
+    if new.mods != events::get(&app, &id, &event)?.new.mods {
+        user.require_on("mods.edit", &id)?;
+    }
     let event = events::update(&app, &id, &event, new)?;
     audit(&app.db, Some(&user), "event.edit", Some(&id), &event.new.name);
     Ok(Json(event))

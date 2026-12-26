@@ -640,7 +640,9 @@ pub fn set_passwords(app: &App, id: &str, admin: Option<&str>, join: Option<&str
     Ok(())
 }
 
-fn arguments(config: &Config) -> Vec<String> {
+/// `events` has the mods of the events that are on, and the ones of the
+/// events that are over.
+fn arguments(config: &Config, (now, mut before): (Vec<u64>, Vec<u64>)) -> Vec<String> {
     let mut args = vec![
         format!("{}_WP?listen", config.map),
         format!("-port={}", config.game_port),
@@ -667,11 +669,27 @@ fn arguments(config: &Config) -> Vec<String> {
     if let Some(cluster) = &config.cluster {
         args.push(format!("-clusterid={cluster}"));
     }
-    let mods: Vec<String> = mods::ids(config).iter().map(u64::to_string).collect();
-    if !mods.is_empty() {
-        args.push(format!("-mods={}", mods.join(",")));
+    // The game takes only one list of these.
+    let passive = |arg: &str| -> Option<Vec<u64>> {
+        let (name, ids) = arg.split_once('=')?;
+        name.eq_ignore_ascii_case("-passivemods").then(|| ids.split(',').filter_map(|id| id.parse().ok()).collect())
+    };
+    before.extend(config.extra_args.iter().filter_map(|arg| passive(arg)).flatten());
+    let mut known = Vec::new();
+    for (name, ids) in [("mods", [mods::ids(config), now].concat()), ("passivemods", before)] {
+        let mut new: Vec<u64> = Vec::new();
+        for id in ids {
+            if !known.contains(&id) {
+                known.push(id);
+                new.push(id);
+            }
+        }
+        if !new.is_empty() {
+            let new: Vec<String> = new.iter().map(u64::to_string).collect();
+            args.push(format!("-{name}={}", new.join(",")));
+        }
     }
-    args.extend(config.extra_args.iter().cloned());
+    args.extend(config.extra_args.iter().filter(|arg| passive(arg).is_none()).cloned());
     args
 }
 
@@ -694,7 +712,7 @@ fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
             false,
         ),
     ];
-    let args = arguments(&server.config);
+    let args = arguments(&server.config, events::mods(app, &server.id)?);
     let mut content = read_files(app, &server.id)?;
     events::apply(app, &server.id, &mut content)?;
     let everything = format!("{args:?}{mounts:?}{}{}", content.user.render(), content.game.render());

@@ -122,3 +122,28 @@ async fn sessions_can_be_closed() {
     assert_eq!(other.get("/auth/me").await.0, StatusCode::UNAUTHORIZED);
     assert_eq!(admin.get("/auth/me").await.0, StatusCode::OK);
 }
+
+#[tokio::test]
+async fn an_event_with_mods_needs_the_mods_permission() {
+    let panel = panel().await;
+    let admin = panel.admin().await;
+    let id = create(&admin, json!({ "name": "A", "map": "TheIsland", "max_players": 5 })).await;
+    let role = json!({ "name": "Eventos", "permissions": ["tasks.edit", "config.edit", "servers.power"] });
+    let role = admin.post("/roles", role).await.1["id"].clone();
+    user(&admin, "ana", json!([{ "role": role, "server": id }])).await;
+    let ana = sign_in(&panel, "ana").await;
+    let path = format!("/servers/{id}/events");
+    let event = |mods: Value| {
+        json!({
+            "name": "Navidad", "effects": { "xp": 2 }, "mods": mods, "minutes": 5,
+            "when": { "kind": "once", "start": 4_000_000_000_i64, "end": 4_000_100_000_i64 },
+        })
+    };
+    assert_eq!(ana.post(&path, event(json!([1]))).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(ana.post(&path, event(json!([]))).await.0, StatusCode::CREATED);
+    let made = admin.post(&path, event(json!([1]))).await.1;
+    let one = format!("{path}/{}", made["id"].as_str().unwrap());
+    assert_eq!(ana.call(Method::PUT, &one, event(json!([1]))).await.0, StatusCode::OK, "the mods stay as they were");
+    assert_eq!(ana.call(Method::PUT, &one, event(json!([1, 2]))).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(ana.get(&format!("/servers/{id}/tribe-log")).await.0, StatusCode::FORBIDDEN);
+}

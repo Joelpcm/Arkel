@@ -7,21 +7,31 @@ use crate::{
     error::Result,
     players::{self, List, Players},
     servers,
+    tribes::{self, Log, Search},
 };
 use axum::{
     Json, Router,
-    extract::Path,
+    extract::{Path, Query},
     routing::{get, put},
 };
 use serde::{Deserialize, Serialize};
 
 pub fn routes() -> Router<App> {
-    Router::new().route("/servers/{id}/players", get(show)).route("/servers/{id}/players/{player}", put(change))
+    Router::new()
+        .route("/servers/{id}/players", get(show))
+        .route("/servers/{id}/players/{player}", put(change))
+        .route("/servers/{id}/tribe-log", get(tribe_log))
 }
 
 async fn show(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Players>> {
     authorize(&app, &user, "servers.view", &id)?;
     Ok(Json(players::all(&app, &id)?))
+}
+
+/// The console shows the same lines.
+async fn tribe_log(app: Shared, user: User, Path(id): Path<String>, Query(search): Query<Search>) -> Result<Json<Log>> {
+    authorize(&app, &user, "console.view", &id)?;
+    Ok(Json(tribes::read(&app, &id, &search)?))
 }
 
 #[derive(Deserialize)]
