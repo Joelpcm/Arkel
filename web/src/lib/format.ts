@@ -3,6 +3,9 @@ import { language, t } from '$lib/i18n';
 const number = (value: number, digits: number) =>
 	value.toLocaleString(language.current, { maximumFractionDigits: digits });
 
+/** "1.234", as each language writes it. */
+export const count = (value: number) => number(value, 0);
+
 export function bytes(value: number): string {
 	const units = ['B', 'KB', 'MB', 'GB', 'TB'];
 	let unit = 0;

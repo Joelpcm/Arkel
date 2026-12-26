@@ -16,6 +16,10 @@ Wiki](https://ark.wiki.gg), whose text is under CC BY-SA 4.0. No text or
 images of the wiki are included. Arkel is not affiliated with it, nor with
 Studio Wildcard.
 
+How ASA lays out a saved world, and the corners of each official map, were
+learned from [ark-save-parser](https://github.com/VincentHenauGithub/ark-save-parser)
+(MIT). `src/census.rs` was written from scratch: it contains none of its code.
+
 ## DiscoPanel
 
 ```text

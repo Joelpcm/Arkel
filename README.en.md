@@ -26,6 +26,7 @@ Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser.
 - **Backups** by hand, scheduled and before every delicate change, restored with one click, whole or just one player or tribe. Import saves from another server or from single player.
 - **Backups elsewhere**: another disk, a NAS, Nextcloud (WebDAV) or any S3-compatible cloud. The panel itself is backed up too, encrypted.
 - **Updates** by hand or automatic, with a countdown in the chat, a backup first and a restart.
+- **Census of the map**: how many creatures there are of each species, where they are, their levels and whether any has disappeared, read from the saved world.
 - **Tribe log**: tames, deaths, destruction and members of each one.
 - **Events** that come and go by themselves: multipliers and the seasonal ones of the game (Christmas, Halloween…), and scheduled tasks: backups, restarts, messages, wild dino renewal.
 - **Mods** from CurseForge and modded maps: search, sort and update.

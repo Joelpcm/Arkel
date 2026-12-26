@@ -14,7 +14,7 @@ Angler_Character_BP|Anglerfish|Angler
 Ankylo_Character_BP_Aberrant|Aberrant Ankylosaurus|Anky
 Ankylo_Character_BP_Abyssal|Abyssal Ankylosaurus|
 Ankylo_Character_BP|Ankylosaurus|Anky
-Ant_Character_BP|Titanomyrma|Ant
+Ant_Character_BP|Titanomyrma Drone|Ant
 Archa_Character_BP|Archaeopteryx|Archa
 Archelon_Character_BP_ASA|Archelon|Archelon
 Argent_Character_BP|Argentavis|Argent
@@ -102,6 +102,7 @@ Cnidaria_Character_BP_Aberrant|Aberrant Cnidaria|Cnidaria
 Cnidaria_Character_BP|Cnidaria|Cnidaria
 Coel_Character_BP_Aberrant|Aberrant Coelacanth|Coel
 Coel_Character_BP|Coelacanth|Coel
+Coel_Character_BP_Ocean|Ocean Coelacanth|
 Compy_Character_BP|Compy|Compy
 Concavenator_Character_BP_Aberrant|Aberrant Concavenator|Concavenator
 Concavenator_Character_BP|Concavenator|Concavenator
@@ -126,7 +127,7 @@ DarkPegasus_Character_BP|Dreadmare|DarkPegasus
 Deathworm_Character_BP|Deathworm|Deathworm
 Defender_Character_BP|Defense Unit|EndTank
 Deinonychus_Character_BP|Deinonychus|Deinonychus
-Deinosuchusasa_Character_BP|Deinosuchus|DeinosuchusAA
+DeinosuchusASA_Character_BP|Deinosuchus|
 DeinotheriumASA_Character_BP|Deinotherium|DeinotheriumASA
 DesertKaiju_Character_BP|Desert Titan|DesertTitan
 DesertKaiju_FirstFlockChar_BP|Desert Titan Flock|Flock
@@ -148,6 +149,7 @@ Diplodocus_Character_BP|Diplodocus|Diplo
 Direbear_Character_BP_Aberrant|Aberrant Dire Bear|Direbear
 Direbear_Character_BP_Rockwell|R-Dire Bear|Direbear
 Direbear_Character_BP|Dire Bear|Direbear
+Direbear_Character_Polar|Polar Bear|
 Direwolf_Character_BP_Eden|R-Direwolf|Direwolf
 Direwolf_Character_BP|Direwolf|Direwolf
 DodoRex_Character_BP|DodoRex|DodoRex
@@ -189,7 +191,7 @@ Fasola_Character_BP|Fasolasuchus|Fasola
 Fenrir_Character_BP|Fenrir|
 FireLion_Character_BP|Pyromane|FireLion
 Fjordhawk_Character_BP|Fjordhawk|Fjordhawk
-FlyingAnt_Character_BP|Titanomyrma|Ant
+FlyingAnt_Character_BP|Titanomyrma Soldier|Ant
 ForestKaiju_Character_BP|Forest Titan|ForestTitan
 Fractalis_Character_BP|Fractalis|
 Gacha_Character_BP|Gacha|Gacha
@@ -358,6 +360,7 @@ Pteroteuthis_Char_BP_HuntFollower|Brute Seeker|Seeker
 Pteroteuthis_Char_BP|Seeker|Seeker
 Purlovia_Character_BP_Aberrant|Aberrant Purlovia|Purlovia
 Purlovia_Character_BP|Purlovia|Purlovia
+Purlovia_Character_BP_Polar|Polar Purlovia|
 Pygocentrus_Character_BP_Easy|Pygocentrus (Gamma)|
 Pygocentrus_Character_BP_Hard|Pygocentrus (Alpha)|
 Pygocentrus_Character_BP_Medium|Pygocentrus (Beta)|

@@ -232,6 +232,15 @@ const MIGRATIONS: &[&str] = &[
     CREATE INDEX chat_server ON chat(server_id, id);
     CREATE INDEX chat_at ON chat(server_id, at);
     ",
+    "
+    CREATE TABLE census (
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        map       TEXT NOT NULL,
+        saved_at  INTEGER NOT NULL,
+        wild      TEXT NOT NULL, -- how many of each class, in JSON
+        PRIMARY KEY (server_id, map, saved_at)
+    );
+    ",
 ];
 
 #[derive(Clone)]

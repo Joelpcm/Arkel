@@ -2,7 +2,7 @@
 
 use crate::{
     app::App,
-    chat,
+    census, chat,
     db::now,
     disk,
     engine::ContainerState,
@@ -48,6 +48,12 @@ pub async fn run(app: App) {
             if let Err(error) = news::look(&app) {
                 tracing::error!("news: {error}");
             }
+            let owned = app.clone();
+            tokio::spawn(async move {
+                if let Err(error) = census::look(&owned).await {
+                    tracing::warn!("census: {error}");
+                }
+            });
         }
         engine_up = Some(up);
         turn = turn.wrapping_add(1);

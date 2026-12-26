@@ -26,6 +26,7 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Copias** a mano, programadas y antes de cada cambio delicado, con restauración en un clic, entera o de un solo jugador o tribu. Importa partidas de otro servidor o de un jugador.
 - **Copias en otro sitio**: otro disco, un NAS, Nextcloud (WebDAV) o una nube compatible con S3. El propio panel también se copia, cifrado.
 - **Actualizaciones** a mano o automáticas, con cuenta atrás en el chat, copia previa y rearranque.
+- **Censo del mapa**: cuántas criaturas hay de cada especie, dónde están, qué nivel tienen y si alguna ha desaparecido, leído del guardado.
 - **Registro de tribus**: domas, muertes, destrozos y miembros de cada una.
 - **Eventos** que se ponen y se quitan solos: multiplicadores y los de temporada del juego (Navidad, Halloween…), y tareas programadas: copias, reinicios, mensajes, renovar dinos salvajes.
 - **Mods** de CurseForge y mapas de mods: buscar, ordenar y actualizar.

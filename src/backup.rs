@@ -210,7 +210,7 @@ fn copy_plain(source: &Path, target: &Path) -> io::Result<u64> {
 
 /// Copy a world and its journal at a moment when the game is not writing,
 /// and check that the copy can be read.
-fn copy_world(source: &Path, target: &Path) -> Result<()> {
+pub(crate) fn copy_world(source: &Path, target: &Path) -> Result<()> {
     let side = |path: &Path| path.with_extension("ark-journal");
     for attempt in 0..20 {
         if attempt > 0 {
@@ -617,7 +617,7 @@ pub fn recover(app: &App) {
                 if halfway {
                     tracing::warn!("{} has its world again: replacing it was cut", server.path().display());
                 }
-            } else if !name.starts_with("restoring-") && !name.starts_with("importing-") {
+            } else if !["restoring-", "importing-", "counting-"].iter().any(|start| name.starts_with(start)) {
                 continue;
             }
             let _ = fs::remove_dir_all(entry.path());

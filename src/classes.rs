@@ -23,15 +23,15 @@ const MAX_PACKAGES: usize = 500;
 // ---------------------------------------------------------- Package index
 
 /// Reads numbers and texts from bytes that may be wrong.
-struct Bytes<'a>(&'a [u8]);
+pub(crate) struct Bytes<'a>(pub &'a [u8]);
 
 impl<'a> Bytes<'a> {
-    fn take(&mut self, count: usize) -> Option<&'a [u8]> {
+    pub fn take(&mut self, count: usize) -> Option<&'a [u8]> {
         let (start, rest) = self.0.split_at_checked(count)?;
         self.0 = rest;
         Some(start)
     }
-    fn number(&mut self) -> Option<u32> {
+    pub fn number(&mut self) -> Option<u32> {
         Some(u32::from_le_bytes(self.take(4)?.try_into().ok()?))
     }
     fn rows<const N: usize>(&mut self) -> Option<Vec<[u32; N]>> {
@@ -48,7 +48,7 @@ impl<'a> Bytes<'a> {
             .collect()
     }
     /// A length, negative for UTF-16, and the text with a zero at the end.
-    fn text(&mut self) -> Option<String> {
+    pub fn text(&mut self) -> Option<String> {
         let length = self.number()? as i32;
         let text = if length < 0 {
             let raw = self.take(length.unsigned_abs().checked_mul(2)? as usize)?;
@@ -219,6 +219,15 @@ fn words(name: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Name of a creature from its class, with or without `_C`.
+pub fn creature(class: &str) -> String {
+    let stem = class.strip_suffix("_C").unwrap_or(class);
+    match CREATURES.get(stem) {
+        Some((name, _)) => (*name).to_owned(),
+        None => words(&stem.replace("_Character", "").replace("_BP", "")),
+    }
+}
+
 /// Things of the engine that share names with the ones wanted.
 const OTHERS: [&str; 16] = [
     "T_",
@@ -358,11 +367,8 @@ fn describe(path: &str) -> Option<(Kind, Class)> {
         {
             return None;
         }
-        let (name, tag) = match CREATURES.get(stem) {
-            Some((name, tag)) => ((*name).to_owned(), *tag),
-            None => (words(&stem.replace("_Character", "").replace("_BP", "")), None),
-        };
-        return Some((Kind::Creatures, class(name, None, None, tag)?));
+        let tag = CREATURES.get(stem).and_then(|(_, tag)| *tag);
+        return Some((Kind::Creatures, class(creature(stem), None, None, tag)?));
     }
     None
 }

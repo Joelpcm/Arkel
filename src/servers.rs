@@ -30,7 +30,7 @@ const FIRST_RCON_PORT: u16 = 27020;
 /// Saving a big world and closing can take minutes.
 const STOP_GRACE: Duration = Duration::from_secs(300);
 /// With less than this a world does not fit.
-const NEARLY_FULL: u64 = 200 << 20;
+pub(crate) const NEARLY_FULL: u64 = 200 << 20;
 const SETTINGS: &str = "ServerSettings";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
