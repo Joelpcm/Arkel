@@ -1,6 +1,9 @@
 mod common;
 
-use arkel::tasks;
+use arkel::{
+    backup::{self, Reason},
+    ops, tasks,
+};
 use common::{Client, Panel, code, create, finished, panel, until};
 use reqwest::{Method, StatusCode, header};
 use serde_json::{Value, json};
@@ -273,6 +276,20 @@ async fn scheduled_backups_run_and_old_ones_go() {
     let (_, list) = client.get(&format!("/servers/{id}/backups")).await;
     let reasons: Vec<_> = list.as_array().unwrap().iter().map(|backup| backup["reason"].as_str().unwrap()).collect();
     assert_eq!(reasons, ["scheduled", "scheduled", "manual"]);
+
+    // The ones made before a change count apart.
+    let progress = |reason: Reason| {
+        let (app, server) = (panel.app.clone(), id.clone());
+        ops::run(&panel.app, "backup", Some(&id), move |progress| async move {
+            backup::make(&app, &server, reason, "", &progress).await.map(drop)
+        })
+    };
+    for reason in [Reason::BeforeMods, Reason::BeforeUpdate, Reason::BeforeMods, Reason::Scheduled] {
+        progress(reason).await.unwrap();
+    }
+    let (_, list) = client.get(&format!("/servers/{id}/backups")).await;
+    let count = |text: &str| list.as_array().unwrap().iter().filter(|backup| backup["reason"] == text).count();
+    assert_eq!([count("manual"), count("scheduled"), count("before_mods") + count("before_update")], [1, 2, 2]);
 }
 
 /// The start of a file of the game with a name in it.

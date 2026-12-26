@@ -47,6 +47,8 @@ pub enum Reason {
     Scheduled,
     BeforeRestore,
     BeforeUpdate,
+    /// Before starting with other mods, or newer ones.
+    BeforeMods,
 }
 
 impl Reason {
@@ -56,6 +58,7 @@ impl Reason {
             Self::Scheduled => "scheduled",
             Self::BeforeRestore => "before_restore",
             Self::BeforeUpdate => "before_update",
+            Self::BeforeMods => "before_mods",
         }
     }
 }
@@ -409,10 +412,15 @@ pub fn insert(app: &App, backup: &Backup) -> Result<()> {
     Ok(())
 }
 
-/// Drop the oldest automatic backups. The ones made by hand stay.
+/// Drop the oldest automatic backups. The ones made by hand stay, and the ones
+/// made before a change count apart: one every hour would soon push them out.
 fn prune(app: &App, server: &str) -> Result<()> {
     let keep = servers::get(app, server)?.config.keep_backups as usize;
-    for old in list(app, server)?.iter().filter(|backup| backup.reason != Reason::Manual.name()).skip(keep) {
+    let (scheduled, before): (Vec<_>, Vec<_>) = list(app, server)?
+        .into_iter()
+        .filter(|backup| backup.reason != Reason::Manual.name())
+        .partition(|backup| backup.reason == Reason::Scheduled.name());
+    for old in scheduled.iter().skip(keep).chain(before.iter().skip(keep)) {
         delete(app, server, &old.id)?;
     }
     Ok(())
@@ -425,9 +433,11 @@ pub fn start(app: &App, id: &str, reason: Reason, note: String) -> Result<Operat
     })
 }
 
-/// Whether anything was saved since the last backup.
-pub fn is_stale(app: &App, id: &str) -> Result<bool> {
-    let Some(last) = list(app, id)?.into_iter().next() else { return Ok(true) };
+/// Whether anything was saved since the last backup. `lasting`: without
+/// counting the scheduled ones, that newer ones soon push out.
+pub fn is_stale(app: &App, id: &str, lasting: bool) -> Result<bool> {
+    let counts = |backup: &&Backup| !lasting || backup.reason != Reason::Scheduled.name();
+    let last = list(app, id)?.iter().find(counts).map_or(0, |backup| backup.created_at);
     let saved = app.config.data_dir.join(servers::folder(id)).join("saved");
     let mut found = Vec::new();
     for name in FOLDERS {
@@ -437,7 +447,7 @@ pub fn is_stale(app: &App, id: &str) -> Result<bool> {
         let modified = fs::metadata(saved.join(path)).and_then(|meta| meta.modified()).ok();
         let seconds =
             modified.and_then(|at| at.duration_since(SystemTime::UNIX_EPOCH).ok()).map_or(0, |at| at.as_secs());
-        seconds as i64 > last.created_at
+        seconds as i64 > last
     }))
 }
 

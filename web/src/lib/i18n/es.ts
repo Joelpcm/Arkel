@@ -368,7 +368,7 @@ export const es = {
 	'backups.note': 'Nota (opcional)',
 	'backups.note_help': 'Por ejemplo: «antes de probar los mods».',
 	'backups.none': 'Todavía no hay copias',
-	'backups.none_text': 'Haz una ahora, o programa copias automáticas en la pestaña Tareas.',
+	'backups.none_text': 'Haz una ahora, o elige cada cuánto las hace el panel.',
 	'backups.total': 'Guardadas: {count}. Ocupan {size}',
 	'backups.reason.manual': 'Manual',
 	'backups.reason.scheduled': 'Programada',
@@ -386,9 +386,9 @@ export const es = {
 	'backups.restore_settings': 'Restaurar también la configuración',
 	'backups.restore_settings_help':
 		'Los ajustes del juego de ese día. El nombre, los puertos y las contraseñas no cambian.',
-	'backups.keep': 'Copias automáticas que se conservan',
+	'backups.keep': 'Cuántas se conservan',
 	'backups.keep_help':
-		'Al pasar de ese número se borra la más antigua. Las manuales no se borran solas.',
+		'Al pasar de ese número se borra la más antigua. Las de antes de un cambio se cuentan aparte, y las que haces tú no se borran nunca.',
 	'backups.keep_some': 'Las últimas {count}',
 	'import.title': 'Importar una partida',
 	'import.text': 'Trae un mundo de otro servidor o de tu partida de un jugador.',
@@ -492,7 +492,7 @@ export const es = {
 	'updates.when_help':
 		'Si eliges una hora, se actualiza entre esa hora y las tres siguientes. Hora de {zone}.',
 	'updates.backup': 'Hacer una copia antes',
-	'updates.backup_help': 'De cada servidor que esté en marcha.',
+	'updates.backup_help': 'También antes de arrancar con otros mods o con mods actualizados.',
 	'discord.title': 'Avisos en Discord',
 	'discord.text': 'El panel escribe en un canal de tu servidor de Discord cuando pasa algo.',
 	'discord.webhook': 'Dirección del webhook',
@@ -792,7 +792,7 @@ export const es = {
 	'mods.down': 'Bajar',
 	'mods.remove': 'Quitar',
 	'mods.order_help':
-		'Se cargan de arriba abajo. Si dos cambian lo mismo, manda el primero. Quitar un mod borra del mundo lo que añadía: haz antes una copia.',
+		'Se cargan de arriba abajo. Si dos cambian lo mismo, manda el primero. Quitar un mod borra del mundo lo que añadía. El panel hace una copia antes de arrancar con otros mods.',
 	'mods.other_map': 'Mapa de un mod',
 	'mods.map_mod': 'Mod del mapa',
 	'mods.map_mod_help': 'El número del mod («Project ID»), o búscalo.',
@@ -1610,5 +1610,19 @@ export const es = {
 	'fps.bad': 'Va a tirones.',
 	'fps.bad_text':
 		'Lo normal son 30 veces por segundo (FPS). Reiniciar el mapa ayuda si lleva días en marcha; si no, sobran criaturas o estructuras, o falta procesador.',
-	'usage.lowest': 'Mínimo: {value}'
+	'usage.lowest': 'Mínimo: {value}',
+
+	'backups.reason.before_mods': 'Antes de cambiar mods',
+	'backups.auto': 'Copias automáticas',
+	'backups.auto_text':
+		'El panel las hace solo. Además hace una antes de actualizar ARK y antes de arrancar con otros mods o con mods actualizados.',
+	'backups.auto_none': 'No hacerlas',
+	'backups.auto_off':
+		'Nadie está haciendo copias cada cierto tiempo: si el mundo se estropea, se pierde lo jugado desde la última.',
+	'backups.how_often': 'Cada cuánto',
+	'backups.next': 'La próxima: {date}.',
+	'backups.reach_hours': 'Con esto puedes volver hasta unas {count} horas atrás.',
+	'backups.reach_days': 'Con esto puedes volver hasta unos {count} días atrás.',
+	'backups.see_tasks': 'Ver las tareas',
+	'wizard.backups_help': 'Se cambia cuando quieras en la pestaña Copias.'
 };

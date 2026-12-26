@@ -10,6 +10,7 @@ El panel lee este archivo para avisar de que hay una versión nueva y contar qu�
 - Censo del mapa: cuántas criaturas hay de cada especie, dónde están y si falta alguna.
 - Bienvenida y normas: el panel saluda en el chat a quien entra.
 - Aviso antes de que se llene el disco, y una lista de qué ocupa.
+- Copias automáticas antes de poner, quitar o actualizar mods. Cada cuánto se hacen las demás se elige en la pestaña Copias y al crear un servidor.
 - Fluidez del servidor, con su gráfica: si va a tirones, se ve.
 - Aviso de versión nueva de Arkel, con lo que trae.
 - Ajustes ordenados por grupos, y mejor vista en el móvil.
@@ -21,6 +22,7 @@ El panel lee este archivo para avisar de que hay una versión nueva y contar qu�
 - Census of the map: how many creatures there are of each species, where they are and whether any is missing.
 - Welcome and rules: the panel greets whoever comes in on the chat.
 - A warning before the disk fills up, and a list of what takes it.
+- Automatic backups before adding, removing or updating mods. How often the others are made is chosen in the Backups tab and when creating a server.
 - Smoothness of the server, with its chart: if it lags, it shows.
 - A notice when there is a new version of Arkel, with what it brings.
 - Settings in groups, and a better view on phones.

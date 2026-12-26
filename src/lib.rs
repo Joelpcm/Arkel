@@ -6,6 +6,7 @@ pub mod auth;
 pub mod backup;
 pub mod catalog;
 pub mod census;
+pub mod changes;
 pub mod chat;
 pub mod classes;
 pub mod clusters;

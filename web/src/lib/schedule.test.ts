@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dayName, fromCron, fromMoment, toCron, toMoment } from './schedule';
+import { dayName, fromCron, fromMoment, hoursBetween, toCron, toMoment } from './schedule';
 
 test('schedules survive the round trip', () => {
 	for (const cron of [
@@ -26,4 +26,9 @@ test('other expressions are left alone', () => {
 test('days start on Sunday', () => {
 	expect(dayName(0, 'en')).toBe('Sunday');
 	expect(dayName(5, 'es')).toBe('viernes');
+});
+
+test('how often something happens', () => {
+	expect(['0 * * * *', '0 */6 * * *', '30 5 * * *'].map(hoursBetween)).toEqual([1, 6, 24]);
+	expect(['0 5 * * 1', '0 0 1 * *'].map(hoursBetween)).toEqual([null, null]);
 });

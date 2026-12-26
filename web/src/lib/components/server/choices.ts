@@ -1,5 +1,6 @@
 import type { Option } from '$lib/components/pick.svelte';
-import { t } from '$lib/i18n';
+import { language, t } from '$lib/i18n';
+import { clockTime, dayName, fromCron } from '$lib/schedule';
 
 /** The usual values plus the current one, in order. */
 function withCurrent(values: number[], current: number): number[] {
@@ -28,3 +29,39 @@ export const START_ARGS = [
 	'noundermeshkilling',
 	'DisableCustomCosmetics'
 ] as const;
+
+/** A schedule in words. */
+export function whenText(cron: string): string {
+	const schedule = fromCron(cron);
+	if (!schedule) return cron;
+	const { kind, every, hour, minute, days } = schedule;
+	if (kind === 'minutes') return t('tasks.on_minutes', { count: every });
+	if (kind === 'hourly') {
+		const hours = every === 1 ? t('tasks.hour_one') : t('tasks.hours', { count: every });
+		return t('tasks.on_hourly', { hours });
+	}
+	const time = clockTime(hour, minute);
+	if (kind === 'daily') return t('tasks.on_daily', { time });
+	const names = days.map((day) => dayName(day, language.current));
+	const list = new Intl.ListFormat(language.current).format(names);
+	return t('tasks.on_weekly', { days: list[0].toUpperCase() + list.slice(1), time });
+}
+
+const BACKUPS = ['0 * * * *', '0 */3 * * *', '0 */6 * * *', '0 */12 * * *', '0 5 * * *'];
+export const USUAL_BACKUPS = '0 */6 * * *';
+
+/** How often to copy the world, with the current schedule if it is another. */
+export const backupOptions = (current = ''): Option[] => [
+	{ value: '', label: t('backups.auto_none') },
+	...[...new Set([...BACKUPS, current])].filter(Boolean).map((value) => ({
+		value,
+		label: whenText(value)
+	}))
+];
+
+export const newBackupTask = (schedule: string) => ({
+	action: { kind: 'backup' as const },
+	schedule,
+	timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+	enabled: true
+});

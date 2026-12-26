@@ -368,7 +368,7 @@ export const en: Record<keyof typeof es, string> = {
 	'backups.note': 'Note (optional)',
 	'backups.note_help': 'For example: “before trying mods”.',
 	'backups.none': 'No backups yet',
-	'backups.none_text': 'Make one now, or schedule automatic ones in the Tasks tab.',
+	'backups.none_text': 'Make one now, or choose how often the panel makes them.',
 	'backups.total': 'Kept: {count}. They take {size}',
 	'backups.reason.manual': 'Manual',
 	'backups.reason.scheduled': 'Scheduled',
@@ -386,9 +386,9 @@ export const en: Record<keyof typeof es, string> = {
 	'backups.restore_settings': 'Restore the settings too',
 	'backups.restore_settings_help':
 		'That day’s game settings. The name, ports and passwords do not change.',
-	'backups.keep': 'Automatic backups to keep',
+	'backups.keep': 'How many to keep',
 	'backups.keep_help':
-		'Beyond that number the oldest is deleted. Manual ones are never deleted by themselves.',
+		'Beyond that number the oldest is deleted. The ones made before a change count apart, and yours are never deleted.',
 	'backups.keep_some': 'The last {count}',
 	'import.title': 'Import a game',
 	'import.text': 'Bring a world from another server or from your single-player game.',
@@ -493,7 +493,7 @@ export const en: Record<keyof typeof es, string> = {
 	'updates.when_help':
 		'If you choose an hour, it updates within the three hours after it. {zone} time.',
 	'updates.backup': 'Make a backup first',
-	'updates.backup_help': 'Of each server that is running.',
+	'updates.backup_help': 'Also before starting with other mods or updated ones.',
 	'discord.title': 'Discord notices',
 	'discord.text': 'The panel writes in a channel of your Discord server when something happens.',
 	'discord.webhook': 'Webhook address',
@@ -791,7 +791,7 @@ export const en: Record<keyof typeof es, string> = {
 	'mods.down': 'Move down',
 	'mods.remove': 'Remove',
 	'mods.order_help':
-		'They load from top to bottom. When two change the same thing, the first one wins. Removing a mod deletes what it added to the world: make a backup first.',
+		'They load from top to bottom. When two change the same thing, the first one wins. Removing a mod deletes what it added to the world. The panel makes a backup before starting with other mods.',
 	'mods.other_map': 'Map from a mod',
 	'mods.map_mod': 'Mod of the map',
 	'mods.map_mod_help': 'The number of the mod (“Project ID”), or search for it.',
@@ -1605,5 +1605,19 @@ export const en: Record<keyof typeof es, string> = {
 	'fps.bad': 'It is lagging.',
 	'fps.bad_text':
 		'30 times a second (FPS) is normal. Restarting the map helps if it has been running for days; otherwise there are too many creatures or structures, or not enough processor.',
-	'usage.lowest': 'Lowest: {value}'
+	'usage.lowest': 'Lowest: {value}',
+
+	'backups.reason.before_mods': 'Before changing mods',
+	'backups.auto': 'Automatic backups',
+	'backups.auto_text':
+		'The panel makes them on its own. It also makes one before updating ARK and before starting with other mods or updated ones.',
+	'backups.auto_none': 'Do not make them',
+	'backups.auto_off':
+		'Nobody is making regular backups: if the world gets damaged, everything played since the last one is lost.',
+	'backups.how_often': 'How often',
+	'backups.next': 'Next one: {date}.',
+	'backups.reach_hours': 'With this you can go back about {count} hours.',
+	'backups.reach_days': 'With this you can go back about {count} days.',
+	'backups.see_tasks': 'See the tasks',
+	'wizard.backups_help': 'Change it whenever you want in the Backups tab.'
 };

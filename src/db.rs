@@ -249,6 +249,8 @@ const MIGRATIONS: &[&str] = &[
     ALTER TABLE players ADD COLUMN greeted_at INTEGER;
     ",
     "ALTER TABLE usage ADD COLUMN fps INTEGER;",
+    // What it was last started with, in JSON.
+    "ALTER TABLE servers ADD COLUMN loaded TEXT;",
 ];
 
 #[derive(Clone)]

@@ -144,6 +144,11 @@ fn store(app: &App, mods: &[Info]) -> Result<()> {
 }
 
 pub fn list(app: &App, server: &Server) -> Result<Vec<Entry>> {
+    entries(app, server, &ids(&server.config))
+}
+
+/// The same of any mods, also the ones of an event.
+pub fn entries(app: &App, server: &Server, ids: &[u64]) -> Result<Vec<Entry>> {
     let (known, library) = (stored(app)?, library(app, &server.id));
     let entry = |id: u64| {
         let mine = library.get(&id);
@@ -157,7 +162,7 @@ pub fn list(app: &App, server: &Server) -> Result<Vec<Entry>> {
             info,
         }
     };
-    Ok(ids(&server.config).into_iter().map(entry).collect())
+    Ok(ids.iter().copied().map(entry).collect())
 }
 
 /// Names for messages; the number when the name is unknown.

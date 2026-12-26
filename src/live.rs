@@ -1,6 +1,6 @@
 //! What is known right now about each server, and the events sent to browsers.
 
-use crate::{engine::Usage, game::Game, ops::Operation, rcon::Player, servers::View};
+use crate::{changes::Loaded, engine::Usage, game::Game, ops::Operation, rcon::Player, servers::View};
 use parking_lot::Mutex;
 use serde::Serialize;
 use std::{
@@ -78,6 +78,8 @@ pub struct Runtime {
     pub chat_at: i64,
     /// When, who and what somebody said from the panel, until the game repeats it.
     pub said: Vec<(i64, String, String)>,
+    /// The world was copied before starting with this.
+    pub copied: Option<Loaded>,
     /// Last view sent, to send only changes.
     pub sent: String,
 }

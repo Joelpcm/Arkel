@@ -45,7 +45,10 @@ En *Resumen* está la **fluidez**: cuántas veces por segundo mueve el servidor 
 ## Copias
 
 - Llevan mundo, personajes, tribus y configuración. Se pueden hacer con el servidor en marcha.
-- Las automáticas viejas se borran al pasar del límite (en *Configuración → Servidor*). Las que haces tú, no.
+- En la pestaña *Copias* eliges **cada cuánto** las hace el panel y cuántas se conservan. Un servidor nuevo empieza con una cada 6 horas. Si quieres varias a horas distintas, ponlas en *Eventos y tareas*. Con el mapa parado y sin nada nuevo, no hace otra igual.
+- El panel hace además una copia **antes de un cambio que no tiene vuelta atrás**: al actualizar ARK, y al arrancar un mapa con un mod nuevo, sin uno que tenía, con el de un evento o con una versión más nueva de cualquiera. La nota de la copia dice qué cambió. Se quita en *Ajustes → Actualizaciones*.
+- Al reiniciar, esa copia se hace antes de cerrar: si no se puede (por falta de sitio, por ejemplo), el mapa sigue abierto como estaba.
+- Al pasar del límite se borran las más viejas. Las de antes de un cambio se cuentan aparte, para que las de cada hora no las echen. Las que haces tú no se borran nunca.
 - **Restaurar** cierra el mapa, hace antes una copia de lo que hay y lo vuelve a arrancar. También puedes devolver **un solo jugador** (nivel, engramas y aspecto) **o una sola tribu** (miembros, rangos y registro); lo que llevan encima, sus dinos y sus construcciones son parte del mundo y no cambian.
 - **Importar** acepta un `.zip` con la partida o el `.ark` suelto. En un jugador, está en `ShooterGame/Saved/SavedArksLocal` de la carpeta del juego.
 - Están en la misma máquina que el juego. Para tenerlas también fuera, sigue el apartado siguiente.
@@ -138,7 +141,7 @@ En la pestaña *Mods* de cada servidor. El juego los descarga y los actualiza so
 
 - Añádelos por su número, que está en la página del mod como *Project ID*. Con una clave de CurseForge en *Ajustes → Buscador de mods* también puedes buscarlos por nombre y el panel avisa de las versiones nuevas. La clave es gratuita, pero CurseForge decide si la acepta para ARK.
 - Se cargan de arriba abajo: si dos cambian lo mismo, manda el primero.
-- Quitar un mod borra del mundo lo que añadía. Haz antes una copia.
+- Quitar un mod borra del mundo lo que añadía. El panel hace una copia antes de arrancar con otros mods o con una versión nueva de ellos ([Copias](#copias)). Sin clave de CurseForge no puede saber si la hay, así que hace una al día como mucho.
 - Para jugar en un **mapa de un mod**, elige *Mapa de un mod* al crear el servidor. Hacen falta el número del mod y el nombre interno del mapa, que da su autor.
 
 ## Usuarios

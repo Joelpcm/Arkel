@@ -146,7 +146,7 @@ export interface FileText {
 export interface Backup {
 	id: string;
 	created_at: number;
-	reason: 'manual' | 'scheduled' | 'before_restore' | 'before_update';
+	reason: 'manual' | 'scheduled' | 'before_restore' | 'before_update' | 'before_mods';
 	size: number;
 	map: string;
 	build: string | null;
