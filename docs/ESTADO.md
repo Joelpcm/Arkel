@@ -36,6 +36,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 27. Censo del mapa | Terminada |
 | 28. Bienvenida y normas | Terminada |
 | 29. Ajustes por grupos y fluidez | Terminada |
+| 30. Copias que se hacen solas | Terminada |
+| 31. Actualizar Arkel con un botón | En curso |
 
 ## Sin verificar
 
@@ -254,6 +256,14 @@ Repaso de seguridad: `npm audit` y `cargo audit` sin vulnerabilidades. `cargo au
 - *Ajustes* se divide como *Configuración*, con el mismo menú (`side-menu.svelte`), y la parte abierta va en la dirección (`/settings?view=…`). *Disco* y *Versión* dejan de ser páginas sueltas. Lo que está sin guardar en una parte espera mientras se miran las otras.
 - **Fluidez.** ASA anota cada minuto en el log las veces por segundo que mueve el mundo (`ServerPerf: fps=…`); el tope visto es 30. Se avisa por debajo de 25 y de 15, elegidos a ojo. En la gráfica sale el peor minuto de cada tramo, porque la media esconde los tirones. Con el mapa real y sin jugadores marca 30.
 - En el móvil las tarjetas de datos van de dos en dos y los botones de cada fila a la derecha.
+
+## Decisiones de la fase 30
+
+- Cada mapa recuerda con qué arrancó (`servers.loaded`: versión de ARK y mods con su último archivo). `src/changes.rs` lo compara al arrancar y, si va a cambiar algo, copia antes. Vale para cualquier arranque: a mano, por tarea, por evento o tras actualizar.
+- Al reiniciar se copia con el mapa abierto y, si falla, no se cierra. Al arrancar a mano, sin copia no arranca. Tras una caída o una actualización sí arranca, porque dejar cerrado un mapa que estaba abierto es peor.
+- «Antes de actualizar ARK» y «antes de cambiar mods» comparten interruptor.
+- Las copias programadas y las de antes de un cambio se cuentan por separado al borrar las viejas.
+- La elección de la pestaña *Copias* es una tarea normal; «No hacerlas» la deja en pausa.
 
 ## Más adelante
 

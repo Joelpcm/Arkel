@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowLeft, ArrowRight, Check, Plus, Puzzle, Shield, Swords } from '@lucide/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { api } from '$lib/api/client';
 	import type { Catalog, Server } from '$lib/api/types';
@@ -14,7 +14,13 @@
 	import SettingRow from '$lib/components/setting-row.svelte';
 	import SettingsList from '$lib/components/settings-list.svelte';
 	import ToggleRow from '$lib/components/toggle-row.svelte';
-	import { memoryOptions, playerOptions } from '$lib/components/server/choices';
+	import {
+		backupOptions,
+		memoryOptions,
+		newBackupTask,
+		playerOptions,
+		USUAL_BACKUPS
+	} from '$lib/components/server/choices';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
@@ -44,6 +50,8 @@
 	let autoStart = $state(true);
 	let autoRestart = $state(true);
 	let startNow = $state(true);
+	/** How often the world is copied. */
+	let backups = $state(can('tasks.edit') ? USUAL_BACKUPS : '');
 	let preset = $state('official');
 	let settings = $state<Values>({ ...presets.official, ServerPVE: 'True' });
 
@@ -69,9 +77,17 @@
 		Object.assign(settings, presets[id]);
 	}
 
+	let steps = $state<HTMLElement>();
+	async function go(to: number) {
+		step = to;
+		// The button is at the end of a long page.
+		await tick();
+		steps?.scrollIntoView({ block: 'center' });
+	}
+
 	function next(event: SubmitEvent) {
 		event.preventDefault();
-		if (step < STEPS.length - 1) step++;
+		if (step < STEPS.length - 1) void go(step + 1);
 		else void create();
 	}
 
@@ -94,6 +110,9 @@
 				cluster: cluster || null,
 				settings: values
 			});
+			if (backups) {
+				await attempt(() => api.post(`/servers/${server.id}/tasks`, newBackupTask(backups)));
+			}
 			if (startNow) await attempt(() => api.post(`/servers/${server.id}/start`));
 			await goto(`/servers/${server.id}`);
 		});
@@ -127,7 +146,7 @@
 <Page>
 	<PageHeader icon={Plus} title={t('wizard.title')} subtitle={t('wizard.subtitle')} />
 
-	<ol class="flex flex-wrap gap-x-2 gap-y-3">
+	<ol bind:this={steps} class="flex flex-wrap gap-x-2 gap-y-3">
 		{#each STEPS as id, index (id)}
 			<li class="flex items-center gap-2">
 				<button
@@ -137,7 +156,7 @@
 						: 'text-muted-foreground'}"
 					disabled={index >= step}
 					aria-current={index === step ? 'step' : undefined}
-					onclick={() => (step = index)}
+					onclick={() => go(index)}
 				>
 					<span
 						class="flex h-7 w-7 items-center justify-center rounded-full border text-xs {index <=
@@ -285,7 +304,12 @@
 						<Field id="memory" label={t('options.memory')} help={t('options.memory_help')}>
 							<Pick id="memory" bind:value={memory} options={memoryOptions(Number(memory))} />
 						</Field>
-						<div class="space-y-3">
+						{#if can('tasks.edit')}
+							<Field id="backups" label={t('backups.auto')} help={t('wizard.backups_help')}>
+								<Pick id="backups" bind:value={backups} options={backupOptions(backups)} />
+							</Field>
+						{/if}
+						<div class="space-y-3 md:col-span-2">
 							<ToggleRow
 								label={t('options.auto_start')}
 								help={t('options.auto_start_help')}
@@ -305,7 +329,7 @@
 					/>
 				{:else}
 					<dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-						{#each [[t('options.name'), name], [t('server.map'), mapName(map)], [t('options.max_players'), players], ['PvE / PvP', pve ? t('wizard.pve') : t('wizard.pvp')], [t('wizard.preset'), t(`preset.${preset}` as Key)], [t('wizard.settings_count'), changed ? String(changed) : t('wizard.none')], [t('options.join_password'), joinPassword || t('wizard.none')], [t('options.admin_password'), adminPassword || t('wizard.generated')], [t('options.memory'), memoryOptions(Number(memory)).find((option) => option.value === memory)?.label ?? ''], [t('server.port'), t('wizard.auto')]] as [label, value] (label)}
+						{#each [[t('options.name'), name], [t('server.map'), mapName(map)], [t('options.max_players'), players], ['PvE / PvP', pve ? t('wizard.pve') : t('wizard.pvp')], [t('wizard.preset'), t(`preset.${preset}` as Key)], [t('wizard.settings_count'), changed ? String(changed) : t('wizard.none')], [t('options.join_password'), joinPassword || t('wizard.none')], [t('options.admin_password'), adminPassword || t('wizard.generated')], [t('options.memory'), memoryOptions(Number(memory)).find((option) => option.value === memory)?.label ?? ''], [t('backups.auto'), backupOptions(backups).find((option) => option.value === backups)?.label ?? ''], [t('server.port'), t('wizard.auto')]] as [label, value] (label)}
 							<div class="flex justify-between gap-4 border-b pb-2 text-sm">
 								<dt class="text-muted-foreground">{label}</dt>
 								<dd class="truncate font-medium">{value}</dd>
@@ -330,7 +354,7 @@
 					type="button"
 					variant="ghost"
 					disabled={step === 0 || sending}
-					onclick={() => step--}
+					onclick={() => go(step - 1)}
 				>
 					<ArrowLeft />{t('common.back')}
 				</Button>

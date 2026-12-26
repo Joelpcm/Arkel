@@ -212,7 +212,7 @@ async fn perform(app: &App, task: &Task) -> Result<bool> {
     let id = &task.server;
     let running = app.engine.inspect_server(id).await?.is_some_and(|state| state.running);
     let operation = match &task.action {
-        Action::Backup if !running && !backup::is_stale(app, id)? => return Ok(false),
+        Action::Backup if !running && !backup::is_stale(app, id, false)? => return Ok(false),
         Action::Backup => backup::start(app, id, Reason::Scheduled, String::new())?,
         Action::Start if running => return Ok(false),
         Action::Start => servers::start(app, id, "start")?,

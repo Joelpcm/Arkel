@@ -11,9 +11,9 @@
 	import { Switch } from '$lib/components/ui/switch';
 	import { confirm } from '$lib/confirm.svelte';
 	import { ago, date } from '$lib/format';
-	import { language, maybe, t } from '$lib/i18n';
+	import { maybe, t } from '$lib/i18n';
 	import { attempt, finished, running } from '$lib/live.svelte';
-	import { clockTime, dayName, fromCron } from '$lib/schedule';
+	import { whenText } from './choices';
 	import TaskDialog from './task-dialog.svelte';
 
 	let { server }: { server: Server } = $props();
@@ -40,22 +40,6 @@
 		seen = ended;
 	});
 
-	function when(task: Task): string {
-		const schedule = fromCron(task.schedule);
-		if (!schedule) return task.schedule;
-		const { kind, every, hour, minute, days } = schedule;
-		if (kind === 'minutes') return t('tasks.on_minutes', { count: every });
-		if (kind === 'hourly') {
-			const hours = every === 1 ? t('tasks.hour_one') : t('tasks.hours', { count: every });
-			return t('tasks.on_hourly', { hours });
-		}
-		const time = clockTime(hour, minute);
-		if (kind === 'daily') return t('tasks.on_daily', { time });
-		const names = days.map((day) => dayName(day, language.current));
-		const list = new Intl.ListFormat(language.current).format(names);
-		return t('tasks.on_weekly', { days: list[0].toUpperCase() + list.slice(1), time });
-	}
-
 	function what({ action }: Task): string {
 		const name = t(`action.${action.kind}`);
 		if (action.kind === 'message') return `${name}: «${action.text}»`;
@@ -76,7 +60,7 @@
 	async function remove(task: Task) {
 		const yes = await confirm({
 			title: t('tasks.delete_title'),
-			text: `${what(task)}. ${when(task)}`,
+			text: `${what(task)}. ${whenText(task.schedule)}`,
 			action: t('tasks.delete'),
 			danger: true
 		});
@@ -107,7 +91,7 @@
 					/>
 					<div class="min-w-0 flex-1 basis-60">
 						<p class="font-medium">{what(task)}</p>
-						<p class="text-sm text-muted-foreground">{when(task)}</p>
+						<p class="text-sm text-muted-foreground">{whenText(task.schedule)}</p>
 						<p class="text-xs text-muted-foreground">
 							{#if !task.enabled}{t('tasks.paused')}{:else if task.next_at}{t('tasks.next', {
 									date: date(task.next_at)

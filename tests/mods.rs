@@ -143,12 +143,14 @@ async fn search_and_new_versions() {
     assert_eq!(client.get(&path).await.1["mods"][0]["outdated"], false);
 
     *file.lock() = 51;
-    let auto = json!({ "auto": true, "minutes": 0, "backup": false, "hour": null, "timezone": "UTC" });
+    let auto = json!({ "auto": true, "minutes": 0, "backup": true, "hour": null, "timezone": "UTC" });
     put(&client, "/settings/updates", auto).await;
     mods::turn(&panel.app).await.unwrap();
     assert_eq!(client.get(&path).await.1["mods"][0]["outdated"], true);
     assert_eq!(finished(&client).await["kind"], "restart");
     until(&client, &id, |view| view["phase"] == "running").await;
+    let (_, copies) = client.get(&format!("/servers/{id}/backups")).await;
+    assert_eq!((&copies[0]["reason"], &copies[0]["note"]), (&json!("before_mods"), &json!("Actualizados: Mod 12")));
     // The game did not take it: once is enough.
     let before = client.get("/operations").await.1.as_array().unwrap().len();
     mods::turn(&panel.app).await.unwrap();

@@ -14,7 +14,6 @@
 	import { can } from '$lib/auth.svelte';
 	import Empty from '$lib/components/empty.svelte';
 	import Field from '$lib/components/field.svelte';
-	import Pick from '$lib/components/pick.svelte';
 	import Section from '$lib/components/section.svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button, buttonVariants } from '$lib/components/ui/button';
@@ -23,6 +22,7 @@
 	import { bytes, date } from '$lib/format';
 	import { t } from '$lib/i18n';
 	import { attempt, finished, mapName, running } from '$lib/live.svelte';
+	import AutoBackups from './auto-backups.svelte';
 	import ImportDialog from './import-dialog.svelte';
 	import RestoreDialog from './restore-dialog.svelte';
 
@@ -64,13 +64,6 @@
 		});
 		if (yes && (await attempt(() => api.delete(`${path}/${backup.id}`)))) await load();
 	}
-
-	const KEEP = [3, 5, 10, 20, 30, 50, 100];
-	let keep = $derived(
-		[...new Set([...KEEP, server.keep_backups])]
-			.sort((a, b) => a - b)
-			.map((count) => ({ value: String(count), label: t('backups.keep_some', { count }) }))
-	);
 </script>
 
 <div class="space-y-6">
@@ -102,6 +95,8 @@
 			</Section>
 		{/if}
 	</div>
+
+	<AutoBackups {server} {ended} />
 
 	{#if list?.length === 0}
 		<Empty icon={Archive} title={t('backups.none')} text={t('backups.none_text')} />
@@ -187,23 +182,6 @@
 				{/each}
 			</ul>
 		</Section>
-	{/if}
-
-	{#if can('servers.edit', server.id)}
-		<div class="max-w-md">
-			<Field id="keep" label={t('backups.keep')} help={t('backups.keep_help')}>
-				<Pick
-					id="keep"
-					value={String(server.keep_backups)}
-					options={keep}
-					onchange={(value) =>
-						attempt(
-							() => api.patch(`/servers/${server.id}`, { keep_backups: Number(value) }),
-							t('common.saved')
-						)}
-				/>
-			</Field>
-		</div>
 	{/if}
 </div>
 

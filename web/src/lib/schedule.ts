@@ -43,6 +43,14 @@ export function fromCron(cron: string): Schedule | null {
 	return { ...base, kind: 'weekly', minute, hour, days: fixed[3].split(',').map(Number) };
 }
 
+/** Hours between two times, when it is always the same. */
+export function hoursBetween(cron: string): number | null {
+	const schedule = fromCron(cron);
+	if (schedule?.kind === 'hourly') return schedule.every;
+	if (schedule?.kind === 'daily') return 24;
+	return schedule?.kind === 'minutes' ? schedule.every / 60 : null;
+}
+
 /** Name of a day in a language; 0 is Sunday. */
 export function dayName(day: number, language: string, style: 'long' | 'short' = 'long'): string {
 	// 2023-01-01 was a Sunday.

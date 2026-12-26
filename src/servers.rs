@@ -4,7 +4,7 @@ use crate::{
     app::App,
     backup,
     catalog::{self, Files, IniFile},
-    clusters, crypto,
+    changes, clusters, crypto,
     db::now,
     engine::{Mount, ServerSpec},
     error::{Error, Result},
@@ -715,6 +715,14 @@ fn arguments(config: &Config, (now, mut before): (Vec<u64>, Vec<u64>)) -> Vec<St
     args
 }
 
+/// The mods of its list and of its events, also the ones that only keep what
+/// they brought.
+pub fn mods_to_load(app: &App, server: &Server) -> Result<Vec<u64>> {
+    let args = arguments(&server.config, events::mods(app, &server.id)?);
+    let lists = args.iter().filter_map(|arg| arg.strip_prefix("-mods=").or(arg.strip_prefix("-passivemods=")));
+    Ok(lists.flat_map(|ids| ids.split(',')).filter_map(|id| id.parse().ok()).collect())
+}
+
 fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
     let base = folder(&server.id);
     let clusters = match &server.config.cluster {
@@ -813,12 +821,20 @@ fn install_config(app: &App, server: &Server) -> Result<()> {
     Ok(())
 }
 
-async fn launch(app: &App, id: &str, progress: &Progress) -> Result<()> {
+/// `careful`: do not start without the copy that some changes need.
+async fn launch(app: &App, id: &str, progress: &Progress, careful: bool) -> Result<()> {
     if app.engine.inspect_server(id).await?.is_some_and(|state| state.running) {
         return Err(Error::conflict("already_running", "The server is already running"));
     }
     game::ensure_image(app, progress).await?;
     let _game = game::ensure(app, progress).await?;
+    if let Err(error) = changes::copy_first(app, id, progress).await {
+        if careful {
+            return Err(error);
+        }
+        // Being closed is worse for a map that was open.
+        tracing::warn!(server = id, "starting without a copy of the world: {error}");
+    }
     progress.step("launch");
     // Read after the wait: it may have been edited meanwhile.
     let server = get(app, id)?;
@@ -836,6 +852,9 @@ async fn launch(app: &App, id: &str, progress: &Progress) -> Result<()> {
     });
     app.engine.run_server(&spec(app, &server)?).await?;
     app.live.with(id, |live| (live.phase, live.seen) = (Phase::Starting, true));
+    if let Err(error) = changes::started(app, &server) {
+        tracing::warn!(server = id, "{error}");
+    }
     announce(app, &server);
     Ok(())
 }
@@ -845,7 +864,7 @@ pub fn start(app: &App, id: &str, kind: &'static str) -> Result<Operation> {
     let server = id.clone();
     ops::start(app, kind, Some(&server), |progress| async move {
         set_desired(&owned, &id, true)?;
-        let result = launch(&owned, &id, &progress).await;
+        let result = launch(&owned, &id, &progress, kind == "start").await;
         // Asking twice changes nothing.
         if result.as_ref().is_err_and(|error| error.code != "already_running") && kind != "recover" {
             set_desired(&owned, &id, false)?;
@@ -1009,7 +1028,7 @@ pub async fn warn(app: &App, id: &str, why: Why, minutes: u32, progress: &Progre
 /// Start inside an operation that is already running.
 pub async fn start_now(app: &App, id: &str, progress: &Progress) -> Result<()> {
     set_desired(app, id, true)?;
-    launch(app, id, progress).await
+    launch(app, id, progress, false).await
 }
 
 /// Close it, after warning the players for some minutes.
@@ -1033,6 +1052,8 @@ pub fn restart_for(app: &App, id: &str, minutes: u32, why: Why) -> Result<Operat
     let server = id.clone();
     ops::start(app, "restart", Some(&server), |progress| async move {
         warn(&owned, &id, why, minutes, &progress).await?;
+        // While it is still open: if there is no room, nobody loses the map.
+        changes::copy_first(&owned, &id, &progress).await?;
         pause(&owned, &id, &progress).await?;
         start_now(&owned, &id, &progress).await
     })
