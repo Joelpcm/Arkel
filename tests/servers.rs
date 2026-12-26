@@ -1,6 +1,6 @@
 mod common;
 
-use common::{Client, Panel, code, panel};
+use common::{Client, Panel, code, create, finished, panel, until};
 use futures_util::{SinkExt, StreamExt};
 use reqwest::{Method, StatusCode};
 use serde_json::{Value, json};
@@ -9,37 +9,6 @@ use std::time::Duration;
 fn island() -> Value {
     json!({ "name": "Isla ñ", "map": "TheIsland", "max_players": 20, "join_password": "entra",
             "settings": { "XPMultiplier": "3", "ServerPVE": "True", "MatingIntervalMultiplier": "0.5" } })
-}
-
-async fn create(client: &Client, body: Value) -> String {
-    let answer = client.post("/servers", body).await;
-    assert_eq!(answer.0, StatusCode::CREATED, "{answer:?}");
-    answer.1["id"].as_str().unwrap().into()
-}
-
-/// Wait until the server looks as expected.
-async fn until(client: &Client, id: &str, what: impl Fn(&Value) -> bool) -> Value {
-    for _ in 0..200 {
-        let (_, view) = client.get(&format!("/servers/{id}")).await;
-        if what(&view) {
-            return view;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-    panic!("never happened: {:#?}", client.get(&format!("/servers/{id}")).await);
-}
-
-/// Wait for the last operation to end and return it.
-async fn finished(client: &Client) -> Value {
-    for _ in 0..200 {
-        let (_, list) = client.get("/operations").await;
-        let last = list.as_array().unwrap().last().unwrap().clone();
-        if last["status"] != "running" {
-            return last;
-        }
-        tokio::time::sleep(Duration::from_millis(25)).await;
-    }
-    panic!("operation never ended");
 }
 
 async fn started(panel: &Panel, client: &Client) -> String {

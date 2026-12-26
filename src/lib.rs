@@ -3,6 +3,7 @@
 pub mod api;
 pub mod app;
 pub mod auth;
+pub mod backup;
 pub mod catalog;
 pub mod config;
 pub mod crypto;
@@ -17,3 +18,4 @@ pub mod monitor;
 pub mod ops;
 pub mod rcon;
 pub mod servers;
+pub mod tasks;

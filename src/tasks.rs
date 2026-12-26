@@ -1,0 +1,230 @@
+//! Scheduled tasks.
+
+use crate::{
+    app::App,
+    backup::{self, Reason},
+    crypto,
+    db::now,
+    error::{Error, Result},
+    ops, servers,
+};
+use chrono::{DateTime, Utc};
+use croner::Cron;
+use rusqlite::{OptionalExtension, Row, params};
+use serde::{Deserialize, Serialize};
+use std::{str::FromStr, time::Duration};
+
+const TURN: Duration = Duration::from_secs(10);
+/// A task the panel could not run in this time is left for the next one.
+const LATE: i64 = 600;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Action {
+    Backup,
+}
+
+impl Action {
+    fn check(&self) -> Result<()> {
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Task {
+    pub id: String,
+    pub server: String,
+    pub action: Action,
+    /// Five-field cron expression, in `timezone`.
+    pub schedule: String,
+    pub timezone: String,
+    pub enabled: bool,
+    pub next_at: Option<i64>,
+    pub last_at: Option<i64>,
+    /// `done`, `failed`, `skipped` (nothing to do) or `missed`.
+    pub last_status: Option<String>,
+    pub last_error: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct NewTask {
+    pub action: Action,
+    pub schedule: String,
+    pub timezone: String,
+    #[serde(default = "yes")]
+    pub enabled: bool,
+}
+
+fn yes() -> bool {
+    true
+}
+
+fn read(row: &Row) -> rusqlite::Result<Task> {
+    let json: String = row.get(2)?;
+    let action = serde_json::from_str(&json)
+        .map_err(|error| rusqlite::Error::FromSqlConversionFailure(2, rusqlite::types::Type::Text, Box::new(error)))?;
+    Ok(Task {
+        id: row.get(0)?,
+        server: row.get(1)?,
+        action,
+        schedule: row.get(3)?,
+        timezone: row.get(4)?,
+        enabled: row.get(5)?,
+        next_at: row.get(6)?,
+        last_at: row.get(7)?,
+        last_status: row.get(8)?,
+        last_error: row.get(9)?,
+    })
+}
+
+const COLUMNS: &str = "id, server_id, action, schedule, timezone, enabled, next_at, last_at, last_status, last_error";
+
+fn select(app: &App, filter: &str, value: &str) -> Result<Vec<Task>> {
+    app.db.with(|c| {
+        let mut query = c.prepare(&format!("SELECT {COLUMNS} FROM tasks WHERE {filter} ORDER BY created_at, rowid"))?;
+        query.query_map([value], read)?.collect()
+    })
+}
+
+pub fn list(app: &App, server: &str) -> Result<Vec<Task>> {
+    select(app, "server_id = ?1", server)
+}
+
+pub fn get(app: &App, server: &str, id: &str) -> Result<Task> {
+    let sql = format!("SELECT {COLUMNS} FROM tasks WHERE server_id = ?1 AND id = ?2");
+    app.db.with(|c| c.query_row(&sql, [server, id], read).optional())?.ok_or_else(|| Error::not_found("Task"))
+}
+
+/// When a schedule happens next, in Unix time.
+fn next(schedule: &str, timezone: &str, after: i64) -> Result<i64> {
+    let bad = || Error::invalid("bad_schedule", "The schedule is not valid");
+    // Five fields only: seconds would allow a task every second.
+    if schedule.split_whitespace().count() != 5 {
+        return Err(bad());
+    }
+    let zone = chrono_tz::Tz::from_str(timezone).map_err(|_| bad())?;
+    let cron = Cron::from_str(schedule).map_err(|_| bad())?;
+    let after = DateTime::<Utc>::from_timestamp(after, 0).unwrap_or_default().with_timezone(&zone);
+    Ok(cron.find_next_occurrence(&after, false).map_err(|_| bad())?.timestamp())
+}
+
+pub fn create(app: &App, server: &str, new: NewTask) -> Result<Task> {
+    new.action.check()?;
+    let at = next(&new.schedule, &new.timezone, now())?;
+    let id = crypto::new_id();
+    let action = serde_json::to_string(&new.action)?;
+    app.db.with(|c| {
+        c.execute(
+            "INSERT INTO tasks (id, server_id, action, schedule, timezone, enabled, created_at, next_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            params![id, server, action, new.schedule, new.timezone, new.enabled, now(), at],
+        )
+    })?;
+    get(app, server, &id)
+}
+
+pub fn update(app: &App, server: &str, id: &str, new: NewTask) -> Result<Task> {
+    get(app, server, id)?;
+    new.action.check()?;
+    let at = next(&new.schedule, &new.timezone, now())?;
+    let action = serde_json::to_string(&new.action)?;
+    app.db.with(|c| {
+        c.execute(
+            "UPDATE tasks SET action = ?2, schedule = ?3, timezone = ?4, enabled = ?5, next_at = ?6 WHERE id = ?1",
+            params![id, action, new.schedule, new.timezone, new.enabled, at],
+        )
+    })?;
+    get(app, server, id)
+}
+
+pub fn delete(app: &App, server: &str, id: &str) -> Result<()> {
+    get(app, server, id)?;
+    app.db.with(|c| c.execute("DELETE FROM tasks WHERE id = ?1", [id]))?;
+    Ok(())
+}
+
+fn finish(app: &App, task: &Task, status: &str, error: Option<&str>) -> Result<()> {
+    let at = next(&task.schedule, &task.timezone, now()).ok();
+    app.db.with(|c| {
+        c.execute(
+            "UPDATE tasks SET last_at = ?2, last_status = ?3, last_error = ?4, next_at = ?5 WHERE id = ?1",
+            params![task.id, now(), status, error, at],
+        )
+    })?;
+    Ok(())
+}
+
+/// Do what a task says. Returns whether there was something to do.
+async fn perform(app: &App, task: &Task) -> Result<bool> {
+    let (owned, id) = (app.clone(), task.server.clone());
+    match &task.action {
+        Action::Backup => {
+            let running = app.engine.inspect_server(&id).await?.is_some_and(|state| state.running);
+            if !running && !backup::is_stale(app, &id)? {
+                return Ok(false);
+            }
+            ops::run(app, "backup", Some(&task.server), |progress| async move {
+                backup::make(&owned, &id, Reason::Scheduled, "", &progress).await.map(|_| ())
+            })
+            .await?;
+        }
+    }
+    Ok(true)
+}
+
+pub async fn run_task(app: &App, task: &Task) {
+    let result = perform(app, task).await;
+    // Another operation was running: try again in the next turn.
+    if result.as_ref().is_err_and(|error| error.code == "busy") && task.next_at.is_some_and(|at| now() - at < LATE) {
+        return;
+    }
+    let (status, error) = match &result {
+        Ok(true) => ("done", None),
+        Ok(false) => ("skipped", None),
+        Err(error) => ("failed", Some(error.code)),
+    };
+    if let Err(error) = finish(app, task, status, error) {
+        tracing::error!("task: {error}");
+    }
+}
+
+pub async fn run(app: App) {
+    backup::clean_partial(&app);
+    loop {
+        backup::clean(&app, Duration::from_secs(24 * 3600));
+        match select(&app, "enabled = 1 AND next_at <= CAST(?1 AS INTEGER)", &now().to_string()) {
+            Ok(due) => {
+                // One after another: two backups at once only fight for disk.
+                for task in due {
+                    if servers::get(&app, &task.server).is_err() {
+                        continue;
+                    }
+                    if task.next_at.is_some_and(|at| now() - at > LATE) {
+                        let _ = finish(&app, &task, "missed", None);
+                    } else {
+                        run_task(&app, &task).await;
+                    }
+                }
+            }
+            Err(error) => tracing::error!("tasks: {error}"),
+        }
+        tokio::time::sleep(TURN).await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn schedules_follow_the_clock_of_the_place() {
+        // 2027-03-28 is the night Madrid changes to summer time.
+        let start = DateTime::parse_from_rfc3339("2027-03-27T12:00:00Z").unwrap().timestamp();
+        let first = next("30 5 * * *", "Europe/Madrid", start).unwrap();
+        assert_eq!(DateTime::from_timestamp(first, 0).unwrap().to_rfc3339(), "2027-03-28T03:30:00+00:00");
+        assert_eq!(next("0 */6 * * *", "UTC", 0).unwrap(), 6 * 3600);
+        for (schedule, zone) in [("* * * * * *", "UTC"), ("nonsense", "UTC"), ("0 0 * * *", "Mars/Base")] {
+            assert_eq!(next(schedule, zone, 0).unwrap_err().code, "bad_schedule");
+        }
+    }
+}

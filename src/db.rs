@@ -59,6 +59,34 @@ const MIGRATIONS: &[&str] = &[
         created_at INTEGER NOT NULL
     );
     ",
+    // 3: backups and scheduled tasks
+    "
+    CREATE TABLE backups (
+        id         TEXT PRIMARY KEY,
+        server_id  TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        reason     TEXT NOT NULL,
+        size       INTEGER NOT NULL,
+        sha256     TEXT NOT NULL,
+        map        TEXT NOT NULL,
+        build      TEXT,
+        note       TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX backups_server ON backups(server_id, created_at);
+    CREATE TABLE tasks (
+        id          TEXT PRIMARY KEY,
+        server_id   TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        action      TEXT NOT NULL,
+        schedule    TEXT NOT NULL,
+        timezone    TEXT NOT NULL,
+        enabled     INTEGER NOT NULL DEFAULT 1,
+        created_at  INTEGER NOT NULL,
+        next_at     INTEGER,
+        last_at     INTEGER,
+        last_status TEXT,
+        last_error  TEXT
+    );
+    ",
 ];
 
 #[derive(Clone)]

@@ -2,6 +2,7 @@
 
 use crate::{
     app::App,
+    backup,
     catalog::{self, Files, IniFile},
     crypto,
     db::now,
@@ -55,6 +56,13 @@ pub struct Config {
     /// Identifiers in load order.
     #[serde(default)]
     pub mods: Vec<u64>,
+    /// Automatic backups to keep.
+    #[serde(default = "ten")]
+    pub keep_backups: u16,
+}
+
+fn ten() -> u16 {
+    10
 }
 
 fn yes() -> bool {
@@ -127,6 +135,7 @@ pub struct Change {
     pub auto_start: Option<bool>,
     pub auto_restart: Option<bool>,
     pub extra_args: Option<Vec<String>>,
+    pub keep_backups: Option<u16>,
 }
 
 fn read(row: &Row) -> rusqlite::Result<Server> {
@@ -151,7 +160,7 @@ pub fn get(app: &App, id: &str) -> Result<Server> {
         .ok_or_else(|| Error::not_found("Server"))
 }
 
-fn save(app: &App, server: &Server) -> Result<()> {
+pub fn save(app: &App, server: &Server) -> Result<()> {
     let json = serde_json::to_string(&server.config)?;
     app.db.with(|c| c.execute("UPDATE servers SET config = ?2 WHERE id = ?1", params![server.id, json]))?;
     Ok(())
@@ -179,6 +188,9 @@ impl Config {
         }
         if self.memory_mb != 0 && !(8192..=262_144).contains(&self.memory_mb) {
             return Err(Error::invalid("bad_memory", "A map needs at least 8 GB"));
+        }
+        if !(1..=500).contains(&self.keep_backups) {
+            return Err(Error::invalid("bad_retention", "Keep 1 to 500 backups"));
         }
         const RESERVED: [&str; 7] =
             ["-port", "-mods", "-clusterid", "-winlivemaxplayers", "-nobattleye", "-serverplatform", "-log"];
@@ -292,6 +304,7 @@ pub fn create(app: &App, new: New) -> Result<Server> {
         extra_args: Vec::new(),
         cluster: None,
         mods: Vec::new(),
+        keep_backups: ten(),
     };
     config.check()?;
     let admin = if new.admin_password.is_empty() { crypto::new_password() } else { new.admin_password };
@@ -332,7 +345,19 @@ pub fn change(app: &App, id: &str, change: Change) -> Result<Server> {
         ($($field:ident),*) => { $(if let Some(value) = change.$field { config.$field = value; })* };
     }
     let port = change.game_port;
-    take!(name, map, max_players, game_port, memory_mb, battleye, crossplay, auto_start, auto_restart, extra_args);
+    take!(
+        name,
+        map,
+        max_players,
+        game_port,
+        memory_mb,
+        battleye,
+        crossplay,
+        auto_start,
+        auto_restart,
+        extra_args,
+        keep_backups
+    );
     config.name = config.name.trim().to_owned();
     config.check()?;
     if let Some(port) = port {
@@ -356,6 +381,26 @@ pub struct FileText {
     pub content: String,
     /// Sent back when saving, to notice changes made by somebody else.
     pub revision: String,
+}
+
+pub fn remove_secrets(user: &mut Ini) {
+    for key in SECRETS {
+        user.remove(SETTINGS, key);
+    }
+}
+
+/// Copy the passwords of one file to another.
+pub fn keep_secrets(from: &Ini, to: &mut Ini) {
+    for key in SECRETS {
+        to.remove(SETTINGS, key);
+        to.put(SETTINGS, key, from.get(SETTINGS, key));
+    }
+}
+
+/// Save files that come from elsewhere, with this server's name and ports.
+pub fn write_enforced(app: &App, server: &Server, mut content: Files) -> Result<()> {
+    enforce(&server.config, &mut content);
+    write_files(app, &server.id, &content)
 }
 
 fn hide_secrets(ini: &Ini) -> Ini {
@@ -709,6 +754,7 @@ pub async fn delete(app: &App, id: &str) -> Result<()> {
             _ => Ok(()),
         })
         .await??;
+        backup::delete_all(&owned, &server)?;
         owned.db.with(|c| {
             c.execute("DELETE FROM role_assignments WHERE server_id = ?1", [&server])?;
             c.execute("DELETE FROM servers WHERE id = ?1", [&server])

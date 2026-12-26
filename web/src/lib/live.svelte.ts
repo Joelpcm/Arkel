@@ -158,6 +158,14 @@ export function running(server: string | null): Operation | undefined {
 	);
 }
 
+/** Changes each time an operation of a server ends, to read lists again. */
+export function finished(server: string): string {
+	return live.operations
+		.filter((operation) => operation.server === server && operation.status !== 'running')
+		.map((operation) => operation.id)
+		.join();
+}
+
 let catalog: Promise<Catalog> | null = null;
 export function loadCatalog(): Promise<Catalog> {
 	catalog ??= api.get<Catalog>('/catalog').catch((error) => {
