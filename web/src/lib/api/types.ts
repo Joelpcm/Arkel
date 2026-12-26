@@ -240,6 +240,10 @@ export interface NewGameEvent {
 	name: string;
 	/** How many times better each thing is. */
 	effects: Partial<Record<Effect, number>>;
+	/** Mods that are there only while it lasts. */
+	mods: number[];
+	/** Whether what they brought stays when it is over. */
+	keep: boolean;
 	when:
 		| {
 				kind: 'weekly';
@@ -258,6 +262,10 @@ export interface NewGameEvent {
 export interface GameEvent extends NewGameEvent {
 	id: string;
 	active: boolean;
+	/** It has been active at least once. */
+	ran: boolean;
+	/** In the same order as the mods; the number of the unknown ones. */
+	mod_names: string[];
 	/** When it starts or, if it is active, when it ends. */
 	next_at: number | null;
 }
@@ -360,3 +368,25 @@ export interface GameClass {
 export type GameClasses = Partial<
 	Record<'engrams' | 'items' | 'creatures' | 'crates' | 'areas', GameClass[]>
 >;
+
+export type TribeKind = 'tame' | 'death' | 'kill' | 'destroyed' | 'member' | 'other';
+
+export interface TribeEntry {
+	id: number;
+	at: number;
+	tribe_id: string;
+	tribe: string;
+	/** Day and time in the game. */
+	day: number;
+	clock: string;
+	kind: TribeKind;
+	/** As the game writes it, in English. */
+	text: string;
+}
+
+export interface TribeLog {
+	/** The latest first. */
+	entries: TribeEntry[];
+	more: boolean;
+	tribes: { id: string; name: string; entries: number }[];
+}

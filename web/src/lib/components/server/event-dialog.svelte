@@ -1,10 +1,14 @@
 <script lang="ts">
+	import { Plus, Puzzle, X } from '@lucide/svelte';
 	import { api } from '$lib/api/client';
 	import type { Effect, GameEvent, NewGameEvent, Server } from '$lib/api/types';
 	import DatePick from '$lib/components/date-pick.svelte';
 	import Field from '$lib/components/field.svelte';
+	import ModDialog from '$lib/components/mods/mod-dialog.svelte';
 	import Pick from '$lib/components/pick.svelte';
+	import { can } from '$lib/auth.svelte';
 	import TimePick from '$lib/components/time-pick.svelte';
+	import ToggleRow from '$lib/components/toggle-row.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input';
@@ -12,6 +16,7 @@
 	import WarnField from '$lib/components/warn-field.svelte';
 	import { language, t } from '$lib/i18n';
 	import { attempt } from '$lib/live.svelte';
+	import { modName, nextDates, SEASONS, upcoming } from '$lib/seasons';
 	import { dayName, DAYS, fromMoment, toMoment, type Moment } from '$lib/schedule';
 
 	let {
@@ -37,6 +42,31 @@
 		breeding: 1,
 		...old?.effects
 	});
+	let mods = $state((old?.mods ?? []).map((id, index) => ({ id, name: old?.mod_names[index] })));
+	let keep = $state(old?.keep ?? true);
+	let adding = $state(false);
+	let modding = $derived(can('mods.edit', server.id));
+	let season = $derived(SEASONS.find((other) => mods.some((mod) => mod.id === other.mod)));
+
+	/** Start from a season: its mod, its dates and only what it brings. */
+	function choose(id: string) {
+		const next = SEASONS.find((other) => other.id === id);
+		const written = [t('events.weekend'), ...SEASONS.map((other) => modName(other.mod))];
+		mods = mods.filter((mod) => !SEASONS.some((other) => other.mod === mod.id));
+		if (!next) {
+			if (written.includes(name)) name = t('events.weekend');
+			return;
+		}
+		mods.unshift({ id: next.mod, name: undefined });
+		if (!name.trim() || written.includes(name)) name = modName(next.mod);
+		const dates = nextDates(next);
+		kind = 'once';
+		start = toMoment(dates.start);
+		end = toMoment(dates.end);
+		if (!old && !touched) effects = { xp: 1, harvest: 1, taming: 1, breeding: 1 };
+	}
+
+	let touched = $state(false);
 	let minutes = $state(old?.minutes ?? 15);
 	let kind = $state<'weekly' | 'once'>(old?.when.kind ?? 'weekly');
 	const moment = (day: number, at: number) => ({ day, hour: Math.floor(at / 60), minute: at % 60 });
@@ -58,6 +88,8 @@
 		const body: NewGameEvent = {
 			name,
 			effects: better,
+			mods: mods.map((mod) => mod.id),
+			keep,
 			minutes,
 			enabled: old?.enabled ?? true,
 			when:
@@ -116,6 +148,22 @@
 				<Dialog.Title>{old ? t('events.edit') : t('events.new')}</Dialog.Title>
 				<Dialog.Description>{t('events.dialog_text')}</Dialog.Description>
 			</Dialog.Header>
+			<Field id="event-season" label={t('season.title')} help={t('season.help')}>
+				<Pick
+					id="event-season"
+					disabled={!modding}
+					bind:value={() => season?.id ?? '', choose}
+					options={[
+						{ value: '', label: t('season.none') },
+						...upcoming().map((other) => ({ value: other.id, label: modName(other.mod) }))
+					]}
+				/>
+			</Field>
+			{#if season}
+				<p class="-mt-3 text-xs text-muted-foreground">
+					{t('season.dates')}
+				</p>
+			{/if}
 			<Field id="event-name" label={t('events.name')} help={t('events.name_help')}>
 				<Input id="event-name" bind:value={name} maxlength={60} required />
 			</Field>
@@ -126,7 +174,11 @@
 							<Pick
 								id="effect-{effect}"
 								bind:value={
-									() => String(effects[effect]), (value) => (effects[effect] = Number(value))
+									() => String(effects[effect]),
+									(value) => {
+										effects[effect] = Number(value);
+										touched = true;
+									}
 								}
 								options={[...new Set([1, ...TIMES, effects[effect]])]
 									.sort((a, b) => a - b)
@@ -140,6 +192,43 @@
 				</div>
 				<p class="text-xs text-muted-foreground">{t('events.effects_help')}</p>
 			</div>
+			<div class="space-y-2">
+				<p class="text-sm font-medium">{t('events.mods')}</p>
+				<ul class="divide-y rounded-lg border empty:hidden">
+					{#each mods as mod, index (mod.id)}
+						<li class="flex items-center gap-2 py-1 pr-1 pl-3 text-sm">
+							<Puzzle class="h-4 w-4 shrink-0 text-muted-foreground" />
+							<span class="min-w-0 flex-1 truncate">{modName(mod.id, mod.name)}</span>
+							{#if modding}
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									title={t('mods.remove')}
+									aria-label="{t('mods.remove')}: {modName(mod.id, mod.name)}"
+									onclick={() => mods.splice(index, 1)}
+								>
+									<X />
+								</Button>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+				{#if modding && mods.length < 10}
+					<Button type="button" variant="outline" size="sm" onclick={() => (adding = true)}>
+						<Plus />{t('events.add_mod')}
+					</Button>
+				{/if}
+				<p class="text-xs text-muted-foreground">{t('events.mods_help')}</p>
+			</div>
+			{#if mods.length > 0}
+				<ToggleRow
+					label={t('events.keep')}
+					help={t('events.keep_help')}
+					checked={keep}
+					onchange={(on) => (keep = on)}
+				/>
+			{/if}
 			<Field id="event-when" label={t('tasks.when')}>
 				<Pick
 					id="event-when"
@@ -168,10 +257,23 @@
 				<Button type="button" variant="outline" onclick={() => onclose(false)}>
 					{t('common.cancel')}
 				</Button>
-				<Button type="submit" disabled={backwards || Object.keys(better).length === 0}>
+				<Button
+					type="submit"
+					disabled={backwards || (Object.keys(better).length === 0 && mods.length === 0)}
+				>
 					{t('common.save')}
 				</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
+
+{#if adding}
+	<ModDialog
+		chosen={mods.map((mod) => mod.id)}
+		onpick={({ id, name }) => {
+			if (!mods.some((mod) => mod.id === id)) mods.push({ id, name });
+		}}
+		onclose={() => (adding = false)}
+	/>
+{/if}

@@ -109,3 +109,52 @@ async fn the_players_are_told_once_about_the_event() {
     let told: Vec<_> = sent.iter().filter(|text| text.contains("Fiesta")).collect();
     assert_eq!(told, ["ServerChat Fiesta: experiencia x2, recoleccion x1.5. Termina en 5 horas."], "{sent:?}");
 }
+
+#[tokio::test]
+async fn an_event_brings_a_mod_and_keeps_what_it_left() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let id = create(&client, json!({ "name": "A", "map": "TheIsland", "max_players": 5 })).await;
+    client.call(Method::PUT, &format!("/servers/{id}/mods"), json!({ "mods": [7] })).await;
+    let extra = json!({ "extra_args": ["-PassiveMods=5"] });
+    assert_eq!(client.call(Method::PATCH, &format!("/servers/{id}"), extra).await.0, StatusCode::OK);
+    client.post(&format!("/servers/{id}/start"), Value::Null).await;
+    until(&client, &id, |view| view["phase"] == "running").await;
+    tokio::spawn(events::run(panel.app.clone()));
+    let mods = || {
+        let args = panel.engine.containers.lock()[&id].spec.args.clone();
+        args.into_iter().filter(|arg| arg.to_lowercase().contains("mods=")).collect::<Vec<_>>()
+    };
+    assert_eq!(mods(), ["-mods=7", "-passivemods=5"]);
+
+    let path = format!("/servers/{id}/events");
+    let now = chrono::Utc::now().timestamp();
+    let mut event = json!({
+        "name": "Navidad", "mods": [927090, 7], "minutes": 0,
+        "when": { "kind": "once", "start": now - 60, "end": now + 3600 },
+    });
+    let mut bad = event.clone();
+    bad["mods"] = json!([]);
+    assert_eq!(code(&client.post(&path, bad).await), "bad_effects");
+    let mut bad = event.clone();
+    bad["mods"] = json!((1..=11).collect::<Vec<u64>>());
+    assert_eq!(code(&client.post(&path, bad).await), "too_many_event_mods");
+
+    let (status, made) = client.post(&path, event.clone()).await;
+    assert_eq!((status, &made["ran"], &made["keep"]), (StatusCode::CREATED, &json!(false), &json!(true)));
+    let ready = |view: &Value, names: Value| {
+        view["events"] == names && view["needs_restart"] == false && view["phase"] == "running"
+    };
+    until(&client, &id, |view| ready(view, json!(["Navidad"]))).await;
+    assert_eq!(mods(), ["-mods=7,927090", "-passivemods=5"]);
+
+    // Over: what it brought stays, unless told otherwise.
+    let one = format!("{path}/{}", made["id"].as_str().unwrap());
+    event["enabled"] = json!(false);
+    assert_eq!(client.call(Method::PUT, &one, event.clone()).await.1["ran"], true);
+    until(&client, &id, |view| ready(view, json!([]))).await;
+    assert_eq!(mods(), ["-mods=7", "-passivemods=927090,5"]);
+    event["keep"] = json!(false);
+    client.call(Method::PUT, &one, event).await;
+    until(&client, &id, |view| view["needs_restart"] == true).await;
+}

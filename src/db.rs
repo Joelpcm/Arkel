@@ -173,6 +173,24 @@ const MIGRATIONS: &[&str] = &[
     ALTER TABLE users ADD COLUMN totp_step INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE users ADD COLUMN recovery TEXT NOT NULL DEFAULT '[]'; -- hashes
     ",
+    // 11: tribe log, and events that bring mods; `ran` says that the event has
+    // been on at least once
+    "
+    CREATE TABLE tribe_log (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        at        INTEGER NOT NULL,
+        tribe_id  TEXT NOT NULL,
+        tribe     TEXT NOT NULL,
+        day       INTEGER NOT NULL,
+        clock     TEXT NOT NULL,
+        kind      TEXT NOT NULL,
+        text      TEXT NOT NULL,
+        UNIQUE (server_id, at, tribe_id, clock, text)
+    );
+    ALTER TABLE events ADD COLUMN ran INTEGER NOT NULL DEFAULT 0;
+    UPDATE events SET ran = active;
+    ",
 ];
 
 #[derive(Clone)]

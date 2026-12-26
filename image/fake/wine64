@@ -150,6 +150,8 @@ def command(text):
         for ident in [i for i, who in players.items() if who == rest]:
             del players[ident]
             stamp(f"{rest} [UniqueNetId:{ident} Platform:None] left this ARK!")
+    if name == "faketribe":
+        stamp(f"Tribe Los Dodos, ID 1234567: Day 12, 03:04:05: {rest})")
     if name == "fakecrash":
         threading.Timer(0.2, os._exit, (1,)).start()
     return "Server received, But no response!!"

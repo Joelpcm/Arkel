@@ -9,7 +9,7 @@ use crate::{
     db::now,
     error::{Error, Result},
     live::Phase,
-    notify, servers,
+    mods, notify, servers,
 };
 use chrono::{DateTime, Datelike, Days, NaiveDateTime, NaiveTime, TimeZone, Timelike, Utc};
 use chrono_tz::Tz;
@@ -26,6 +26,7 @@ const TURN: Duration = Duration::from_secs(5);
 const RETURN: i64 = 90;
 const REPEAT: i64 = 1800;
 const MOST: usize = 50;
+const MOST_MODS: usize = 10;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -163,6 +164,8 @@ pub struct GameEvent {
     pub new: NewEvent,
     /// Its multipliers are part of the configuration.
     pub active: bool,
+    /// It has been active at least once.
+    pub ran: bool,
     /// When it starts or, if it is active, when it ends.
     pub next_at: Option<i64>,
 }
@@ -171,7 +174,15 @@ pub struct GameEvent {
 pub struct NewEvent {
     pub name: String,
     /// How many times better each thing is.
+    #[serde(default)]
     pub effects: Effects,
+    /// Mods that are there only while it lasts, such as Christmas.
+    #[serde(default)]
+    pub mods: Vec<u64>,
+    /// When it is over, the game still loads what its mods brought, without
+    /// the event itself. Otherwise those things disappear.
+    #[serde(default = "yes")]
+    pub keep: bool,
     pub when: When,
     /// Warning before the restarts.
     pub minutes: u32,
@@ -189,7 +200,13 @@ impl NewEvent {
         if length == 0 || length > 60 || self.name.contains(char::is_control) {
             return Err(Error::invalid("bad_name", "The name must have between 1 and 60 characters"));
         }
-        if self.effects.is_empty() || self.effects.values().any(|times| !(*times > 1.0 && *times <= 20.0)) {
+        self.mods.iter().try_for_each(|id| mods::check_id(*id))?;
+        if self.mods.len() > MOST_MODS {
+            return Err(Error::invalid("too_many_event_mods", format!("Use {MOST_MODS} mods at most")));
+        }
+        if (self.effects.is_empty() && self.mods.is_empty())
+            || self.effects.values().any(|times| !(*times > 1.0 && *times <= 20.0))
+        {
             return Err(Error::invalid("bad_effects", "Choose something to improve, up to 20 times"));
         }
         servers::check_minutes(self.minutes)?;
@@ -197,13 +214,13 @@ impl NewEvent {
     }
 }
 
-const COLUMNS: &str = "id, server_id, data, active";
+const COLUMNS: &str = "id, server_id, data, active, ran";
 
 fn read(row: &Row) -> rusqlite::Result<GameEvent> {
     let new: NewEvent = serde_json::from_str(&row.get::<_, String>(2)?)
         .map_err(|error| rusqlite::Error::FromSqlConversionFailure(2, Type::Text, Box::new(error)))?;
     let next_at = if new.enabled { new.when.next(now()) } else { None };
-    Ok(GameEvent { id: row.get(0)?, server: row.get(1)?, new, active: row.get(3)?, next_at })
+    Ok(GameEvent { id: row.get(0)?, server: row.get(1)?, new, active: row.get(3)?, ran: row.get(4)?, next_at })
 }
 
 pub fn list(app: &App, server: &str) -> Result<Vec<GameEvent>> {
@@ -294,6 +311,20 @@ pub fn apply(app: &App, server: &str, files: &mut Files) -> Result<()> {
     improve(files, &combine(&active(app, server)?))
 }
 
+/// Mods of a server because of its events: the ones that work now and the ones
+/// that only keep what they brought.
+pub fn mods(app: &App, server: &str) -> Result<(Vec<u64>, Vec<u64>)> {
+    let (mut now, mut before) = (Vec::new(), Vec::new());
+    for event in list(app, server)? {
+        if event.active {
+            now.extend(event.new.mods);
+        } else if event.ran && event.new.keep {
+            before.extend(event.new.mods);
+        }
+    }
+    Ok((now, before))
+}
+
 /// Put or remove the events whose time has come, restarting the map if it is
 /// running.
 async fn switch(app: &App, server: &str) -> Result<()> {
@@ -320,7 +351,8 @@ async fn switch(app: &App, server: &str) -> Result<()> {
     let mark = |back: bool| {
         app.db.with(|c| {
             for (event, on) in &wrong {
-                c.execute("UPDATE events SET active = ?2 WHERE id = ?1", params![event.id, *on != back])?;
+                let (active, ran) = if back { (event.active, event.ran) } else { (*on, event.ran || *on) };
+                c.execute("UPDATE events SET active = ?2, ran = ?3 WHERE id = ?1", params![event.id, active, ran])?;
             }
             Ok(())
         })
@@ -358,7 +390,8 @@ fn hours(seconds: i64, english: bool) -> String {
 fn announcement(event: &GameEvent, at: i64, english: bool) -> String {
     let effects: Vec<_> =
         event.new.effects.iter().map(|(effect, times)| format!("{} x{times}", effect.name(english))).collect();
-    let mut text = format!("{}: {}.", event.new.name, effects.join(", "));
+    let effects = if effects.is_empty() { String::new() } else { format!(": {}", effects.join(", ")) };
+    let mut text = format!("{}{effects}.", event.new.name);
     if let Some(end) = event.next_at {
         let left = hours(end - at, english);
         text += &if english { format!(" Ends in {left}.") } else { format!(" Termina en {left}.") };

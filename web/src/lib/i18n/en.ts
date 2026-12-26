@@ -844,9 +844,9 @@ export const en: Record<keyof typeof es, string> = {
 	'audit.server.wipe_dinos': 'renewed the wild dinos',
 	'events.title': 'Events',
 	'events.text':
-		'Multipliers that come and go by themselves, such as a weekend of double experience.',
+		'Things that come and go by themselves: the game’s Christmas or a weekend of double experience.',
 	'events.dialog_text':
-		'The map restarts at the start and at the end, because ARK only reads the multipliers when it starts.',
+		'The map restarts at the start and at the end, because ARK only reads the multipliers and mods when it starts.',
 	'events.none': 'There are no events.',
 	'events.new': 'New event',
 	'events.edit': 'Edit event',
@@ -877,7 +877,7 @@ export const en: Record<keyof typeof es, string> = {
 	'events.active_now': 'Active event: {names}',
 	'error.event_active': 'Turn the event off first and wait for the restart.',
 	'error.bad_dates': 'It must end after it starts.',
-	'error.bad_effects': 'Choose what the event improves.',
+	'error.bad_effects': 'Choose what the event improves or a mod it brings.',
 	'error.too_many': 'There are too many.',
 
 	'players.title': 'Players of the server',
@@ -1310,5 +1310,48 @@ export const en: Record<keyof typeof es, string> = {
 	'areas.remove_group': 'Remove group',
 	'areas.limits': 'The most each creature can take of the area (%)',
 	'areas.help':
-		"The names are the game's internal ones. The same creature can appear in several areas."
+		"The names are the game's internal ones. The same creature can appear in several areas.",
+
+	'server.tribes': 'Tribes',
+	'tribes.title': 'Tribe log',
+	'tribes.text':
+		'What happens in each tribe: tames, deaths, destruction and members. The panel keeps it for 90 days.',
+	'tribes.none': 'Nothing here yet',
+	'tribes.none_text':
+		'Entries appear as soon as a tribe tames or loses something while the map is running.',
+	'tribes.nothing': 'Nothing matches those filters.',
+	'tribes.tribe': 'Tribe',
+	'tribes.all': 'All tribes',
+	'tribes.kind': 'What happened',
+	'tribes.any': 'Everything',
+	'tribes.kind.tame': 'Tames',
+	'tribes.kind.death': 'Deaths',
+	'tribes.kind.kill': 'Kills',
+	'tribes.kind.destroyed': 'Destruction',
+	'tribes.kind.member': 'Members and alliances',
+	'tribes.kind.other': 'Other',
+	'tribes.search': 'Search a name…',
+	'tribes.day': 'game day {day}, {time}',
+	'season.title': 'Seasonal event',
+	'season.help':
+		'The game’s official events. The panel adds and removes their mod on the dates you choose.',
+	'season.none': 'None: only multipliers',
+	'season.winter': 'Winter Wonderland',
+	'season.love': 'Love Ascended',
+	'season.easter': 'Eggcellent Adventure',
+	'season.summer': 'Summer Bash',
+	'season.fear': 'Fear Ascended',
+	'season.turkey': 'Turkey Trial',
+	'season.dates': 'These are roughly the dates of the official servers; change them if you like.',
+	'events.mods': 'Event mods',
+	'events.add_mod': 'Add another mod',
+	'events.mods_help':
+		'They load only while the event lasts. No need to add the ones the server already has.',
+	'events.keep': 'Keep what players got',
+	'events.keep_help':
+		'When it ends, the event’s items and creatures still exist. Otherwise they disappear.',
+	'events.kept': 'Over, but what it brought is kept',
+	'events.delete_kept':
+		'The items and creatures this event brought will disappear on the next start. To keep them, leave it in the list.',
+	'error.too_many_event_mods': 'Use 10 mods at most in each event.'
 };

@@ -22,6 +22,9 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 13. Interfaz | Terminada |
 | 14. Clonar, clústeres y copias externas | Terminada |
 | 15. Verificación en dos pasos y restaurar un jugador | Terminada |
+| 16. Editores de engramas, criaturas, objetos y niveles | Terminada |
+| 17. Cajas de botín y zonas | Terminada |
+| 18. Eventos de temporada y registro de tribus | Terminada |
 
 ## Sin verificar
 
@@ -38,6 +41,9 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - El anuncio de un evento en el chat con jugadores reales (pasa la prueba automática).
 - Que un jugador real vetado sea rechazado (con ASA real se comprobó que el veto queda guardado).
 - Restaurar un jugador o tribu reales: probado con archivos de prueba. Que lo que lleva encima no vuelva y el nivel sí se deduce de cómo guarda el juego, no se ha visto con un personaje de verdad; tampoco la lectura de su nombre (si falla, sale su identificador).
+- El efecto de cada editor dentro del juego. Comprobado: ASA arranca con todas las listas puestas y la sustitución de criaturas funciona. Botín, recetas, pilas, engramas, niveles, topes y fuerza de las criaturas necesitan un jugador.
+- Líneas reales del registro de tribus: hace falta una tribu. El formato y las frases salen del ejecutable de ASA; la prueba es con el juego simulado.
+- Los otros cinco eventos de temporada (solo se probó el de Navidad); sus números están comprobados en CurseForge.
 - Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
 
 ## Dudas para el usuario
@@ -182,9 +188,21 @@ Probado: envío, credenciales malas y contenedor inexistente contra S3 y WebDAV 
 - Activarla cierra las demás sesiones. No es obligatoria para nadie.
 - Restaurar un jugador cambia solo su `.arkprofile` y una tribu solo su `.arktribe`, con copia previa y reinicio. Con `-usestore` en los argumentos esos archivos no existen y la lista sale vacía.
 
+## Decisiones de las fases 16 a 18
+
+- Las listas salen de los índices `.utoc` del juego y de los mods en cada servidor; no hay un catálogo que mantener. Los nombres se deducen del nombre interno y se mejoran con `src/names/`.
+- Los valores normales del juego no se enseñan: están comprimidos con Oodle, que no es libre.
+- El servidor trata cada línea como texto y comprueba que esté bien formada; la interfaz la entiende y conserva los campos que no conoce.
+- Quitados del catálogo dos ajustes que no existen en ASA (`ForceFlyerExplosives` y `AllowIntegratedSPlusStructures`).
+- Un evento de temporada es un evento con mods. Al acabar, `-passivemods` conserva lo que trajo mientras el evento siga en la lista. Poner mods en un evento pide permiso de mods.
+- Las fechas de temporada son las de 2026 y se repiten cada año; el usuario las ve y las cambia antes de guardar.
+- El registro de tribus guarda 90 días y 50 000 entradas por servidor. Solo cuentan las líneas que empiezan por la hora, para que nadie las imite desde el chat. Las frases del juego se traducen al mostrarlas.
+
+Probado con ASA real: arranque con reglas en todas las listas; Winter Wonderland se descarga y carga, y al renovar los dinos aparecen 29 Gacha Claus y 6 renos; al acabar se carga como pasivo y, tras renovar los dinos, ya no aparecen. Al sustituir dilofosaurios por dodos, el guardado pasa de 248 a 0 dilofosaurios y de 329 a 646 dodos.
+
 ## Más adelante
 
-Ideas ya habladas y aplazadas: plugins (AsaApi) y bot de Discord (por decisión del usuario); eventos de temporada, editores visuales de botín y engramas, registro de tribus y calculadora de cría.
+Aplazado por el usuario: plugins (AsaApi) y bot de Discord. Descartada: calculadora de cría.
 
 ## Entorno de desarrollo (CT 800)
 

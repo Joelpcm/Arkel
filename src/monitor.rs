@@ -9,6 +9,7 @@ use crate::{
     live::{Event, Failure, Phase},
     mods, notify, players as people, rcon,
     servers::{self, Server},
+    tribes,
 };
 use futures_util::{StreamExt, future::join_all};
 use std::time::Duration;
@@ -222,6 +223,7 @@ async fn follow_log(app: App, id: String) {
 }
 
 fn read_line(app: &App, id: &str, text: String) {
+    let (tribe, at) = (tribes::parse(&text), line_time(&text));
     let (mut turn, mut ready, mut player) = (false, false, None);
     let line = app.live.with(id, |live| {
         if text == "[arkel] starting" {
@@ -247,6 +249,11 @@ fn read_line(app: &App, id: &str, text: String) {
         }
         live.push_line(text)
     });
+    if let Some(entry) = &tribe
+        && let Err(error) = tribes::note(app, id, at, entry)
+    {
+        tracing::warn!(server = id, "tribe log: {error}");
+    }
     app.live.send(Event::Log { server: id.to_owned(), line });
     if ready && let Err(error) = mods::learn(app, id) {
         tracing::warn!(server = id, "mods: {error}");

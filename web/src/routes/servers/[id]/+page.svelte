@@ -17,6 +17,7 @@
 	import Overview from '$lib/components/server/overview.svelte';
 	import Settings from '$lib/components/server/settings.svelte';
 	import Tasks from '$lib/components/server/tasks.svelte';
+	import Tribes from '$lib/components/server/tribes.svelte';
 	import { failureText } from '$lib/components/status';
 	import { tick } from 'svelte';
 	import * as Tabs from '$lib/components/ui/tabs';
@@ -31,6 +32,7 @@
 			{ id: 'overview', label: t('server.overview'), show: true },
 			{ id: 'console', label: t('server.console'), show: can('console.view', id) },
 			{ id: 'players', label: t('server.players'), show: true },
+			{ id: 'tribes', label: t('server.tribes'), show: can('console.view', id) },
 			{ id: 'settings', label: t('server.settings'), show: true },
 			{ id: 'mods', label: t('server.mods'), show: true },
 			{ id: 'backups', label: t('server.backups'), show: can('backups.view', id) },
@@ -105,9 +107,9 @@
 							{server}
 						/>{:else if tab === 'backups'}<Backups {server} />{:else if tab === 'players'}<People
 							{server}
-						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
-							class="space-y-6"
-						>
+						/>{:else if tab === 'tribes'}<Tribes {server} />{:else if tab === 'mods'}<Mods
+							{server}
+						/>{:else if tab === 'tasks'}<div class="space-y-6">
 							<Events {server} />
 							<Tasks {server} />
 						</div>{:else}<Overview {server} />{/if}

@@ -15,6 +15,19 @@ Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`
 - Los cambios se guardan al momento y se aplican en el siguiente arranque; el panel avisa de que falta reiniciar.
 - ARK reescribe sus archivos al cerrarse. Por eso mandan los del panel: no edites los de la carpeta del servidor.
 
+### Engramas, criaturas, botín y demás
+
+En *Configuración* hay un editor para cada cosa. Las listas salen del juego instalado y de los mods del servidor, así que hace falta haber descargado el juego. **Vacío** significa «como en el juego»: el panel no puede enseñar los valores de ARK porque van comprimidos en sus archivos.
+
+- **Niveles**: cuántos hay, cuánta experiencia pide cada uno y los puntos de engrama. Puedes rellenar la tabla de golpe y retocarla. Los últimos 100 niveles se reservan para la ascensión, las notas y las runas.
+- **Engramas**: permitirlos o no, nivel, puntos y si se aprenden gratis.
+- **Criaturas**: si aparecen, cuál las sustituye, cuántas hay, si se doman y su fuerza. **Zonas**: qué sale en cada sitio.
+- **Objetos**: cuánto se recoge, cuántos caben en un montón y su receta.
+- **Cajas de botín**: qué lotes llevan. Puedes añadir a los del juego o sustituirlos, y copiar un contenido a otras cajas.
+- **Puntos por nivel** tiene también los valores con los que se empieza y los topes de los objetos.
+
+Los cambios de criaturas solo afectan a las que aparezcan después: usa *Renovar los dinos salvajes* para verlos ya. Si traías un `Game.ini` de otro panel, sus líneas salen en estos editores.
+
 ## Copias
 
 - Llevan mundo, personajes, tribus y configuración. Se pueden hacer con el servidor en marcha.
@@ -55,7 +68,10 @@ Todos los mapas comparten la instalación, así que actualizar los cierra todos 
 
 - Una **tarea** hace algo a su hora: copia, reinicio, mensaje en el chat (también cada pocos minutos), renovar los dinos salvajes o cualquier orden.
 - Un **evento** pone multiplicadores y los quita solo: cada semana (de viernes a lunes, por ejemplo) o una vez entre dos fechas. Multiplica lo que ya tiene el servidor y no cambia tu configuración.
-- El mapa se reinicia al empezar y al acabar un evento, porque ARK solo lee los multiplicadores al arrancar. La cuenta atrás empieza antes, para que el reinicio caiga a la hora. Si cancelas ese reinicio, el cambio queda para el siguiente arranque.
+- El mapa se reinicia al empezar y al acabar un evento, porque ARK solo lee los multiplicadores y los mods al arrancar. La cuenta atrás empieza antes, para que el reinicio caiga a la hora. Si cancelas ese reinicio, el cambio queda para el siguiente arranque.
+- Los **eventos de temporada** (Navidad, San Valentín, Pascua, verano, Halloween y Acción de Gracias) son mods oficiales del juego. Elígelo en la lista y el panel pone su mod en esas fechas. Las fechas que propone son las de los servidores oficiales en 2026; cambian unos días cada año.
+- Con *Conservar lo conseguido*, al acabar siguen existiendo los objetos y criaturas del evento. Mientras quieras conservarlos, no borres el evento de la lista.
+- La Navidad añade sus criaturas a las salvajes: si quieres verlas enseguida, renueva los dinos salvajes.
 - Con varios eventos a la vez cuenta el mayor multiplicador de cada cosa.
 - **Renovar los dinos salvajes** (menú ⋮ del servidor) los borra para que aparezcan otros, también los que alguien esté domando. Los domados no se tocan.
 
@@ -74,6 +90,10 @@ La pestaña *Jugadores* recuerda quién ha entrado, cuánto ha jugado y cuándo.
 - **Administrador**: usa las órdenes de administrador en el juego sin escribir la contraseña. Se aplica al reiniciar.
 
 A quien no ha entrado nunca se le añade con su identificador de Epic (EOS), de 32 letras y números.
+
+## Tribus
+
+La pestaña *Tribus* guarda 90 días de lo que el juego apunta de cada tribu: domas, muertes, destrozos, miembros y alianzas. Se puede filtrar por tribu, por lo que ha pasado o por un nombre. Empieza a contar desde que se instala esta versión. La ve quien tiene permiso para ver la consola.
 
 ## Mods
 

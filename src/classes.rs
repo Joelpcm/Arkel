@@ -296,6 +296,8 @@ fn describe(path: &str) -> Option<(Kind, Class)> {
     let stem = file.strip_suffix(".uasset")?;
     if path.contains("ModTemplates")
         || stem.contains("UnlockedCosmetic")
+        || stem.ends_with("CtrlRig")
+        || stem.ends_with("AnimBP")
         || OTHERS.iter().any(|other| stem.starts_with(other))
     {
         return None;
