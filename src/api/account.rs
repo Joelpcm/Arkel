@@ -3,16 +3,16 @@
 use super::{Body, COOKIE, Shared, token};
 use crate::{
     app::App,
-    auth::{self, ADMIN_ROLE, SESSION_DAYS, User},
+    auth::{self, ADMIN_ROLE, SESSION_DAYS, Session, User},
     db::now,
     error::{Error, Result},
 };
 use axum::{
     Json, Router,
-    extract::{ConnectInfo, State},
+    extract::{ConnectInfo, Path, State},
     http::{HeaderMap, StatusCode, header},
     response::IntoResponse,
-    routing::{get, post},
+    routing::{delete, get, post},
 };
 use rusqlite::params;
 use serde::Deserialize;
@@ -26,6 +26,8 @@ pub fn routes() -> Router<App> {
         .route("/auth/login", post(login))
         .route("/auth/logout", post(logout))
         .route("/auth/me", get(me).patch(update_me))
+        .route("/auth/sessions", get(sessions))
+        .route("/auth/sessions/{id}", delete(close_session))
 }
 
 async fn status(State(app): Shared) -> Json<Value> {
@@ -51,11 +53,11 @@ fn cookie(app: &App, value: &str, days: i64) -> String {
     format!("{COOKIE}={value}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}{secure}", days * 86400)
 }
 
-fn signed_in(app: &App, user_id: &str, headers: &HeaderMap) -> Result<impl IntoResponse + use<>> {
+fn signed_in(app: &App, user_id: &str, headers: &HeaderMap, address: &str) -> Result<impl IntoResponse + use<>> {
     let agent = headers.get(header::USER_AGENT).and_then(|v| v.to_str().ok()).unwrap_or_default();
     let token = auth::open_session(&app.db, user_id, agent)?;
     let user = auth::load_user(&app.db, user_id)?.ok_or_else(Error::unauthorized)?;
-    auth::audit(&app.db, Some(&user), "auth.login", None, "");
+    auth::audit(&app.db, Some(&user), "auth.login", None, address);
     Ok(([(header::SET_COOKIE, cookie(app, &token, SESSION_DAYS))], Json(user)))
 }
 
@@ -73,7 +75,8 @@ async fn setup(
     headers: HeaderMap,
     Body(body): Body<Setup>,
 ) -> Result<impl IntoResponse> {
-    let keys = [format!("ip:{}", client_address(&app, &headers, peer))];
+    let address = client_address(&app, &headers, peer);
+    let keys = [format!("ip:{address}")];
     app.limiter.attempt(&keys)?;
     let code = app.setup_code.lock().clone();
     let Some(code) = code else {
@@ -93,7 +96,7 @@ async fn setup(
     }
     let roles = [(ADMIN_ROLE.to_owned(), String::new())];
     match auth::create_user(&app.db, &body.username, &hash, &body.language, &roles) {
-        Ok(id) => signed_in(&app, &id, &headers),
+        Ok(id) => signed_in(&app, &id, &headers, &address),
         Err(error) => {
             *app.setup_code.lock() = Some(code);
             Err(error)
@@ -119,7 +122,7 @@ async fn login(
     match auth::check_login(&app.db, &body.username, body.password).await? {
         Some(id) => {
             app.limiter.clear(&keys);
-            signed_in(&app, &id, &headers)
+            signed_in(&app, &id, &headers, &address)
         }
         None => {
             let name: String = body.username.chars().take(32).collect();
@@ -138,6 +141,15 @@ async fn logout(State(app): Shared, headers: HeaderMap) -> Result<impl IntoRespo
 
 async fn me(user: User) -> Json<User> {
     Json(user)
+}
+
+async fn sessions(app: Shared, user: User, headers: HeaderMap) -> Result<Json<Vec<Session>>> {
+    Ok(Json(auth::sessions(&app.db, &user.id, token(&headers).unwrap_or_default())?))
+}
+
+async fn close_session(app: Shared, user: User, Path(id): Path<String>) -> Result<StatusCode> {
+    auth::close_one_session(&app.db, &user.id, &id)?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 fn check_language(language: &str) -> Result<()> {

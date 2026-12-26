@@ -7,6 +7,7 @@ mod console;
 mod panel;
 mod servers;
 mod settings;
+mod users;
 mod web;
 mod ws;
 
@@ -35,6 +36,7 @@ pub fn router(app: App) -> Router {
         .merge(backups::routes())
         .merge(clusters::routes())
         .merge(panel::routes())
+        .merge(users::routes())
         .merge(ws::routes())
         .fallback(|| async { Error::not_found("Route") })
         .layer(middleware::from_fn(same_origin));

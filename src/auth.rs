@@ -193,7 +193,10 @@ pub fn create_user(db: &Db, username: &str, hash: &str, language: &str, roles: &
         )?;
         if added == 1 {
             for (role, server) in roles {
-                tx.execute("INSERT INTO role_assignments VALUES (?1, ?2, ?3)", params![id, role, server])?;
+                tx.execute(
+                    "INSERT INTO role_assignments VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING",
+                    params![id, role, server],
+                )?;
             }
         }
         tx.commit()?;
@@ -233,6 +236,46 @@ pub fn session_user(db: &Db, token: &str) -> Result<Option<User>> {
 
 pub fn close_session(db: &Db, token: &str) -> Result<()> {
     db.with(|c| c.execute("DELETE FROM sessions WHERE token_hash = ?1", [crypto::sha256_hex(token)]))?;
+    Ok(())
+}
+
+#[derive(Serialize)]
+pub struct Session {
+    /// Enough of the hash to tell one from another.
+    pub id: String,
+    pub created_at: i64,
+    /// What the browser says it is.
+    pub client: String,
+    pub current: bool,
+}
+
+pub fn sessions(db: &Db, user_id: &str, token: &str) -> Result<Vec<Session>> {
+    let current = crypto::sha256_hex(token);
+    db.with(|c| {
+        let mut query = c.prepare(
+            "SELECT token_hash, created_at, client FROM sessions
+             WHERE user_id = ?1 AND expires_at > ?2 ORDER BY created_at DESC",
+        )?;
+        let rows = query.query_map(params![user_id, now()], |r| {
+            let hash: String = r.get(0)?;
+            Ok(Session {
+                current: hash == current,
+                id: hash[..16].to_owned(),
+                created_at: r.get(1)?,
+                client: r.get(2)?,
+            })
+        })?;
+        rows.collect()
+    })
+}
+
+pub fn close_one_session(db: &Db, user_id: &str, id: &str) -> Result<()> {
+    db.with(|c| {
+        c.execute(
+            "DELETE FROM sessions WHERE user_id = ?1 AND length(?2) = 16 AND substr(token_hash, 1, 16) = ?2",
+            params![user_id, id],
+        )
+    })?;
     Ok(())
 }
 
