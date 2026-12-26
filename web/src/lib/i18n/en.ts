@@ -1448,5 +1448,29 @@ export const en: Record<keyof typeof es, string> = {
 	'status.next_stop': 'Closes in {time} ({date})',
 	'status.next_restart': 'Next restart in {time} ({date})',
 	'audit.settings.status': 'changed the page for friends',
-	'audit.settings.status_link': 'changed the link of the page for friends'
+	'audit.settings.status_link': 'changed the link of the page for friends',
+
+	'notice.disk': 'The disk is filling up',
+	'audit.settings.disk': 'changed the low disk warning',
+	'disk.low': 'The disk is filling up: {free} left.',
+	'disk.critical':
+		'The disk is almost full: {free} left. Backups fail and soon the game will not be able to save.',
+	'disk.see': 'See what takes it',
+	'disk.title': 'Disk',
+	'disk.text': '{free} free of {total}.',
+	'disk.game': 'The game',
+	'disk.worlds': 'world {size}',
+	'disk.mods': 'mods {size}',
+	'disk.backups': 'backups {size}',
+	'disk.other': 'Everything else',
+	'disk.other_help': 'The system, the Podman image and other programs in this machine.',
+	'disk.tip':
+		'Keeping fewer backups makes the most difference: choose how many in the Backups tab of each server. You can also send them somewhere else in Settings.',
+	'disk.warn': 'Warn with less than',
+	'disk.warn_help':
+		'It shows in the panel and, if turned on, in Discord. A backup needs room for the whole world, and updating ARK about {size}.',
+
+	'disk.notice': 'Warning',
+
+	'disk.what': 'What takes it'
 };

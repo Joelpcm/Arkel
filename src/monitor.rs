@@ -3,6 +3,7 @@
 use crate::{
     app::App,
     db::now,
+    disk,
     engine::ContainerState,
     error::Result,
     game, history,
@@ -28,6 +29,7 @@ pub async fn run(app: App) {
     // A download that was going on when the panel was cut off keeps changing
     // the game: no map can open until it is over.
     let mut files = app.game_lock.clone().try_write_owned().ok();
+    let mut disk = disk::Watch::new(&app);
     loop {
         let up = app.engine.ping().await.is_ok();
         if engine_up != Some(up) {
@@ -39,6 +41,9 @@ pub async fn run(app: App) {
         }
         if engine_up != Some(up) || turn.is_multiple_of(20) {
             game::announce(&app).await;
+            if let Err(error) = disk.look(&app) {
+                tracing::error!("disk: {error}");
+            }
         }
         engine_up = Some(up);
         turn = turn.wrapping_add(1);

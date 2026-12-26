@@ -20,7 +20,7 @@
 	import { attempt } from '$lib/live.svelte';
 	import { clockTime } from '$lib/schedule';
 
-	const NOTICES: NoticeKind[] = ['down', 'failed', 'update', 'event', 'join', 'leave'];
+	const NOTICES: NoticeKind[] = ['down', 'failed', 'disk', 'update', 'event', 'join', 'leave'];
 
 	let saved = $state<PanelSettings | null>(null);
 	let form = $state<PanelSettings | null>(null);

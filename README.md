@@ -30,7 +30,7 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Mods** de CurseForge y mapas de mods: buscar, ordenar y actualizar.
 - **Clústeres** para viajar entre mapas, con mensajes, copias y ajustes para todos a la vez.
 - **Duplicar un servidor**, con o sin su mundo.
-- **Vigilancia**: levanta los mapas que se caen y avisa en Discord.
+- **Vigilancia**: levanta los mapas que se caen y avisa en Discord. También avisa antes de que se llene el disco y dice qué ocupa.
 - **Usuarios y roles**, para todo el panel o para un solo servidor, con verificación en dos pasos y registro de actividad.
 - En español e inglés, y pensado también para el móvil.
 

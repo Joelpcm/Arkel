@@ -2,6 +2,7 @@
 
 use crate::{
     app::App,
+    disk::{self, Level},
     engine::Mount,
     error::{Error, Result},
     files,
@@ -25,6 +26,7 @@ pub struct Game {
     pub checked_at: Option<i64>,
     pub engine: Option<String>,
     pub disk_free: u64,
+    pub disk: Level,
     pub memory_total: u64,
     pub memory_free: u64,
 }
@@ -62,8 +64,16 @@ fn memory() -> (u64, u64) {
     (read("MemTotal:"), read("MemAvailable:"))
 }
 
+/// Free for the panel, size and in use, of the disk with the data.
+pub fn disk(app: &App) -> (u64, u64, u64) {
+    rustix::fs::statvfs(&app.config.data_dir).map_or((0, 0, 0), |stats| {
+        let size = |blocks| blocks * stats.f_frsize;
+        (size(stats.f_bavail), size(stats.f_blocks), size(stats.f_blocks - stats.f_bfree))
+    })
+}
+
 pub fn disk_free(app: &App) -> u64 {
-    rustix::fs::statvfs(&app.config.data_dir).map_or(0, |stats| stats.f_bavail * stats.f_frsize)
+    disk(app).0
 }
 
 pub async fn status(app: &App) -> Result<Game> {
@@ -71,13 +81,15 @@ pub async fn status(app: &App) -> Result<Game> {
     // Inside an LXC container the free figure leaves out the maps.
     let maps = servers::list(app)?.iter().filter_map(|server| servers::view(app, server).memory).sum();
     let memory_free = memory_free.min(memory_total.saturating_sub(maps));
+    let disk_free = disk_free(app);
     Ok(Game {
         installed: installed(app),
         build: build(app),
         latest: app.db.setting("game.latest")?,
         checked_at: app.db.setting("game.checked_at")?.and_then(|at| at.parse().ok()),
         engine: app.engine.ping().await.ok(),
-        disk_free: disk_free(app),
+        disk_free,
+        disk: disk::level(app, disk_free),
         memory_total,
         memory_free,
     })

@@ -8,9 +8,10 @@ use arkel::{
     api,
     app::{self, App},
     config::{Config, NetworkMode},
-    monitor,
+    monitor, notify,
 };
 use engine::FakeEngine;
+use parking_lot::Mutex;
 use reqwest::{Method, StatusCode, header};
 use serde_json::{Value, json};
 use std::{net::SocketAddr, sync::Arc, time::Duration};
@@ -144,4 +145,19 @@ pub async fn finished(client: &Client) -> Value {
         tokio::time::sleep(Duration::from_millis(25)).await;
     }
     panic!("operation never ended");
+}
+
+/// Stands in for Discord.
+pub async fn discord(panel: &Panel) -> Arc<Mutex<Vec<(String, Value)>>> {
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let copy = seen.clone();
+    let listener =
+        tokio::net::TcpListener::bind(panel.app.config.discord.strip_prefix("http://").unwrap()).await.unwrap();
+    let router = axum::Router::new().fallback(move |uri: axum::http::Uri, axum::Json(body): axum::Json<Value>| {
+        copy.lock().push((uri.path().to_owned(), body));
+        async { StatusCode::NO_CONTENT }
+    });
+    tokio::spawn(async move { axum::serve(listener, router).await });
+    tokio::spawn(notify::run(panel.app.clone()));
+    seen
 }

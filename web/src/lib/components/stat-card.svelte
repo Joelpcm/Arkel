@@ -8,7 +8,8 @@
 		value,
 		detail,
 		meter,
-		tone = 'teal'
+		tone = 'teal',
+		href
 	}: {
 		icon: Component;
 		label: string;
@@ -17,6 +18,8 @@
 		/** 0 to 100, draws a bar. */
 		meter?: number;
 		tone?: 'teal' | 'green' | 'amber' | 'red' | 'gray' | 'blue';
+		/** Where to read more. */
+		href?: string;
 	} = $props();
 
 	const tones = {
@@ -29,11 +32,19 @@
 	};
 </script>
 
-<Card.Root class="gap-0 py-5 shadow-md">
+<Card.Root
+	class="relative gap-0 py-5 shadow-md {href ? 'transition-colors hover:border-primary/50' : ''}"
+>
 	<Card.Content class="px-5">
 		<div class="flex items-start justify-between gap-3">
 			<div class="min-w-0">
-				<p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{label}</p>
+				<p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+					{#if href}
+						<a class="after:absolute after:inset-0 after:rounded-xl" {href}>{label}</a>
+					{:else}
+						{label}
+					{/if}
+				</p>
 				<p class="mt-1 truncate text-2xl font-bold tabular-nums">{value}</p>
 			</div>
 			<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl {tones[tone][0]}">
