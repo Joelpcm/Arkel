@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Bell, Download, Send, Settings } from '@lucide/svelte';
+	import { Bell, Download, ExternalLink, Puzzle, Send, Settings } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { api } from '$lib/api/client';
 	import type { NoticeKind, PanelSettings } from '$lib/api/types';
@@ -23,16 +23,17 @@
 	let saved = $state<PanelSettings | null>(null);
 	let form = $state<PanelSettings | null>(null);
 	let webhook = $state('');
+	let key = $state('');
 	let zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 	let changed = (part: keyof PanelSettings) =>
 		JSON.stringify(form?.[part]) !== JSON.stringify(saved?.[part]);
-	let dirty = $derived(changed('updates') || changed('discord') || webhook !== '');
+	let dirty = $derived(changed('updates') || changed('discord') || webhook !== '' || key !== '');
 
 	async function load() {
 		await attempt(async () => {
 			saved = await api.get<PanelSettings>('/settings');
 			form = $state.snapshot(saved);
-			webhook = '';
+			webhook = key = '';
 		});
 	}
 	onMount(() => void load());
@@ -41,12 +42,23 @@
 		const { updates, discord } = $state.snapshot(form!);
 		const okay = await attempt(async () => {
 			if (changed('updates')) await api.put('/settings/updates', updates);
+			if (key) await api.put('/settings/curseforge', { key });
 			if (changed('discord') || webhook) {
 				const { events, language } = discord;
 				await api.put('/settings/discord', { events, language, ...(webhook ? { webhook } : {}) });
 			}
 		}, t('common.saved'));
 		if (okay) await load();
+	}
+
+	async function removeKey() {
+		const yes = await confirm({
+			title: t('curseforge.remove_title'),
+			text: t('curseforge.remove_text'),
+			action: t('curseforge.remove'),
+			danger: true
+		});
+		if (yes && (await attempt(() => api.put('/settings/curseforge', { key: '' })))) await load();
 	}
 
 	async function removeWebhook() {
@@ -118,6 +130,35 @@
 					/>
 				</div>
 			</Section>
+			<Section icon={Puzzle} title={t('curseforge.title')} text={t('curseforge.text')}>
+				<Field id="curseforge" label={t('curseforge.key')} help={t('curseforge.key_help')}>
+					<Input
+						id="curseforge"
+						type="password"
+						autocomplete="off"
+						bind:value={key}
+						maxlength={200}
+						placeholder={form.curseforge ? '••••••••••••' : '$2a$10$…'}
+					/>
+					<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+						{t('curseforge.get_key')}
+						<a
+							class="underline"
+							href="https://console.curseforge.com/"
+							target="_blank"
+							rel="noreferrer"
+						>
+							console.curseforge.com <ExternalLink class="inline h-3 w-3" />
+						</a>
+						{#if form.curseforge}
+							<span class="flex-1 text-right">{t('curseforge.configured')}</span>
+							<Button variant="ghost" size="sm" onclick={removeKey}>
+								{t('curseforge.remove')}
+							</Button>
+						{/if}
+					</div>
+				</Field>
+			</Section>
 			<Section icon={Bell} title={t('discord.title')} text={t('discord.text')}>
 				<div class="space-y-5">
 					<Field id="webhook" label={t('discord.webhook')} help={t('discord.webhook_help')}>
@@ -178,7 +219,7 @@
 			onsave={save}
 			ondiscard={() => {
 				form = $state.snapshot(saved);
-				webhook = '';
+				webhook = key = '';
 			}}
 		/>
 	{/if}

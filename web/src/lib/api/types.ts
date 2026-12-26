@@ -8,7 +8,9 @@ export interface Player {
 }
 
 export interface Failure {
-	reason: 'out_of_memory' | 'not_installed' | 'ended';
+	reason: 'out_of_memory' | 'not_installed' | 'mods' | 'ended';
+	/** Names of the ones that could not be installed. */
+	mods: string[];
 	exit_code: number;
 	at: number;
 	retry_at: number | null;
@@ -28,6 +30,7 @@ export interface Server {
 	auto_restart: boolean;
 	extra_args: string[];
 	cluster: string | null;
+	map_mod: number | null;
 	mods: number[];
 	keep_backups: number;
 	language: 'es' | 'en';
@@ -153,6 +156,8 @@ export interface PanelSettings {
 		timezone: string;
 	};
 	discord: { configured: boolean; events: NoticeKind[]; language: 'es' | 'en' };
+	/** Whether there is a CurseForge key. */
+	curseforge: boolean;
 }
 
 export interface Cluster {
@@ -203,4 +208,22 @@ export interface Session {
 	created_at: number;
 	client: string;
 	current: boolean;
+}
+
+export interface ModInfo {
+	id: number;
+	/** Empty until the game or CurseForge tells it. */
+	name: string;
+	summary: string;
+	author: string;
+	url: string | null;
+	logo: string | null;
+	latest: number | null;
+}
+
+export interface ModEntry extends ModInfo {
+	/** The map itself comes from this mod. */
+	map: boolean;
+	installed: boolean;
+	outdated: boolean;
 }

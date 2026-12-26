@@ -18,6 +18,7 @@
 		'server',
 		'console',
 		'config',
+		'mods',
 		'backup',
 		'task',
 		'cluster',

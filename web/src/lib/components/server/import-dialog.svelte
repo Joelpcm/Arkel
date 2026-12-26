@@ -101,6 +101,7 @@
 						bind:value={map}
 						options={[
 							...(map ? [] : [{ value: '', label: t('import.pick_map') }]),
+							...(server.map_mod ? [{ value: server.map, label: server.map }] : []),
 							...Object.entries(MAP_NAMES).map(([value, label]) => ({ value, label }))
 						]}
 					/>
