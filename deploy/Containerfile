@@ -23,5 +23,4 @@ COPY --from=build /arkel /usr/local/bin/arkel
 COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/doc/arkel/
 VOLUME /data
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD ["arkel", "health"]
 ENTRYPOINT ["arkel"]

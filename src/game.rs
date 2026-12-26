@@ -49,7 +49,9 @@ pub fn installed(app: &App) -> bool {
 }
 
 fn memory() -> (u64, u64) {
-    let text = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    let text = std::fs::read_to_string("/run/host/meminfo") // see deploy/quadlet
+        .or_else(|_| std::fs::read_to_string("/proc/meminfo"))
+        .unwrap_or_default();
     let read = |name: &str| {
         text.lines()
             .find_map(|line| line.strip_prefix(name)?.trim().trim_end_matches(" kB").parse::<u64>().ok())

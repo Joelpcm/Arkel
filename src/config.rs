@@ -64,8 +64,7 @@ impl Config {
             host_data_dir: var("ARKEL_HOST_DATA_DIR").map_or_else(|| data_dir.clone(), PathBuf::from),
             data_dir,
             podman_socket: socket,
-            image: var("ARKEL_IMAGE")
-                .unwrap_or_else(|| concat!("ghcr.io/joelpcm/arkel-server:", env!("CARGO_PKG_VERSION")).into()),
+            image: var("ARKEL_IMAGE").unwrap_or_else(|| "localhost/arkel-server:latest".into()),
             network,
             secure_cookies: flag("ARKEL_SECURE_COOKIES"),
             trust_proxy: flag("ARKEL_TRUST_PROXY"),

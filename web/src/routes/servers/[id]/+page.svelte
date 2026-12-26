@@ -17,6 +17,7 @@
 	import Tasks from '$lib/components/server/tasks.svelte';
 	import { failureText } from '$lib/components/status';
 	import StatusBadge from '$lib/components/status-badge.svelte';
+	import { tick } from 'svelte';
 	import * as Tabs from '$lib/components/ui/tabs';
 	import { t } from '$lib/i18n';
 	import { live, mapName, running } from '$lib/live.svelte';
@@ -34,6 +35,15 @@
 			{ id: 'options', label: t('server.options'), show: true }
 		].filter((other) => other.show)
 	);
+	// On a phone the chosen tab may be out of sight.
+	$effect(() => {
+		void tab;
+		void tick().then(() =>
+			document
+				.querySelector('[role=tab][data-state=active]')
+				?.scrollIntoView({ block: 'nearest', inline: 'center' })
+		);
+	});
 	let tab = $derived(
 		tabs.find((other) => other.id === page.url.searchParams.get('tab'))?.id ?? 'overview'
 	);

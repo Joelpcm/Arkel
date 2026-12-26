@@ -1,0 +1,54 @@
+# Guía de uso
+
+## Primeros pasos
+
+1. Abre la dirección que mostró el instalador, escribe el código y crea tu usuario. El código cambia cada vez que arranca el panel; el último está en `podman logs arkel`.
+2. La página de inicio revisa la máquina y ofrece instalar el juego (unos 12 GB).
+3. Pulsa **Crear un servidor** y responde al asistente. Casi todo tiene ya un valor normal.
+4. Cuando el servidor diga **En marcha**, búscalo en ARK en *Unirse a partida*, con *Servidores no oficiales* marcado. Un mapa tarda un par de minutos en cargar.
+
+Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`. La contraseña está en la pestaña *Opciones*.
+
+## Ajustes
+
+- **Vacío** significa el valor normal del juego. **2** suele ser el doble.
+- Los cambios se guardan al momento y se aplican en el siguiente arranque; el panel avisa de que falta reiniciar.
+- ARK reescribe sus archivos al cerrarse. Por eso mandan los del panel: no edites los de la carpeta del servidor.
+
+## Copias
+
+- Llevan mundo, personajes, tribus y configuración. Se pueden hacer con el servidor en marcha.
+- Las automáticas viejas se borran al pasar del límite (en *Opciones*). Las que haces tú, no.
+- **Restaurar** cierra el mapa, hace antes una copia de lo que hay y lo vuelve a arrancar.
+- **Importar** acepta un `.zip` con la partida o el `.ark` suelto. En un jugador, está en `ShooterGame/Saved/SavedArksLocal` de la carpeta del juego.
+- Están en la misma máquina que el juego. Descarga alguna de vez en cuando.
+
+## Actualizaciones
+
+Todos los mapas comparten la instalación, así que actualizar los cierra todos a la vez y los vuelve a abrir. Los jugadores con el juego actualizado no pueden entrar hasta que el servidor también lo esté. En *Ajustes* puedes dejarlo automático y elegir a qué hora.
+
+## Clústeres
+
+Un clúster une mapas para llevar personajes, objetos y dinos de uno a otro desde un obelisco. Para viajar tienen que estar encendidos los dos, y cada uno usa su memoria. Lo que un jugador ha subido y no ha recogido no entra en las copias.
+
+## Usuarios
+
+- **Administrador**: todo. **Operador**: encender, apagar, consola y copias. **Espectador**: solo mirar. Puedes crear otros roles.
+- Un rol se da para todo el panel o para un servidor concreto.
+- En *Actividad* está quién hizo qué.
+
+## Problemas frecuentes
+
+**He olvidado la contraseña.** En la máquina, con el usuario del panel: `podman exec arkel arkel reset-password TU_USUARIO`. Muestra una nueva.
+
+**El servidor no sale en la lista del juego.** Comprueba que pone *En marcha*, que buscas con *Servidores no oficiales* marcado y que el puerto UDP está abierto en el router. A veces tarda unos minutos en aparecer.
+
+**Se cierra solo.** Si pone *El mapa se quedó sin memoria*, sube el límite en *Opciones* o apaga otro mapa. Si se cae tres veces en diez minutos, el panel deja de intentarlo; mira el final de la consola.
+
+**«El mapa no confirmó el guardado».** El panel no cierra un mapa si el juego no confirma que ha guardado. Espera e inténtalo otra vez. *Forzar el cierre* pierde lo jugado desde el último guardado.
+
+**«Podman no responde».** `systemctl --user enable --now podman.socket` y, si no basta, `systemctl --user restart arkel`.
+
+**Demasiados intentos al entrar.** Espera 15 minutos. Con la red privada de Podman todos los navegadores llegan con la misma dirección, así que los fallos de uno cuentan para todos; detrás de un proxy (`--behind-proxy`) no pasa.
+
+**Ver el registro del panel.** `podman logs arkel` o `journalctl --user -u arkel`.

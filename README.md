@@ -1,9 +1,76 @@
-# Arkel
+<div align="center">
+  <img src="web/static/icon.svg" alt="" width="112" height="112" />
 
-Self-hosted web panel for **ARK: Survival Ascended** dedicated servers.
+  # Arkel
 
-> In development. See `docs/ESTADO.md` for what works today.
+  **Panel web autoalojado para tus servidores de ARK: Survival Ascended**
 
-Arkel is **source-available** under the [PolyForm Noncommercial License 1.0.0](LICENSE):
-you can use, study and modify it for any noncommercial purpose. Third-party
-code keeps its own license, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+  [English](README.en.md)
+</div>
+
+---
+
+Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el navegador. Eliges mapa, nombre y cómo quieres jugar; el panel descarga el juego, lo configura, asigna los puertos y lo arranca. No hay que editar archivos ni usar la terminal.
+
+## Qué hace
+
+- **Un servidor por mapa**, cada uno en su contenedor de Podman sin root. La instalación del juego (14 GB) se comparte entre todos.
+- **Asistente de creación** con puntos de partida (oficial, solo o con amigos…) y 182 ajustes explicados. También se puede editar el INI a mano.
+- **Consola en vivo**, jugadores conectados, mensajes, expulsiones y órdenes habituales a un clic.
+- **Apagado seguro**: no para un mapa hasta que el juego confirma que ha guardado.
+- **Copias** a mano, programadas y antes de cada cambio delicado, con restauración en un clic. Importa partidas de otro servidor o de un jugador.
+- **Actualizaciones** a mano o automáticas, con cuenta atrás en el chat, copia previa y rearranque.
+- **Clústeres** para viajar entre mapas.
+- **Vigilancia**: levanta los mapas que se caen y avisa en Discord.
+- **Usuarios y roles**, para todo el panel o para un solo servidor, con registro de actividad.
+- En español e inglés, y pensado también para el móvil.
+
+## Requisitos
+
+| | |
+| --- | --- |
+| Sistema | Linux x86-64 con systemd. Probado en Debian 13 |
+| Podman | 4.9 o posterior (probado con 5.4), sin root |
+| Memoria | Unos 11 GB por mapa sin jugadores; mejor 16 GB o más |
+| Disco | 25 GB libres para empezar, más mundos y copias |
+
+## Instalar
+
+Con un usuario normal, no root:
+
+```bash
+sudo apt install git podman uidmap passt netavark aardvark-dns dbus-user-session
+git clone https://github.com/Joelpcm/Arkel.git
+cd Arkel
+./install.sh
+```
+
+Al acabar muestra la dirección del panel y un código para crear el primer usuario. Para actualizar: `git pull && ./install.sh`.
+
+La guía completa, con los pasos para Proxmox, está en [docs/INSTALL.md](docs/INSTALL.md). El uso diario y los problemas frecuentes, en [docs/GUIA.md](docs/GUIA.md).
+
+## Seguridad
+
+- Nada se ejecuta como root, y el juego corre con un usuario distinto del que controla Podman.
+- El panel solo crea contenedores con su propia imagen y carpetas que calcula él; ninguna ruta llega desde la web.
+- RCON no se publica: solo lo usa el panel por una red interna.
+- Sin contraseñas por defecto. Los intentos de entrar están limitados.
+- No abras el puerto del panel a internet sin HTTPS: usa una VPN o un proxy inverso ([cómo](docs/INSTALL.md#acceso-desde-fuera)).
+
+## Desarrollo
+
+Rust (Axum, Tokio, SQLite) y Svelte 5. El binario lleva la interfaz dentro.
+
+```bash
+(cd web && npm ci && npm run build)
+cargo run
+scripts/check.sh   # lo mismo que comprueba la CI
+```
+
+El diseño está en [docs/DISENO.md](docs/DISENO.md) y lo que falta por verificar, en [docs/ESTADO.md](docs/ESTADO.md).
+
+## Licencia
+
+Arkel es **source-available** bajo la [PolyForm Noncommercial License 1.0.0](LICENSE): puedes usarlo, estudiarlo y modificarlo para cualquier fin no comercial. El código de terceros conserva su licencia, en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+No tiene relación con Studio Wildcard, Snail Games ni Valve. ARK: Survival Ascended es de sus dueños.

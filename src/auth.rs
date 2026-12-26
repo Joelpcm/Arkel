@@ -286,6 +286,23 @@ pub fn close_sessions(db: &Db, user_id: &str, keep: Option<&str>) -> Result<()> 
     Ok(())
 }
 
+/// Give a new password to somebody who lost theirs, and let them in again.
+pub async fn reset_password(db: &Db, username: &str, password: &str) -> Result<()> {
+    let hash = hash_password(password.to_owned()).await?;
+    let id: Option<String> = db.with(|c| {
+        c.query_row(
+            "UPDATE users SET password_hash = ?2, active = 1 WHERE username = ?1 COLLATE NOCASE RETURNING id",
+            params![username, hash],
+            |row| row.get(0),
+        )
+        .optional()
+    })?;
+    let id = id.ok_or_else(|| Error::not_found("User"))?;
+    close_sessions(db, &id, None)?;
+    audit(db, None, "user.password", None, username);
+    Ok(())
+}
+
 pub fn audit(db: &Db, user: Option<&User>, action: &str, server: Option<&str>, detail: &str) {
     let (id, name) = user.map_or((None, "panel"), |u| (Some(u.id.as_str()), u.username.as_str()));
     let saved = db.with(|c| {
@@ -381,6 +398,12 @@ mod tests {
         assert_eq!(user.require_on("servers.power", "s1").unwrap_err().code, "forbidden");
         assert_eq!(user.require_on("servers.power", "s2").unwrap_err().code, "not_found");
         assert!(user.require("users.manage").is_err());
+
+        reset_password(&db, "joel", "another password").await.unwrap();
+        assert!(session_user(&db, &token).unwrap().is_none());
+        assert_eq!(check_login(&db, "joel", "another password".into()).await.unwrap(), Some(id.clone()));
+        assert!(reset_password(&db, "nobody", "another password").await.is_err());
+        let token = open_session(&db, &id, "test").unwrap();
 
         close_sessions(&db, &id, Some(&token)).unwrap();
         assert!(session_user(&db, &token).unwrap().is_some());

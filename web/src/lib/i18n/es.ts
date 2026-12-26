@@ -746,5 +746,34 @@ export const es = {
 	'error.bad_role': 'El rol de administrador es para todo el panel.',
 	'error.bad_permission': 'Ese permiso no existe.',
 
-	'nav.ask_admin': 'Pídeselo a quien administra el panel.'
+	'nav.ask_admin': 'Pídeselo a quien administra el panel.',
+
+	'page.missing': 'Esta página no existe',
+	'page.missing_text': 'Puede que la dirección esté mal escrita o que el servidor se haya borrado.',
+	'page.failed': 'Algo ha fallado en la página',
+	'page.failed_text': 'Tus servidores siguen funcionando. Prueba a cargarla otra vez.',
+	'page.home': 'Ir al panel',
+	'welcome.title': 'Vamos a poner en marcha tu primer servidor',
+	'welcome.text': 'Cuatro pasos. Solo la descarga del juego tarda un rato.',
+	'welcome.machine': 'Tu máquina',
+	'welcome.machine_text': 'Lo que hace falta para mover un mapa.',
+	'welcome.engine': 'Podman {version} responde',
+	'welcome.no_engine':
+		'Podman no responde. En la máquina, ejecuta: systemctl --user enable --now podman.socket',
+	'welcome.disk': '{free} libres en el disco',
+	'welcome.low_disk':
+		'Solo quedan {free} libres en el disco: hacen falta 20 GB para instalar el juego',
+	'welcome.memory': '{total} de memoria: cada mapa usa unos 11 GB, y más con jugadores',
+	'welcome.low_memory': '{total} de memoria: un mapa usa unos 11 GB, así que puede cerrarse solo',
+	'welcome.install': 'Instalar ARK',
+	'welcome.install_text':
+		'Son unos 12 GB y sirven para todos los mapas. Si te lo saltas, se instala al arrancar el primer servidor.',
+	'welcome.install_now': 'Instalar ahora',
+	'welcome.installed': 'El juego está listo.',
+	'welcome.create': 'Crear el servidor',
+	'welcome.create_text':
+		'El asistente te pregunta el mapa, el nombre y cómo quieres jugar. No hay que editar archivos.',
+	'welcome.ports': 'Abrir el puerto en el router',
+	'welcome.ports_text':
+		'Para que entre gente de fuera de tu casa, dirige el puerto UDP del servidor (el primero usa el 7777) a esta máquina. No abras a internet el puerto del panel.'
 };
