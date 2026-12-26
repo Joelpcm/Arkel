@@ -390,3 +390,20 @@ export interface TribeLog {
 	more: boolean;
 	tribes: { id: string; name: string; entries: number }[];
 }
+
+export interface SettingsChange {
+	key: string;
+	/** For lists, the classes that are different. */
+	names?: string[];
+	before?: string;
+	after?: string;
+}
+
+export interface SettingsVersion {
+	id: number;
+	at: number;
+	author: string | null;
+	changes: SettingsChange[];
+	/** The one before this change. */
+	previous: number;
+}

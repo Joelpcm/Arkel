@@ -34,7 +34,7 @@ pub const MAPS: &[Map] = &[
 ];
 
 /// The two configuration files of a server.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum IniFile {
     /// `GameUserSettings.ini`

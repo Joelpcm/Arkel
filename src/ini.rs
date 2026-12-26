@@ -63,6 +63,17 @@ impl Ini {
             .filter(move |&index| pair(&self.lines[index]).is_some_and(|(name, _)| name.eq_ignore_ascii_case(key)))
     }
 
+    /// Section, key and value of every line that has them.
+    pub fn entries(&self) -> impl Iterator<Item = (&str, &str, &str)> {
+        let mut section = "";
+        self.lines.iter().filter_map(move |line| {
+            if let Some(name) = header(line) {
+                section = name;
+            }
+            pair(line).map(|(key, value)| (section, key, value))
+        })
+    }
+
     /// The value of a key. The last one wins, as in the game.
     pub fn get(&self, section: &str, key: &str) -> Option<&str> {
         self.matches(section, key).last().and_then(|index| pair(&self.lines[index])).map(|(_, value)| value)

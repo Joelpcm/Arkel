@@ -34,6 +34,11 @@ const KEYS: [&str; 20] = [
 const MOST: usize = 5000;
 const LONGEST: usize = 256 << 10;
 
+/// The name of a list, however it is written.
+pub fn known(key: &str) -> Option<&'static str> {
+    KEYS.into_iter().find(|known| known.eq_ignore_ascii_case(key))
+}
+
 /// Lists by key. The ones that are empty do not appear.
 pub type Rules = BTreeMap<String, Vec<String>>;
 

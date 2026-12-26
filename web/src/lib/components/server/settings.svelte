@@ -34,6 +34,7 @@
 	import { difference, type Rules } from '$lib/rules';
 	import IniFile from './ini-file.svelte';
 	import Options from './options.svelte';
+	import Versions from './versions.svelte';
 	import StatsTable from './stats-table.svelte';
 
 	let { server }: { server: Server } = $props();
@@ -50,13 +51,13 @@
 	type EditorName = keyof typeof EDITORS;
 	const LISTS = Object.keys(EDITORS) as EditorName[];
 	const FORMS = ['form', 'stats', ...LISTS] as const;
-	type View = (typeof FORMS)[number] | 'server' | 'user' | 'game';
+	type View = (typeof FORMS)[number] | 'server' | 'versions' | 'user' | 'game';
 	const GROUPS = {
 		game: ['form', 'stats', 'levels'],
 		creatures: ['creatures', 'areas'],
 		items: ['engrams', 'items', 'crates'],
 		server: ['server'],
-		advanced: ['user', 'game']
+		advanced: ['versions', 'user', 'game']
 	} satisfies Record<string, View[]>;
 	const isForm = (id: View): id is (typeof FORMS)[number] =>
 		(FORMS as readonly View[]).includes(id);
@@ -280,6 +281,8 @@
 			<SaveBar {dirty} onsave={save} ondiscard={discard} />
 		{:else if view === 'server'}
 			<Options {server} bind:dirty={fileDirty} />
+		{:else if view === 'versions'}
+			<Versions {server} />
 		{:else}
 			{#key view}<IniFile {server} file={view} bind:dirty={fileDirty} />{/key}
 		{/if}

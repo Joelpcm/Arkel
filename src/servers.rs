@@ -15,7 +15,7 @@ use crate::{
     ops::{self, Operation, Progress},
     players,
     rcon::{self, Player},
-    tasks,
+    tasks, versions,
 };
 use rusqlite::{OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
@@ -297,7 +297,17 @@ pub fn read_files(app: &App, id: &str) -> Result<Files> {
     Ok(Files { user: load(IniFile::User)?, game: load(IniFile::Game)? })
 }
 
-pub fn write_files(app: &App, id: &str, content: &Files) -> Result<()> {
+/// Save the files and remember the change.
+fn write_files(app: &App, id: &str, content: &Files) -> Result<()> {
+    let before = read_files(app, id)?;
+    save_files(app, id, content)?;
+    if let Err(error) = versions::note(app, id, &before, content) {
+        tracing::warn!(server = id, "history of settings: {error}");
+    }
+    Ok(())
+}
+
+fn save_files(app: &App, id: &str, content: &Files) -> Result<()> {
     for file in IniFile::ALL {
         files::write(&config_path(app, id, file), content.get(file).render().as_bytes())?;
     }
@@ -313,6 +323,14 @@ fn enforce_ini(config: &Config, user: &mut Ini) {
     user.set("SessionSettings", "SessionName", &config.name);
     user.set(SETTINGS, "RCONEnabled", "True");
     user.set(SETTINGS, "RCONPort", &config.rcon_port.to_string());
+}
+
+/// The lines of `enforce`.
+pub fn remove_enforced(user: &mut Ini) {
+    user.remove("SessionSettings", "SessionName");
+    for key in ["RCONEnabled", "RCONPort"] {
+        user.remove(SETTINGS, key);
+    }
 }
 
 pub fn create(app: &App, new: New) -> Result<Server> {
@@ -376,7 +394,7 @@ fn make_folders(app: &App, id: &str) -> Result<()> {
 fn register(app: &App, config: Config, content: &Files) -> Result<Server> {
     let server = Server { id: crypto::new_id(), config, desired: false, created_at: now() };
     std::fs::create_dir_all(app.config.data_dir.join(folder(&server.id)).join("config"))?;
-    write_files(app, &server.id, content)?;
+    save_files(app, &server.id, content)?;
     make_folders(app, &server.id)?;
     let json = serde_json::to_string(&server.config)?;
     app.db.with(|c| {
