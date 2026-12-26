@@ -65,6 +65,8 @@ pub enum Kind {
     Bool,
     Number,
     Text,
+    /// Text of several lines, kept in one with `\n`.
+    Lines,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -169,7 +171,9 @@ impl Files {
                 (Kind::Bool, Some(value)) if value.eq_ignore_ascii_case("true") => Some("True"),
                 (Kind::Bool, Some(value)) if value.eq_ignore_ascii_case("false") => Some("False"),
                 (Kind::Number, Some(value)) if value.parse::<f64>().is_ok_and(f64::is_finite) => Some(value),
-                (Kind::Text, Some(value)) if value.len() <= 1000 && !value.contains(char::is_control) => Some(value),
+                (Kind::Text | Kind::Lines, Some(value)) if value.len() <= 1000 && !value.contains(char::is_control) => {
+                    Some(value)
+                }
                 _ => return Err(Error::invalid("bad_setting", format!("Invalid value for {key}"))),
             };
             self.get_mut(file).put(section, key, value);
@@ -190,6 +194,7 @@ mod tests {
         keys.dedup();
         assert_eq!(keys.len(), SETTINGS.len());
         assert!(SETTINGS.iter().all(|setting| !setting.label.es.is_empty() && !setting.label.en.is_empty()));
+        assert!(SETTINGS.iter().all(|setting| setting.help.is_some()));
     }
 
     #[test]
