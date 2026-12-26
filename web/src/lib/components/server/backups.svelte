@@ -139,7 +139,7 @@
 								{[mapName(backup.map), bytes(backup.size), backup.note].filter(Boolean).join(' · ')}
 							</p>
 						</div>
-						<div class="flex gap-1">
+						<div class="ml-auto flex items-center gap-1">
 							{#if can('backups.restore', server.id) && !backup.here}
 								<Button
 									variant="outline"

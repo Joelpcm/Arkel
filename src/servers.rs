@@ -107,6 +107,7 @@ pub struct View {
     pub players: Vec<Player>,
     pub cpu: Option<f64>,
     pub memory: Option<u64>,
+    pub fps: Option<u32>,
     /// The running map still uses an older configuration.
     pub needs_restart: bool,
     /// Names of the active events.
@@ -765,6 +766,7 @@ pub fn view(app: &App, server: &Server) -> View {
             players: if up { live.players.clone() } else { Vec::new() },
             cpu: live.usage.filter(|_| up).map(|usage| (usage.cpu_percent * 10.0).round() / 10.0),
             memory: live.usage.filter(|_| up).map(|usage| usage.memory),
+            fps: live.fps.filter(|_| up),
             needs_restart: up && current != live.fingerprint,
             events,
             failure: live.failure.clone(),

@@ -1,3 +1,4 @@
+<!-- The version of Arkel, and the new one when there is one. -->
 <script lang="ts">
 	import { CircleArrowUp, History, PackageCheck, Terminal } from '@lucide/svelte';
 	import { onMount } from 'svelte';
@@ -5,8 +6,6 @@
 	import type { News, PanelVersion } from '$lib/api/types';
 	import { clock } from '$lib/clock.svelte';
 	import CopyButton from '$lib/components/copy-button.svelte';
-	import Page from '$lib/components/page.svelte';
-	import PageHeader from '$lib/components/page-header.svelte';
 	import Section from '$lib/components/section.svelte';
 	import { ago } from '$lib/format';
 	import { language, t } from '$lib/i18n';
@@ -33,34 +32,31 @@
 	</div>
 {/snippet}
 
-<Page>
-	{#if news}
-		<PageHeader
-			icon={latest ? CircleArrowUp : PackageCheck}
-			title={latest ? t('version.new', { version: latest.version }) : t('version.title')}
-			subtitle={t('version.now', { version: news.version })}
-		/>
-		{#if latest}
-			<div class="grid items-start gap-6 lg:grid-cols-2">
-				<Section icon={PackageCheck} title={t('version.brings')}>
-					{@render changes(news.newer)}
-				</Section>
-				<Section icon={Terminal} title={t('version.how')} text={t('version.how_text')}>
-					<div class="flex items-start gap-1 rounded-lg bg-muted p-3">
-						<code class="flex-1 py-1 text-sm break-all">{command}</code>
-						<CopyButton text={command} />
-					</div>
-				</Section>
+{#if news}
+	{#if latest}
+		<Section
+			icon={CircleArrowUp}
+			title={t('version.new', { version: latest.version })}
+			text={t('version.now', { version: news.version })}
+		>
+			{@render changes(news.newer)}
+		</Section>
+		<Section icon={Terminal} title={t('version.how')} text={t('version.how_text')}>
+			<div class="flex items-start gap-1 rounded-lg bg-muted p-3">
+				<code class="flex-1 py-1 text-sm break-all">{command}</code>
+				<CopyButton text={command} />
 			</div>
-		{:else}
-			<p class="text-sm text-muted-foreground">
-				{news.watched && news.checked_at
-					? t('version.latest', { ago: ago(news.checked_at, clock.now) })
-					: t('version.unwatched')}
-			</p>
-		{/if}
-		<Section icon={History} title={latest ? t('version.history') : t('version.brings')}>
+		</Section>
+		<Section icon={History} title={t('version.history')}>{@render changes(news.older)}</Section>
+	{:else}
+		<Section
+			icon={PackageCheck}
+			title={t('version.now', { version: news.version })}
+			text={news.watched && news.checked_at
+				? t('version.latest', { ago: ago(news.checked_at, clock.now) })
+				: t('version.unwatched')}
+		>
 			{@render changes(news.older)}
 		</Section>
 	{/if}
-</Page>
+{/if}

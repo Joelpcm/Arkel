@@ -42,11 +42,21 @@
 	});
 
 	const players = (value: number) => String(value);
+	const times = (value: number) => t('fps.value', { value });
 	const charts = [
 		{ key: 'server.memory', read: (p: Usage) => p.memory, format: bytes, unit: GIB },
 		{ key: 'server.cpu', read: (p: Usage) => p.cpu, format: percent },
-		{ key: 'server.players', read: (p: Usage) => p.players, format: players, whole: true }
+		{ key: 'server.players', read: (p: Usage) => p.players, format: players, whole: true },
+		{
+			key: 'server.fps',
+			read: (p: Usage) => p.fps,
+			format: times,
+			whole: true,
+			worst: 'lowest'
+		}
 	] as const;
+	const cell = (value: number | null, format: (value: number) => string) =>
+		value === null ? '—' : format(value);
 </script>
 
 {#snippet actions()}
@@ -97,7 +107,7 @@
 								<tr>
 									<td class="p-2 whitespace-nowrap">{date(point.at)}</td>
 									{#each charts as { key, read, format } (key)}
-										<td class="p-2 text-right whitespace-nowrap">{format(read(point))}</td>
+										<td class="p-2 text-right whitespace-nowrap">{cell(read(point), format)}</td>
 									{/each}
 								</tr>
 							{/each}
@@ -105,7 +115,7 @@
 					</table>
 				</div>
 			{:else}
-				<div class="grid gap-6 lg:grid-cols-3">
+				<div class="grid gap-6 lg:grid-cols-2">
 					{#each charts as { key, ...chart } (key)}
 						<UsageChart title={t(key)} {history} {...chart} bind:hover />
 					{/each}

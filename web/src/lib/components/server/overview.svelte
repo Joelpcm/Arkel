@@ -15,10 +15,22 @@
 	let share = $derived(
 		server.memory === null ? 0 : (100 * server.memory) / (limit || live.game?.memory_total || 1)
 	);
+	let smooth = $derived(
+		server.fps === null ? null : server.fps >= 25 ? 'good' : server.fps >= 15 ? 'fair' : 'bad'
+	) as 'good' | 'fair' | 'bad' | null;
+	let details = $derived([
+		[t('server.map'), mapName(server.map)],
+		...(server.cluster ? [[t('clusters.one'), clusterName(server.cluster) ?? '—']] : []),
+		[t('server.port'), `${server.game_port} UDP`],
+		[t('server.version'), server.version ?? '—'],
+		[t('server.fps'), server.fps === null ? '—' : t('fps.value', { value: server.fps })],
+		[t('server.last_save'), server.saved_at ? ago(server.saved_at, clock.now) : '—'],
+		[t('server.created'), date(server.created_at)]
+	]);
 </script>
 
 <div class="space-y-6">
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+	<div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
 		<StatCard
 			icon={Clock}
 			label={t('server.uptime')}
@@ -60,13 +72,23 @@
 		<div class="space-y-6">
 			<Section icon={Info} title={t('server.details')}>
 				<dl class="space-y-2 text-sm">
-					{#each [[t('server.map'), mapName(server.map)], ...(server.cluster ? [[t('clusters.one'), clusterName(server.cluster) ?? '—']] : []), [t('server.port'), `${server.game_port} UDP`], [t('server.version'), server.version ?? '—'], [t('server.last_save'), server.saved_at ? ago(server.saved_at, clock.now) : '—'], [t('server.created'), date(server.created_at)]] as [label, value] (label)}
+					{#each details as [label, value] (label)}
 						<div class="flex justify-between gap-4">
 							<dt class="text-muted-foreground">{label}</dt>
 							<dd class="truncate font-medium">{value}</dd>
 						</div>
 					{/each}
 				</dl>
+				{#if smooth}
+					<p
+						class="mt-4 rounded-lg border p-3 text-sm {smooth === 'good'
+							? 'text-muted-foreground'
+							: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400'}"
+					>
+						<span class="font-medium">{t(`fps.${smooth}`)}</span>
+						{t(`fps.${smooth}_text`)}
+					</p>
+				{/if}
 			</Section>
 			<Section icon={Wifi} title={t('server.connect')}>
 				<p class="text-sm text-muted-foreground">

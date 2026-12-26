@@ -59,6 +59,8 @@ pub struct Runtime {
     pub players: Vec<Player>,
     pub players_at: i64,
     pub usage: Option<Usage>,
+    /// How many times a second the game moves the world; 30 at most, by default.
+    pub fps: Option<u32>,
     /// When its use was last noted.
     pub sampled_at: i64,
     /// Configuration the running container was created with.
@@ -89,6 +91,7 @@ impl Runtime {
         self.players.clear();
         self.players_at = 0;
         self.usage = None;
+        self.fps = None;
         self.saved_at = None;
         self.missing_mods.clear();
     }

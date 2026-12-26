@@ -42,8 +42,6 @@
 		'/users': 'users.manage',
 		'/audit': 'audit.view',
 		'/settings': 'settings.manage',
-		'/disk': 'settings.manage',
-		'/version': 'settings.manage',
 		'/servers/new': 'servers.create'
 	};
 	let allowed = $derived.by(() => {
@@ -161,7 +159,7 @@
 				<Sidebar.Menu>
 					{#if live.game?.panel && can('settings.manage')}
 						<NavItem
-							href="/version"
+							href="/settings?view=version"
 							icon={CircleArrowUp}
 							label={t('version.nav_new', { version: live.game.panel })}
 							highlight
@@ -180,7 +178,7 @@
 						class="flex-1 pl-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden"
 					>
 						{#if can('settings.manage')}
-							<a class="hover:underline" href="/version" title={t('version.nav')}>
+							<a class="hover:underline" href="/settings?view=version" title={t('version.nav')}>
 								{session.version}
 							</a>
 						{:else}
@@ -221,7 +219,7 @@
 				>
 					<TriangleAlert class="h-4 w-4 shrink-0" />{t('live.no_engine')}
 				</p>
-			{:else if live.game && live.game.disk !== 'fine' && can('settings.manage') && page.url.pathname !== '/disk'}
+			{:else if live.game && live.game.disk !== 'fine' && can('settings.manage') && page.url.searchParams.get('view') !== 'disk'}
 				<p
 					class="flex flex-wrap items-center justify-center gap-x-2 p-2 text-sm {live.game.disk ===
 					'critical'
@@ -231,7 +229,7 @@
 				>
 					<HardDrive class="h-4 w-4 shrink-0" />
 					{t(`disk.${live.game.disk}`, { free: bytes(live.game.disk_free) })}
-					<a class="font-medium underline" href="/disk">{t('disk.see')}</a>
+					<a class="font-medium underline" href="/settings?view=disk">{t('disk.see')}</a>
 				</p>
 			{/if}
 			{#if allowed}

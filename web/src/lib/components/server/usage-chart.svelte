@@ -10,15 +10,18 @@
 		format,
 		unit = 1,
 		whole = false,
+		worst = 'highest',
 		hover = $bindable(null)
 	}: {
 		title: string;
 		history: History;
-		read: (point: Usage) => number;
+		read: (point: Usage) => number | null;
 		format: (value: number) => string;
 		/** What the marks of the axis are round in. */
 		unit?: number;
 		whole?: boolean;
+		/** Which end is the one to look at. */
+		worst?: 'highest' | 'lowest';
 		/** Point under the pointer, shared by the charts. */
 		hover?: number | null;
 	} = $props();
@@ -30,8 +33,15 @@
 	const RIGHT = 8;
 
 	let width = $state(0);
-	let values = $derived(history.points.map(read));
+	let values = $derived(history.points.map(read).filter((value) => value !== null));
 	let highest = $derived(values.length ? Math.max(...values) : 0);
+	let summary = $derived(
+		values.length
+			? t(`usage.${worst}`, {
+					value: format(worst === 'highest' ? highest : Math.min(...values))
+				})
+			: ''
+	);
 	let marks = $derived(ticks(highest, unit, whole));
 	let right = $derived(Math.max(LEFT + 1, width - RIGHT));
 
@@ -60,6 +70,7 @@
 		});
 
 	let point = $derived(hover === null ? undefined : history.points[hover]);
+	let value = $derived(point ? read(point) : null);
 
 	function track(event: PointerEvent & { currentTarget: Element }) {
 		if (history.points.length === 0) return;
@@ -90,7 +101,7 @@
 	<figcaption class="mb-1 flex items-baseline justify-between gap-2 text-sm">
 		<span class="font-medium">{title}</span>
 		<span class="text-xs text-muted-foreground">
-			{t('usage.highest', { value: format(highest) })}
+			{summary}
 		</span>
 	</figcaption>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
@@ -100,7 +111,7 @@
 		bind:clientWidth={width}
 		tabindex="0"
 		role="img"
-		aria-label="{title}. {t('usage.highest', { value: format(highest) })}"
+		aria-label="{title}. {summary}"
 		onpointermove={track}
 		onpointerdown={track}
 		onpointerleave={() => (hover = null)}
@@ -158,7 +169,7 @@
 						/>
 					{/if}
 				{/each}
-				{#if point}
+				{#if point && value !== null}
 					<line
 						x1={x(point.at)}
 						x2={x(point.at)}
@@ -168,7 +179,7 @@
 					/>
 					<circle
 						cx={x(point.at)}
-						cy={y(read(point))}
+						cy={y(value)}
 						r="4"
 						fill="currentColor"
 						stroke-width="2"
@@ -176,14 +187,14 @@
 					/>
 				{/if}
 			</svg>
-			{#if point}
+			{#if point && value !== null}
 				<div
 					class="pointer-events-none absolute top-0 z-10 rounded-md border bg-popover px-2 py-1 text-xs whitespace-nowrap shadow-md"
 					style={x(point.at) > width / 2
 						? `right: ${width - x(point.at) + 10}px`
 						: `left: ${x(point.at) + 10}px`}
 				>
-					<span class="font-semibold">{format(read(point))}</span>
+					<span class="font-semibold">{format(value)}</span>
 					<span class="text-muted-foreground">{full(point.at)}</span>
 				</div>
 			{/if}

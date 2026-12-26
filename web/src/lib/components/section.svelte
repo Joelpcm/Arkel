@@ -20,11 +20,16 @@
 <Card.Root class="shadow-md">
 	<Card.Header>
 		<Card.Title class="flex items-center gap-2 text-lg">
-			{#if Icon}<Icon class="h-5 w-5 text-teal-600 dark:text-teal-400" />{/if}
+			{#if Icon}<Icon class="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />{/if}
 			{title}
 		</Card.Title>
-		{#if text}<Card.Description>{text}</Card.Description>{/if}
-		{#if actions}<Card.Action>{@render actions()}</Card.Action>{/if}
+		{#if text}
+			<!-- Under the button too: beside it there is little room on a phone. -->
+			<Card.Description class="max-sm:col-span-full">{text}</Card.Description>
+		{/if}
+		{#if actions}
+			<Card.Action class="max-sm:row-end-2">{@render actions()}</Card.Action>
+		{/if}
 	</Card.Header>
 	<Card.Content>{@render children()}</Card.Content>
 </Card.Root>

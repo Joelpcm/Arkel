@@ -121,7 +121,7 @@
 						{/if}
 					</div>
 					{#if editable}
-						<div class="flex gap-1">
+						<div class="ml-auto flex gap-1">
 							<Button
 								variant="ghost"
 								size="icon"

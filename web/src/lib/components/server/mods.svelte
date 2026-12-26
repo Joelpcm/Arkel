@@ -135,7 +135,7 @@
 						</p>
 					</div>
 					{#if editable && !mod.map}
-						<div class="flex">
+						<div class="ml-auto flex">
 							<Button
 								variant="ghost"
 								size="icon"

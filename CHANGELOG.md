@@ -9,8 +9,10 @@ El panel lee este archivo para avisar de que hay una versión nueva y contar qu�
 - Chat del juego en la web: lee lo que escriben los jugadores y contéstales.
 - Censo del mapa: cuántas criaturas hay de cada especie, dónde están y si falta alguna.
 - Bienvenida y normas: el panel saluda en el chat a quien entra.
-- Aviso antes de que se llene el disco, y una página que dice qué ocupa.
+- Aviso antes de que se llene el disco, y una lista de qué ocupa.
+- Fluidez del servidor, con su gráfica: si va a tirones, se ve.
 - Aviso de versión nueva de Arkel, con lo que trae.
+- Ajustes ordenados por grupos, y mejor vista en el móvil.
 - Más resistente a cortes de luz y al disco lleno en mitad de una copia, una restauración o una actualización.
 
 ### English
@@ -18,8 +20,10 @@ El panel lee este archivo para avisar de que hay una versión nueva y contar qu�
 - In-game chat on the web: read what the players write and answer them.
 - Census of the map: how many creatures there are of each species, where they are and whether any is missing.
 - Welcome and rules: the panel greets whoever comes in on the chat.
-- A warning before the disk fills up, and a page that shows what takes it.
+- A warning before the disk fills up, and a list of what takes it.
+- Smoothness of the server, with its chart: if it lags, it shows.
 - A notice when there is a new version of Arkel, with what it brings.
+- Settings in groups, and a better view on phones.
 - Sturdier when the power goes or the disk fills up during a backup, a restore or an update.
 
 ## 0.1.0
