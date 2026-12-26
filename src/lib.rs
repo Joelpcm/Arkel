@@ -30,6 +30,7 @@ pub mod players;
 pub mod rcon;
 pub mod rules;
 pub mod servers;
+pub mod status;
 pub mod tasks;
 pub mod templates;
 pub mod tribes;

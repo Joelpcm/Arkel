@@ -49,7 +49,14 @@
 	let phase = $state<'loading' | 'ready' | 'failed'>('loading');
 	let message = $state('');
 
+	/** For anybody with the link, without an account. */
+	let open = $derived(page.url.pathname.startsWith('/status/'));
+
 	async function start() {
+		if (open) {
+			phase = 'ready';
+			return;
+		}
 		phase = 'loading';
 		try {
 			const signed = await loadSession();
@@ -85,7 +92,7 @@
 		<p class="max-w-md">{message}</p>
 		<Button onclick={start}>{t('common.retry')}</Button>
 	</div>
-{:else if page.url.pathname === '/login'}
+{:else if open || page.url.pathname === '/login'}
 	{@render children()}
 {:else if session.user}
 	<Sidebar.Provider>

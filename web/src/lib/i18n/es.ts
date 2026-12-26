@@ -1421,5 +1421,36 @@ export const es = {
 	'versions.undo_one':
 		'Se deshacen este cambio y el siguiente. Se aplicará en el próximo arranque, y también podrás deshacerlo.',
 
-	'templates.same': 'Este servidor ya lo tiene así.'
+	'templates.same': 'Este servidor ya lo tiene así.',
+
+	'status.title': 'Página para tus amigos',
+	'status.text': 'Un enlace que enseña cómo están los servidores sin necesidad de tener cuenta.',
+	'status.enabled': 'Activar la página',
+	'status.enabled_help':
+		'Quien tenga el enlace ve el mapa, cuánta gente hay, los eventos y el próximo reinicio. No puede tocar nada.',
+	'status.link': 'Enlace',
+	'status.link_help':
+		'Tus amigos tienen que poder abrir esta dirección: si solo funciona en tu casa, fuera no la verán.',
+	'status.open': 'Abrir la página',
+	'status.renew': 'Cambiar el enlace',
+	'status.renew_title': '¿Cambiar el enlace?',
+	'status.renew_text': 'El de ahora deja de funcionar y tendrás que mandar el nuevo.',
+	'status.names': 'Enseñar quién está jugando',
+	'status.names_help': 'Si no, solo se ve cuántos son.',
+	'status.servers': 'Servidores que salen',
+	'status.heading': 'Servidores de ARK',
+	'status.gone': 'Este enlace no funciona',
+	'status.gone_text': 'Puede que lo hayan cambiado. Pide el nuevo a quien lleva los servidores.',
+	'status.offline': 'Ahora mismo no hay conexión con los servidores. Se volverá a intentar.',
+	'status.empty': 'No hay servidores que enseñar',
+	'status.empty_text': 'Quien los lleva no ha elegido ninguno todavía.',
+	'status.online': '{count} de {max} jugadores',
+	'status.who': 'Quién está jugando',
+	'status.nobody': 'No hay nadie jugando.',
+	'status.event': 'Evento: {name}',
+	'status.next_start': 'Se abre dentro de {time} ({date})',
+	'status.next_stop': 'Se cierra dentro de {time} ({date})',
+	'status.next_restart': 'Próximo reinicio dentro de {time} ({date})',
+	'audit.settings.status': 'cambió la página para amigos',
+	'audit.settings.status_link': 'cambió el enlace de la página para amigos'
 };
