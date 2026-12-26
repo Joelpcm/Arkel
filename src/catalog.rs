@@ -33,6 +33,11 @@ pub const MAPS: &[Map] = &[
     map("Dragontopia", "Dragontopia"),
 ];
 
+/// Name to read; the one of a mod is already the only one there is.
+pub fn title(id: &str) -> &str {
+    MAPS.iter().find(|map| map.id == id).map_or(id, |map| map.name)
+}
+
 /// The two configuration files of a server.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

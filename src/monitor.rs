@@ -11,7 +11,7 @@ use crate::{
     live::{Event, Failure, Phase},
     mods, news, notify, players as people, rcon,
     servers::{self, Server},
-    tribes,
+    tribes, welcome,
 };
 use futures_util::{StreamExt, future::join_all};
 use std::time::Duration;
@@ -288,21 +288,38 @@ fn read_line(app: &App, id: &str, text: String) {
     if ready && let Err(error) = mods::learn(app, id) {
         tracing::warn!(server = id, "mods: {error}");
     }
-    if let Some((name, joined)) = player {
+    if let Some(Visitor { name, id: player, joined }) = player {
         notify::player(app, id, &name, joined);
+        if let (true, Some(player)) = (joined, player) {
+            let (app, id) = (app.clone(), id.to_owned());
+            tokio::spawn(async move {
+                if let Err(error) = welcome::greet(&app, &id, &player, &name).await {
+                    tracing::warn!(server = id, "welcome: {error}");
+                }
+            });
+        }
     }
     if turn {
         app.live.wake();
     }
 }
 
+struct Visitor {
+    name: String,
+    /// The game always gives it, but nothing depends on that.
+    id: Option<String>,
+    joined: bool,
+}
+
 /// Who came in or left:
 /// `[...][216]2026.12.26_04.20.01: Joel [UniqueNetId:0002 Platform:None] joined this ARK!`
-fn visitor(line: &str) -> Option<(String, bool)> {
+fn visitor(line: &str) -> Option<Visitor> {
+    const ID: &str = " [UniqueNetId:";
     let joined = line.ends_with(" joined this ARK!");
     let rest = line.split_once(": ")?.1;
-    let end = rest.rfind(" [UniqueNetId:").or_else(|| rest.rfind(if joined { " joined" } else { " left" }))?;
-    Some((rest[..end].to_owned(), joined))
+    let end = rest.rfind(ID).or_else(|| rest.rfind(if joined { " joined" } else { " left" }))?;
+    let id = rest[end..].strip_prefix(ID).and_then(|rest| rest.split([' ', ']']).next());
+    Some(Visitor { name: rest[..end].to_owned(), id: id.map(str::to_lowercase), joined })
 }
 
 /// The game starts its lines with the UTC time: `[2026.12.26-04.15.42:297]`.
@@ -319,8 +336,11 @@ mod tests {
     #[test]
     fn visitors() {
         let line = "[2026.12.26-04.20.01:000][216]2026.12.26_04.20.01: Joel: [x] [UniqueNetId:0002 Platform:None]";
-        assert_eq!(visitor(&format!("{line} joined this ARK!")), Some(("Joel: [x]".into(), true)));
-        assert_eq!(visitor(&format!("{line} left this ARK!")), Some(("Joel: [x]".into(), false)));
+        let who = |line: String| visitor(&line).map(|who| (who.name, who.id, who.joined));
+        let (joel, id) = ("Joel: [x]".to_owned(), Some("0002".to_owned()));
+        assert_eq!(who(format!("{line} joined this ARK!")), Some((joel.clone(), id.clone(), true)));
+        assert_eq!(who(format!("{line} left this ARK!")), Some((joel, id, false)));
+        assert_eq!(who("[x]1: Ana joined this ARK!".into()), Some(("Ana".into(), None, true)));
     }
 
     #[test]

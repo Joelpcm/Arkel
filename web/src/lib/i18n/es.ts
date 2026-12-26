@@ -1547,5 +1547,47 @@ export const es = {
 	'census.baby': 'Cría',
 	'census.unnamed': 'Sin nombre',
 	'error.world_unknown':
-		'Esta versión del juego guarda el mundo de una forma que el panel todavía no entiende.'
+		'Esta versión del juego guarda el mundo de una forma que el panel todavía no entiende.',
+
+	'greeting.title': 'Bienvenida y normas',
+	'greeting.text':
+		'El panel lo escribe en el chat cuando entra un jugador. Lo ven todos los que están conectados.',
+	'greeting.enabled': 'Saludar a quien entra',
+	'greeting.example': 'Empezar con un ejemplo',
+	'greeting.choose': 'Elegir…',
+	'greeting.first': 'La primera vez que viene',
+	'greeting.first_help': 'Un mensaje en cada línea. Buen sitio para las normas.',
+	'greeting.known': 'Las demás veces',
+	'greeting.known_help': 'Un mensaje en cada línea. Déjalo vacío para saludar solo a los nuevos.',
+	'greeting.insert': 'Añadir un dato que se rellena solo',
+	'greeting.blank.player': 'Jugador',
+	'greeting.blank.player_help': 'El nombre de quien entra',
+	'greeting.blank.server': 'Servidor',
+	'greeting.blank.server_help': 'El nombre del servidor',
+	'greeting.blank.map': 'Mapa',
+	'greeting.blank.map_help': 'El mapa del servidor',
+	'greeting.blank.online': 'Conectados',
+	'greeting.blank.online_help': 'Cuántos jugadores hay en ese momento',
+	'greeting.blank.restart': 'Próximo reinicio',
+	'greeting.blank.restart_help':
+		'Cuánto falta. Si no hay ninguno programado, esa línea no se envía',
+	'greeting.preview': 'Así sale en el juego',
+	'greeting.same': 'Lo mismo que las demás veces.',
+	'greeting.silent': 'No dice nada.',
+	'greeting.often': 'A cada jugador',
+	'greeting.daily': 'Una vez al día como mucho',
+	'greeting.always': 'Cada vez que entra',
+	'greeting.delay': 'Esperar antes de escribir',
+	'greeting.seconds': '{count} segundos',
+	'greeting.delay_help':
+		'Quien entra tarda un poco en ver el mapa: si el mensaje sale antes, puede perdérselo. Si se le corta la conexión y vuelve enseguida, no se repite.',
+	'greeting.try': 'Probar en el chat',
+	'greeting.tried': 'Enviado al chat',
+	'greeting.all': 'Copiar a los demás mapas',
+	'greeting.all_text': 'Sustituye la bienvenida de {names}.',
+	'greeting.too_many': 'Como mucho {count} líneas.',
+	'greeting.too_long': 'Cada línea puede tener {count} letras como mucho.',
+	'error.bad_welcome': 'Son como mucho 8 líneas de 200 letras cada una.',
+	'error.empty_welcome': 'Escribe algo que decir, o apágalo.',
+	'audit.server.welcome': 'cambió la bienvenida'
 };

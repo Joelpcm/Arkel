@@ -515,3 +515,15 @@ export interface Creature {
 	tribe?: string;
 	owner?: string;
 }
+
+/** What the panel says when a player comes in. */
+export interface Greeting {
+	enabled: boolean;
+	/** A message in each line, for those who come for the first time. */
+	new: string[];
+	known: string[];
+	/** At most once a day for each player. */
+	daily: boolean;
+	/** Seconds since they come in. */
+	delay: number;
+}

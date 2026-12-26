@@ -15,7 +15,7 @@ use crate::{
     ops::{self, Operation, Progress},
     players,
     rcon::{self, Player},
-    tasks, versions,
+    tasks, versions, welcome,
 };
 use rusqlite::{OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
@@ -475,6 +475,7 @@ pub fn copy(app: &App, id: &str, new: Copy) -> Result<Server> {
     if new.tasks {
         tasks::copy(app, id, &server.id)?;
         events::copy(app, id, &server.id)?;
+        welcome::copy(app, id, &server.id)?;
     }
     if new.world {
         let (owned, to) = (app.clone(), server.clone());

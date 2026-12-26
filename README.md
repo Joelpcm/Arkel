@@ -20,7 +20,7 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Historial de la configuración**, con vuelta atrás, y **plantillas** para llevar tu botín, tus niveles o tus criaturas a otro servidor.
 - **Página para tus amigos**: un enlace, sin cuenta, con el mapa, quién juega y el próximo reinicio.
 - **Jugadores**: historial, tiempo jugado, vetos, lista blanca y administradores.
-- **Chat del juego**: lee lo que escriben los jugadores y contéstales desde la web.
+- **Chat del juego**: lee lo que escriben los jugadores y contéstales desde la web. **Bienvenida y normas** automáticas a quien entra.
 - **Consola en vivo** y órdenes habituales a un clic.
 - **Apagado seguro**: no para un mapa hasta que el juego confirma que ha guardado.
 - **Copias** a mano, programadas y antes de cada cambio delicado, con restauración en un clic, entera o de un solo jugador o tribu. Importa partidas de otro servidor o de un jugador.
