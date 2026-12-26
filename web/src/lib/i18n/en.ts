@@ -1494,7 +1494,7 @@ export const en: Record<keyof typeof es, string> = {
 	'version.title': 'Arkel version',
 	'version.nav': 'What is new in Arkel',
 	'version.now': 'You have {version}.',
-	'version.new': 'There is a new version: {version}',
+	'version.new': 'New version: {version}',
 	'version.nav_new': 'New version: {version}',
 	'version.latest': 'It is the latest one. Checked {ago}.',
 	'version.unwatched':

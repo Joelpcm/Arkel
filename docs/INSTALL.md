@@ -98,6 +98,8 @@ cd Arkel && git pull && ./install.sh
 
 Los mapas siguen en marcha mientras se actualiza el panel.
 
+El instalador deja un temporizador (`arkel-news.timer`) que una vez al día hace `git fetch` en esa carpeta, con tu acceso, y le pasa al panel la lista de novedades. No cambia el código ni instala nada: solo avisa. Si mueves o borras la carpeta deja de avisar; vuelve a ejecutar el instalador desde la nueva.
+
 ## Copia del propio panel
 
 Las copias de cada mundo se hacen desde la web. Para guardar el panel entero (usuarios, tareas, ajustes), páralo y copia su carpeta sin el juego, que se vuelve a descargar:

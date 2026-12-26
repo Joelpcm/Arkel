@@ -1497,7 +1497,7 @@ export const es = {
 	'version.title': 'Versión de Arkel',
 	'version.nav': 'Novedades de Arkel',
 	'version.now': 'Tienes la {version}.',
-	'version.new': 'Hay una versión nueva: {version}',
+	'version.new': 'Versión nueva: {version}',
 	'version.nav_new': 'Versión nueva: {version}',
 	'version.latest': 'Es la última. Comprobado {ago}.',
 	'version.unwatched':

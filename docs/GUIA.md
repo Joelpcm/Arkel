@@ -140,6 +140,10 @@ Pulsa *Disco libre* en el panel para ver qué ocupa cada servidor: su partida, s
 
 Con el disco lleno las copias fallan y el juego no puede guardar. El panel no cierra un mapa que no ha podido guardar: haz sitio y vuelve a intentarlo.
 
+## Versiones nuevas de Arkel
+
+Cuando hay una versión nueva, sale abajo en el menú, encima de tu usuario. Al pulsarla ves qué trae y las órdenes para ponerla. El panel no se actualiza solo. Para volver a ver las novedades de la tuya, pulsa el número de versión.
+
 ## Problemas frecuentes
 
 **He olvidado la contraseña.** En la máquina, con el usuario del panel: `podman exec arkel arkel reset-password TU_USUARIO`. Muestra una nueva.
