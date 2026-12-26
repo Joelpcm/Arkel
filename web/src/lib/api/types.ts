@@ -160,3 +160,47 @@ export interface Cluster {
 	name: string;
 	created_at: number;
 }
+
+export interface Assignment {
+	role: string;
+	/** Null for the whole panel. */
+	server: string | null;
+}
+
+export interface Account {
+	id: string;
+	username: string;
+	active: boolean;
+	created_at: number;
+	last_login_at: number | null;
+	roles: Assignment[];
+}
+
+export interface Role {
+	id: string;
+	name: string;
+	builtin: boolean;
+	permissions: string[];
+}
+
+export interface Permission {
+	name: string;
+	/** Whether it can be given for one server only. */
+	per_server: boolean;
+}
+
+export interface AuditEntry {
+	id: number;
+	at: number;
+	username: string;
+	action: string;
+	server: string | null;
+	detail: string;
+}
+
+export interface Session {
+	id: string;
+	created_at: number;
+	client: string;
+	current: boolean;
+}

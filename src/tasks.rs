@@ -6,7 +6,7 @@ use crate::{
     crypto,
     db::now,
     error::{Error, Result},
-    servers,
+    servers, users,
 };
 use chrono::{DateTime, Utc};
 use croner::Cron;
@@ -227,6 +227,9 @@ pub async fn run_task(app: &App, task: &Task) {
 
 pub async fn run(app: App) {
     backup::clean_partial(&app);
+    if let Err(error) = users::trim_audit_log(&app, now()) {
+        tracing::error!("audit log: {error}");
+    }
     // A restart with a long warning must not hold the other tasks.
     let active = Arc::new(Mutex::new(HashSet::new()));
     loop {

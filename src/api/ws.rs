@@ -58,7 +58,8 @@ async fn snapshot(app: &App, user: &User) -> Result<Value> {
     operations.retain(|operation| visible(user, operation.server.as_deref()));
     let game = game::status(app).await?;
     let clusters = clusters::list(app)?;
-    let data = json!({ "servers": servers, "operations": operations, "game": game, "clusters": clusters });
+    let data =
+        json!({ "servers": servers, "operations": operations, "game": game, "clusters": clusters, "user": user });
     Ok(json!({ "type": "snapshot", "data": data }))
 }
 

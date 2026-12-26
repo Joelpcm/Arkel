@@ -1,3 +1,4 @@
+import { signedIn, type User } from '$lib/auth.svelte';
 import { toast } from 'svelte-sonner';
 import { api } from '$lib/api/client';
 import type { Catalog, Cluster, Game, Line, Operation, Server } from '$lib/api/types';
@@ -23,7 +24,10 @@ export const consoleLines = $state<{ server: string | null; lines: Line[] }>({
 });
 
 type Message =
-	| { type: 'snapshot'; data: Pick<typeof live, 'servers' | 'operations' | 'game' | 'clusters'> }
+	| {
+			type: 'snapshot';
+			data: Pick<typeof live, 'servers' | 'operations' | 'game' | 'clusters'> & { user: User };
+	  }
 	| { type: 'server'; data: Server }
 	| { type: 'removed'; data: string }
 	| { type: 'operation'; data: Operation }
@@ -69,9 +73,13 @@ function flush() {
 
 function receive(message: Message) {
 	switch (message.type) {
-		case 'snapshot':
-			Object.assign(live, message.data, { ready: true });
+		case 'snapshot': {
+			// Permissions may have changed.
+			const { user, ...data } = message.data;
+			signedIn(user);
+			Object.assign(live, data, { ready: true });
 			break;
+		}
 		case 'server':
 			put(live.servers, message.data);
 			break;
