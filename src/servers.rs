@@ -258,7 +258,10 @@ pub fn write_files(app: &App, id: &str, content: &Files) -> Result<()> {
 
 /// Values the panel needs, whatever the files say.
 fn enforce(config: &Config, content: &mut Files) {
-    let user = &mut content.user;
+    enforce_ini(config, &mut content.user);
+}
+
+fn enforce_ini(config: &Config, user: &mut Ini) {
     user.set("SessionSettings", "SessionName", &config.name);
     user.set(SETTINGS, "RCONEnabled", "True");
     user.set(SETTINGS, "RCONPort", &config.rcon_port.to_string());
@@ -341,6 +344,82 @@ pub fn change(app: &App, id: &str, change: Change) -> Result<Server> {
     write_files(app, id, &content)?;
     announce(app, &server);
     Ok(server)
+}
+
+/// Keys whose value is never shown with the rest of the file.
+const SECRETS: [&str; 3] = ["ServerAdminPassword", "ServerPassword", "SpectatorPassword"];
+const HIDDEN: &str = "********";
+const MAX_FILE: usize = 1 << 20;
+
+#[derive(Serialize)]
+pub struct FileText {
+    pub content: String,
+    /// Sent back when saving, to notice changes made by somebody else.
+    pub revision: String,
+}
+
+fn hide_secrets(ini: &Ini) -> Ini {
+    let mut ini = ini.clone();
+    for key in SECRETS {
+        if ini.get(SETTINGS, key).is_some_and(|value| !value.is_empty()) {
+            ini.mask(SETTINGS, key, HIDDEN);
+        }
+    }
+    ini
+}
+
+pub fn read_file(app: &App, id: &str, file: IniFile) -> Result<FileText> {
+    let text = read_files(app, id)?.get(file).render();
+    Ok(FileText { content: hide_secrets(&Ini::parse(&text)).render(), revision: crypto::sha256_hex(&text) })
+}
+
+/// The file the game is using, with everything it added.
+pub fn read_live_file(app: &App, id: &str, file: IniFile) -> Result<FileText> {
+    let saved = app.config.data_dir.join(folder(id)).join("saved");
+    let path = files::no_links(&saved, &Path::new("Config/WindowsServer").join(file.name()))?;
+    let raw = std::fs::read(path).map_err(|_| Error::not_found("File"))?;
+    let text = ini::decode(&raw).unwrap_or_default();
+    Ok(FileText { content: hide_secrets(&Ini::parse(&text)).render(), revision: String::new() })
+}
+
+pub fn write_file(app: &App, id: &str, file: IniFile, content: &str, revision: &str) -> Result<()> {
+    let mut server = get(app, id)?;
+    if content.len() > MAX_FILE || content.contains('\0') {
+        return Err(Error::invalid("bad_file", "The file is too big or is not text"));
+    }
+    let mut current = read_files(app, id)?;
+    if crypto::sha256_hex(current.get(file).render()) != revision {
+        return Err(Error::conflict("changed", "Somebody else changed the file meanwhile"));
+    }
+    let mut new = Ini::parse(content);
+    if file == IniFile::User {
+        for key in SECRETS {
+            if new.get(SETTINGS, key) == Some(HIDDEN) {
+                new.put(SETTINGS, key, current.user.get(SETTINGS, key));
+            }
+        }
+        check_password(new.get(SETTINGS, "ServerAdminPassword").unwrap_or_default(), 8)?;
+        if let Some(name) = new.get("SessionSettings", "SessionName") {
+            server.config.name = name.to_owned();
+            server.config.check()?;
+        }
+        enforce_ini(&server.config, &mut new);
+    }
+    *current.get_mut(file) = new;
+    write_files(app, id, &current)?;
+    save(app, &server)?;
+    announce(app, &server);
+    Ok(())
+}
+
+/// Change known settings, leaving the rest of the files as they are.
+pub fn change_settings(app: &App, id: &str, changes: &BTreeMap<String, Option<String>>) -> Result<()> {
+    let server = get(app, id)?;
+    let mut content = read_files(app, id)?;
+    content.apply(changes)?;
+    write_files(app, id, &content)?;
+    announce(app, &server);
+    Ok(())
 }
 
 #[derive(Serialize)]

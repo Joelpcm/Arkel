@@ -10,7 +10,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 1. Base | Terminada |
 | 2. Un mapa | Terminada |
 | 3. Consola | Terminada |
-| 4. Configuración | En curso |
+| 4. Configuración | Terminada |
+| 5. Copias | En curso |
 
 ## Sin verificar
 
@@ -46,6 +47,13 @@ Probado con ASA real desde el panel: crear, arrancar (100 s), reiniciar con guar
 - ASA solo entiende ASCII por RCON (comprobado: «ñ» llega como dos caracteres raros). El panel quita tildes y eñes al enviar.
 - ASA no avisa de las órdenes que no existen: responde como si no hubiera respuesta.
 - Las 14 órdenes que ofrece la consola están probadas con ASA real.
+
+## Decisiones de la fase 4
+
+- El editor de texto muestra las contraseñas como `********`; si no se tocan, se conservan.
+- Guardar un INI exige la versión que se leyó: si alguien lo cambió antes, avisa en vez de pisarlo.
+- Cambiar `SessionName` en el archivo cambia también el nombre en el panel.
+- El archivo que usa el juego (con sus ~300 valores por defecto) se puede ver, pero no editar: el juego lo reescribe.
 
 ## Entorno de desarrollo (CT 800)
 

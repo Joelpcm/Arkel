@@ -76,7 +76,7 @@ export interface Line {
 export interface Setting {
 	key: string;
 	category: string;
-	kind: 'bool' | 'number';
+	kind: 'bool' | 'number' | 'text';
 	file: 'user' | 'game';
 	label: { es: string; en: string };
 	help?: { es: string; en: string };
@@ -86,4 +86,9 @@ export interface Setting {
 export interface Catalog {
 	maps: { id: string; name: string }[];
 	settings: Setting[];
+}
+
+export interface FileText {
+	content: string;
+	revision: string;
 }

@@ -54,7 +54,7 @@
 <svelte:head><title>Arkel</title></svelte:head>
 <ModeWatcher defaultMode="dark" />
 <Confirm />
-<Toaster position="bottom-center" expand richColors />
+<Toaster position="top-center" richColors />
 
 {#if phase === 'loading'}
 	<div class="flex min-h-screen items-center justify-center" aria-label={t('common.loading')}>
