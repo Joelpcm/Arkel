@@ -118,6 +118,17 @@ fn write(app: &App, server: &str, list: List, players: &[String]) -> Result<()> 
     files::own(app, &path)
 }
 
+/// Give a server the lists of another one.
+pub fn copy(app: &App, from: &str, to: &str) -> Result<()> {
+    for list in [List::Banned, List::Allowed, List::Admins] {
+        let players = read(app, from, list)?;
+        if !players.is_empty() {
+            write(app, to, list, &players)?;
+        }
+    }
+    Ok(())
+}
+
 /// Make sure the files exist before mounting them.
 pub fn prepare(app: &App, server: &str) -> Result<()> {
     for list in [List::Banned, List::Allowed] {

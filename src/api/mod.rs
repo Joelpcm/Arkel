@@ -11,6 +11,7 @@ mod panel;
 mod players;
 mod servers;
 mod settings;
+mod storage;
 mod users;
 mod web;
 mod ws;
@@ -37,6 +38,7 @@ pub fn router(app: App) -> Router {
         .merge(servers::routes())
         .merge(console::routes())
         .merge(settings::routes())
+        .merge(storage::routes())
         .merge(backups::routes())
         .merge(clusters::routes())
         .merge(events::routes())

@@ -21,7 +21,31 @@ Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`
 - Las automáticas viejas se borran al pasar del límite (en *Configuración → Servidor*). Las que haces tú, no.
 - **Restaurar** cierra el mapa, hace antes una copia de lo que hay y lo vuelve a arrancar.
 - **Importar** acepta un `.zip` con la partida o el `.ark` suelto. En un jugador, está en `ShooterGame/Saved/SavedArksLocal` de la carpeta del juego.
-- Están en la misma máquina que el juego. Descarga alguna de vez en cuando.
+- Están en la misma máquina que el juego. Para tenerlas también fuera, sigue el apartado siguiente.
+
+### Copias en otro sitio
+
+En *Ajustes → Copias en otro sitio* puedes añadir uno o varios:
+
+- **Otro disco o un NAS** ya montado en la máquina: instala con `./install.sh --backups /ruta/de/la/carpeta`.
+- **Nextcloud** y otros con WebDAV: dirección, usuario y contraseña (mejor una «contraseña de aplicación»).
+- **Nube compatible con S3**: Backblaze B2, Cloudflare R2, Amazon S3, MinIO… Hay que crear antes el contenedor (*bucket*) y una clave que solo sirva para él. Cada copia puede pesar hasta 5 GB.
+
+Cada copia nueva se envía sola en un minuto. Borrar un servidor no borra lo que haya en otros sitios. Si una copia ya no está en la máquina, **Traer de vuelta** la recupera.
+
+### Copia del panel
+
+Cada día se guardan las cuentas, los ajustes y las listas. Para que salga de la máquina hay que poner una **contraseña de recuperación** en *Ajustes → Copia del panel*: va cifrada con ella. **Apúntala fuera de la máquina**: sin ella la copia no sirve.
+
+Para recuperarlo todo en una máquina nueva: instala Arkel, baja el archivo `.arkel` más reciente de `arkel/panel/` y
+
+```bash
+systemctl --user stop arkel
+podman run --rm -it -v ~/arkel-data:/data -v ./ARCHIVO.arkel:/copia:ro localhost/arkel restore-panel /copia
+systemctl --user start arkel
+```
+
+Después instala el juego y, en cada servidor, trae de vuelta y restaura su última copia.
 
 ## Actualizaciones
 
@@ -38,6 +62,8 @@ Todos los mapas comparten la instalación, así que actualizar los cierra todos 
 ## Clústeres
 
 Un clúster une mapas para llevar personajes, objetos y dinos de uno a otro desde un obelisco. Para viajar tienen que estar encendidos los dos, y cada uno usa su memoria. Lo que un jugador ha subido y no ha recogido no entra en las copias.
+
+**Igualar ajustes** pone en todos los mapas los de uno. Para añadir un mapa a un clúster, lo más rápido es **Duplicar servidor** (menú ⋮) y elegir otro mapa.
 
 ## Jugadores
 

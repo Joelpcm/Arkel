@@ -30,6 +30,8 @@ pub struct Inner {
     /// Only one question to Steam at a time.
     pub checking: tokio::sync::Mutex<()>,
     pub backing_up: tokio::sync::Mutex<()>,
+    /// Wakes up the sending of copies to other places.
+    pub copying: tokio::sync::Notify,
     pub notices: notify::Queue,
 }
 
@@ -53,6 +55,7 @@ pub fn build(config: Config, engine: Arc<dyn Engine>) -> Result<App> {
         game_lock: Arc::default(),
         checking: Default::default(),
         backing_up: Default::default(),
+        copying: Default::default(),
         notices: Default::default(),
     }))
 }

@@ -15,6 +15,7 @@ use crate::{
     ops::{self, Operation, Progress},
     players,
     rcon::{self, Player},
+    tasks,
 };
 use rusqlite::{OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
@@ -360,13 +361,23 @@ pub fn create(app: &App, new: New) -> Result<Server> {
     content.apply(&new.settings)?;
     enforce(&config, &mut content);
 
-    let server = Server { id: crypto::new_id(), config, desired: false, created_at: now() };
-    let base = folder(&server.id);
-    std::fs::create_dir_all(app.config.data_dir.join(&base).join("config"))?;
-    write_files(app, &server.id, &content)?;
+    register(app, config, &content)
+}
+
+/// Folders the game writes in. They may be missing after bringing the panel
+/// back from a copy.
+fn make_folders(app: &App, id: &str) -> Result<()> {
     for name in ["saved", "saved/Config", "saved/Config/WindowsServer", "saved/clusters", "mods"] {
-        files::shared_dir(app, base.join(name))?;
+        files::shared_dir(app, folder(id).join(name))?;
     }
+    Ok(())
+}
+
+fn register(app: &App, config: Config, content: &Files) -> Result<Server> {
+    let server = Server { id: crypto::new_id(), config, desired: false, created_at: now() };
+    std::fs::create_dir_all(app.config.data_dir.join(folder(&server.id)).join("config"))?;
+    write_files(app, &server.id, content)?;
+    make_folders(app, &server.id)?;
     let json = serde_json::to_string(&server.config)?;
     app.db.with(|c| {
         c.execute(
@@ -375,6 +386,82 @@ pub fn create(app: &App, new: New) -> Result<Server> {
         )
     })?;
     announce(app, &server);
+    Ok(server)
+}
+
+/// Give a server the settings of another one, except passwords, name and port.
+pub fn copy_settings(app: &App, from: &str, to: &str) -> Result<()> {
+    let target = get(app, to)?;
+    let Files { user, game } = read_files(app, from)?;
+    backup::apply_settings(app, &target, Some(user), Some(game))?;
+    announce(app, &target);
+    Ok(())
+}
+
+#[derive(Deserialize)]
+pub struct Copy {
+    pub name: String,
+    /// Another map; without it, the same one.
+    pub map: Option<String>,
+    pub map_mod: Option<u64>,
+    /// Bring the world too, with its characters and tribes.
+    #[serde(default)]
+    pub world: bool,
+    /// Banned, allowed and admin players.
+    #[serde(default)]
+    pub lists: bool,
+    /// Tasks and events.
+    #[serde(default)]
+    pub tasks: bool,
+}
+
+/// Make a server like another one. The world arrives in an operation of the
+/// new server.
+pub fn copy(app: &App, id: &str, new: Copy) -> Result<Server> {
+    let source = get(app, id)?;
+    let mut used = used_ports(&list(app)?, "");
+    let game_port = free_port(&used, FIRST_GAME_PORT);
+    used.insert(game_port);
+    let mut config = Config {
+        name: new.name.trim().to_owned(),
+        game_port,
+        rcon_port: free_port(&used, FIRST_RCON_PORT),
+        ..source.config.clone()
+    };
+    if let Some(map) = new.map {
+        config.map = map_name(map, new.map_mod);
+        config.map_mod = new.map_mod;
+    }
+    if new.world {
+        if config.map != source.config.map {
+            return Err(Error::invalid("other_map", "The world only fits in the same map"));
+        }
+        // Players would find themselves twice in the same cluster.
+        config.cluster = None;
+    }
+    if !new.lists {
+        config.extra_args.retain(|arg| !arg.eq_ignore_ascii_case("-exclusivejoin"));
+    }
+    config.check()?;
+    if new.world && app.ops.busy(Some(id)) {
+        return Err(Error::conflict("busy", "Another operation is running, wait for it to end"));
+    }
+    let mut content = read_files(app, id)?;
+    enforce(&config, &mut content);
+    let server = register(app, config, &content)?;
+    if new.lists {
+        players::copy(app, id, &server.id)?;
+    }
+    if new.tasks {
+        tasks::copy(app, id, &server.id)?;
+        events::copy(app, id, &server.id)?;
+    }
+    if new.world {
+        let (owned, to) = (app.clone(), server.clone());
+        ops::start(app, "clone", Some(&server.id), |progress| async move {
+            backup::copy_world_to(&owned, &source, &to, &progress).await
+        })?;
+    }
     Ok(server)
 }
 
@@ -694,6 +781,10 @@ async fn launch(app: &App, id: &str, progress: &Progress) -> Result<()> {
     progress.step("launch");
     // Read after the wait: it may have been edited meanwhile.
     let server = get(app, id)?;
+    make_folders(app, id)?;
+    if let Some(cluster) = &server.config.cluster {
+        files::shared_dir(app, clusters::folder(cluster))?;
+    }
     install_config(app, &server)?;
     players::prepare(app, id)?;
     app.live.with(id, |live| {

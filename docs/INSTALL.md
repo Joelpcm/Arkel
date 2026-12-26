@@ -43,6 +43,7 @@ El instalador nunca usa `sudo`. Comprueba lo que falta y dice qué ejecutar, con
 | --- | --- |
 | `--port 9000` | Otro puerto para el panel (8080) |
 | `--data /mnt/ark` | Otra carpeta para juego, mundos y copias (`~/arkel-data`) |
+| `--backups /mnt/nas` | Otro disco o NAS ya montado, para guardar copias también ahí |
 | `--host-network` | Sin red privada, si no puedes tener `/dev/net/tun` |
 | `--behind-proxy` | El panel está detrás de un proxy con HTTPS (`--no-proxy` lo deshace) |
 | `--uninstall` | Quita el panel; los datos se quedan |

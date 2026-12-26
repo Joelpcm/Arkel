@@ -9,6 +9,7 @@
 	import Pick from '$lib/components/pick.svelte';
 	import SaveBar from '$lib/components/save-bar.svelte';
 	import Section from '$lib/components/section.svelte';
+	import Storage from '$lib/components/storage/storage.svelte';
 	import ToggleRow from '$lib/components/toggle-row.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -130,6 +131,7 @@
 					/>
 				</div>
 			</Section>
+			<Storage />
 			<Section icon={Puzzle} title={t('curseforge.title')} text={t('curseforge.text')}>
 				<Field id="curseforge" label={t('curseforge.key')} help={t('curseforge.key_help')}>
 					<Input

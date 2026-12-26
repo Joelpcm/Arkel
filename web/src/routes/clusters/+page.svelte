@@ -1,9 +1,23 @@
 <script lang="ts">
-	import { Network, Pencil, Play, Plus, RotateCw, Square, Trash2 } from '@lucide/svelte';
+	import {
+		Archive,
+		CopyCheck,
+		MessageSquare,
+		Network,
+		Pencil,
+		Play,
+		Plus,
+		RotateCw,
+		Square,
+		Trash2
+	} from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 	import { api } from '$lib/api/client';
 	import type { Cluster, Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
 	import ClusterDialog from '$lib/components/cluster/cluster-dialog.svelte';
+	import MessageDialog from '$lib/components/cluster/message-dialog.svelte';
+	import SameSettings from '$lib/components/cluster/same-settings.svelte';
 	import TransferRules from '$lib/components/cluster/transfer-rules.svelte';
 	import Empty from '$lib/components/empty.svelte';
 	import Page from '$lib/components/page.svelte';
@@ -24,6 +38,9 @@
 	let sizes = $state<Record<string, number>>({});
 	let editing = $state<{ cluster: Cluster | null } | null>(null);
 	let asking = $state<{ cluster: Cluster; action: 'stop' | 'restart' } | null>(null);
+
+	let telling = $state<Cluster | null>(null);
+	let copying = $state<Cluster | null>(null);
 
 	const members = (cluster: Cluster) =>
 		live.servers.filter((server) => server.cluster === cluster.id);
@@ -65,6 +82,24 @@
 			if (!yes) return;
 		}
 		await send(cluster, 'start');
+	}
+
+	const open = (cluster: Cluster) =>
+		members(cluster).filter(
+			(server) => server.phase === 'running' && can('console.command', server.id)
+		);
+	const savable = (cluster: Cluster) =>
+		members(cluster).filter((server) => can('backups.create', server.id) && !running(server.id));
+	const editable = (cluster: Cluster) =>
+		members(cluster).filter((server) => can('config.edit', server.id));
+
+	/** The same request to several servers. */
+	async function each(servers: Server[], path: string, body: unknown, done: string) {
+		let fine = true;
+		for (const server of servers) {
+			fine = (await attempt(() => api.post(`/servers/${server.id}/${path}`, body))) && fine;
+		}
+		if (fine) toast.success(done);
 	}
 
 	async function remove(cluster: Cluster) {
@@ -157,6 +192,31 @@
 						>
 							<Square />{t('clusters.stop_all')}
 						</Button>
+						<Button
+							size="sm"
+							variant="outline"
+							disabled={open(cluster).length === 0}
+							onclick={() => (telling = cluster)}
+						>
+							<MessageSquare />{t('clusters.message')}
+						</Button>
+						<Button
+							size="sm"
+							variant="outline"
+							disabled={savable(cluster).length === 0}
+							onclick={() =>
+								each(savable(cluster), 'backups', { note: cluster.name }, t('clusters.backing_up'))}
+						>
+							<Archive />{t('clusters.backup_all')}
+						</Button>
+						<Button
+							size="sm"
+							variant="outline"
+							disabled={editable(cluster).length < 2}
+							onclick={() => (copying = cluster)}
+						>
+							<CopyCheck />{t('clusters.same')}
+						</Button>
 					</div>
 					<p class="text-xs text-muted-foreground" title={t('clusters.waiting_help')}>
 						{t('clusters.waiting', { size: bytes(sizes[cluster.id] ?? 0) })}.
@@ -184,6 +244,15 @@
 </Page>
 
 {#if editing}<ClusterDialog cluster={editing.cluster} onclose={() => (editing = null)} />{/if}
+{#if telling}
+	{@const servers = open(telling)}
+	<MessageDialog
+		onclose={() => (telling = null)}
+		onsend={(text) =>
+			each(servers, 'command', { command: `ServerChat ${text}` }, t('clusters.message_sent'))}
+	/>
+{/if}
+{#if copying}<SameSettings servers={editable(copying)} onclose={() => (copying = null)} />{/if}
 {#if asking}
 	{@const { cluster, action } = asking}
 	<WarnDialog

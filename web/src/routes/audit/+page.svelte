@@ -21,6 +21,8 @@
 		'mods',
 		'player',
 		'backup',
+		'place',
+		'panel',
 		'task',
 		'event',
 		'cluster',

@@ -4,7 +4,8 @@ use super::{Body, Shared, servers::authorize};
 use crate::{
     app::App,
     auth::{User, audit},
-    backup::{self, Backup, Import, Reason, Upload},
+    backup::{self, Import, Reason, Upload},
+    copies::{self, Entry},
     crypto,
     error::{Error, Result},
     game, ops,
@@ -37,9 +38,9 @@ pub fn routes() -> Router<App> {
 
 type Accepted = Result<(StatusCode, Json<ops::Operation>)>;
 
-async fn list(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Vec<Backup>>> {
+async fn list(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Vec<Entry>>> {
     authorize(&app, &user, "backups.view", &id)?;
-    Ok(Json(backup::list(&app, &id)?))
+    Ok(Json(copies::list(&app, &id)?))
 }
 
 #[derive(Deserialize)]
@@ -87,7 +88,11 @@ async fn remove(app: Shared, user: User, Path((id, backup)): Path<(String, Strin
     if app.ops.busy(Some(&id)) {
         return Err(Error::conflict("busy", "Another operation is running, wait for it to end"));
     }
-    backup::delete(&app, &id, &backup)?;
+    // First the one here; what is elsewhere goes when there is nothing else.
+    match backup::delete(&app, &id, &backup) {
+        Err(error) if error.code == "not_found" => copies::delete(&app, &id, &backup).await?,
+        result => result?,
+    }
     audit(&app.db, Some(&user), "backup.delete", Some(&id), &backup);
     Ok(StatusCode::NO_CONTENT)
 }

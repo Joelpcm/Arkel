@@ -168,6 +168,14 @@ pub fn update(app: &App, server: &str, id: &str, new: NewTask) -> Result<Task> {
     get(app, server, id)
 }
 
+/// Give a server the tasks of another one.
+pub fn copy(app: &App, from: &str, to: &str) -> Result<()> {
+    for Task { action, schedule, timezone, enabled, .. } in list(app, from)? {
+        create(app, to, NewTask { action, schedule, timezone, enabled })?;
+    }
+    Ok(())
+}
+
 pub fn delete(app: &App, server: &str, id: &str) -> Result<()> {
     get(app, server, id)?;
     app.db.with(|c| c.execute("DELETE FROM tasks WHERE id = ?1", [id]))?;

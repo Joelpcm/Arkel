@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { Archive, Download, FolderInput, History, Trash2 } from '@lucide/svelte';
+	import {
+		Archive,
+		Cloud,
+		CloudDownload,
+		Download,
+		FolderInput,
+		History,
+		Trash2
+	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { api } from '$lib/api/client';
 	import type { Backup, Server } from '$lib/api/types';
@@ -48,7 +56,11 @@
 	async function remove(backup: Backup) {
 		const yes = await confirm({
 			title: t('backups.delete_title', { date: date(backup.created_at) }),
-			text: t('backups.delete_text'),
+			text: !backup.here
+				? t('backups.delete_there', { places: backup.places.join(', ') })
+				: backup.places.length
+					? t('backups.delete_here', { places: backup.places.join(', ') })
+					: t('backups.delete_text'),
 			action: t('backups.delete'),
 			danger: true
 		});
@@ -107,7 +119,7 @@
 			title={t('server.backups')}
 			text={t('backups.total', {
 				count: list.length,
-				size: bytes(list.reduce((sum, backup) => sum + backup.size, 0))
+				size: bytes(list.reduce((sum, backup) => sum + (backup.here ? backup.size : 0), 0))
 			})}
 		>
 			<ul class="divide-y">
@@ -119,13 +131,33 @@
 								<Badge variant={backup.reason === 'manual' ? 'secondary' : 'outline'}>
 									{t(`backups.reason.${backup.reason}`)}
 								</Badge>
+								{#each backup.places as place, index (index)}
+									<Badge variant="outline"><Cloud />{place}</Badge>
+								{/each}
+								{#if !backup.here}
+									<Badge
+										variant="outline"
+										class="border-amber-500/40 text-amber-600 dark:text-amber-500"
+									>
+										{t('backups.not_here')}
+									</Badge>
+								{/if}
 							</p>
 							<p class="text-sm break-words text-muted-foreground">
 								{[mapName(backup.map), bytes(backup.size), backup.note].filter(Boolean).join(' · ')}
 							</p>
 						</div>
 						<div class="flex gap-1">
-							{#if can('backups.restore', server.id)}
+							{#if can('backups.restore', server.id) && !backup.here}
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={busy || backup.places.length === 0}
+									onclick={() => attempt(() => api.post(`${path}/${backup.id}/fetch`))}
+								>
+									<CloudDownload />{t('backups.fetch')}
+								</Button>
+							{:else if can('backups.restore', server.id)}
 								<Button
 									variant="outline"
 									size="sm"
@@ -138,7 +170,7 @@
 									<History />{t('backups.restore')}
 								</Button>
 							{/if}
-							{#if can('backups.download', server.id)}
+							{#if can('backups.download', server.id) && backup.here}
 								<a
 									class={buttonVariants({ variant: 'ghost', size: 'icon' })}
 									href={`/api/v1${path}/${backup.id}`}

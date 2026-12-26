@@ -20,8 +20,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 11. Extra | Terminada |
 | 12. Jugadores | Terminada |
 | 13. Interfaz | Terminada |
-| 14. Clonar, clústeres y copias externas | En curso |
-| 15. Verificación en dos pasos y restaurar un jugador | Pendiente |
+| 14. Clonar, clústeres y copias externas | Terminada |
+| 15. Verificación en dos pasos y restaurar un jugador | En curso |
 
 ## Sin verificar
 
@@ -37,6 +37,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Actualizar un mod real a una versión nueva y un mapa de mod real (probados con el juego simulado).
 - El anuncio de un evento en el chat con jugadores reales (pasa la prueba automática).
 - Que un jugador real vetado sea rechazado (con ASA real se comprobó que el veto queda guardado).
+- Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
 
 ## Dudas para el usuario
 
@@ -160,6 +161,17 @@ Probado con ASA real: vetar, lista blanca y administradores con el mapa parado y
 - Consumo: una fila por minuto con el mapa en marcha, 30 días, en la base de datos (unas 43 000 filas por servidor).
 - Un ajuste cuenta como cambiado si su valor no es el del juego, aunque esté escrito en el archivo.
 - Las ayudas salen de lo que se sabe de cada ajuste; no se ha probado el efecto de los 184 dentro del juego. Tres etiquetas que decían otra cosa están corregidas (balsas y plataformas, daño en cuevas, caída sin daño).
+
+## Decisiones de la fase 14
+
+- La carpeta de otro disco solo la elige quien administra la máquina (`ARKEL_BACKUP_DIR`, `install.sh --backups`); la interfaz la activa, nunca escribe rutas. No se crea si no existe: un disco sin montar pasaría desapercibido.
+- Un sitio se prueba al guardarlo: escribe, lee y borra un archivo.
+- El límite de cada sitio solo cuenta las copias automáticas, igual que aquí. Un archivo de más de 5 GB no cabe en S3 (no hay envío por partes).
+- La copia del panel lleva la clave que descifra los secretos, así que solo sale cifrada con la contraseña de recuperación.
+- Duplicar con el mundo deja la copia fuera del clúster: en él los personajes estarían repetidos.
+- La firma de S3 es propia (unas pocas líneas con `hmac` y `sha2`) para no traer un SDK entero.
+
+Probado: envío, credenciales malas y contenedor inexistente contra S3 y WebDAV de `rclone`; panel recuperado en una carpeta vacía desde la nube, con sus cuentas, y una copia traída de vuelta. Con ASA real: duplicar con el mundo, que carga entero, y el historial de consumo.
 
 ## Entorno de desarrollo (CT 800)
 

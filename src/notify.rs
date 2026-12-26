@@ -188,6 +188,16 @@ pub fn operation(app: &App, operation: &Operation) {
     }
 }
 
+pub fn copy_failed(app: &App, place: &str) {
+    let place = plain(place);
+    send(
+        app,
+        Kind::Failed,
+        format!("⚠️ No se han podido enviar las copias a **{place}**. Lo volveré a intentar."),
+        format!("⚠️ Could not send the backups to **{place}**. I will try again."),
+    );
+}
+
 pub fn event(app: &App, server: &str, event: &str, on: bool) {
     let (name, event) = (name(app, server), plain(event));
     let (es, en) = if on { ("Empieza", "is starting") } else { ("Termina", "is ending") };

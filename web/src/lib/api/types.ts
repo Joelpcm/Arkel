@@ -126,6 +126,42 @@ export interface Backup {
 	map: string;
 	build: string | null;
 	note: string;
+	/** Whether the file is on this machine. */
+	here: boolean;
+	/** Names of the other places that have it. */
+	places: string[];
+}
+
+/** Secrets arrive empty; sent empty, they stay as they were. */
+export type PlaceConfig =
+	| { kind: 'folder' }
+	| {
+			kind: 's3';
+			endpoint: string;
+			region: string;
+			bucket: string;
+			access_key: string;
+			secret_key: string;
+	  }
+	| { kind: 'webdav'; url: string; username: string; password: string };
+
+export interface Place {
+	id: string;
+	name: string;
+	place: PlaceConfig;
+	enabled: boolean;
+	keep: number;
+	last_at: number | null;
+	last_error: string | null;
+	copies: number;
+	size: number;
+	pending: number;
+}
+
+export interface Storage {
+	places: Place[];
+	folder: { available: boolean; same_disk: boolean };
+	panel: { at: number | null; password: boolean };
 }
 
 export interface World {
