@@ -1,0 +1,300 @@
+<script lang="ts">
+	import { ArrowLeft, ArrowRight, Check, Plus, Shield, Swords, Trees } from '@lucide/svelte';
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { api } from '$lib/api/client';
+	import type { Catalog, Server } from '$lib/api/types';
+	import Field from '$lib/components/field.svelte';
+	import Page from '$lib/components/page.svelte';
+	import PageHeader from '$lib/components/page-header.svelte';
+	import Pick from '$lib/components/pick.svelte';
+	import SettingRow from '$lib/components/setting-row.svelte';
+	import SettingsList from '$lib/components/settings-list.svelte';
+	import ToggleRow from '$lib/components/toggle-row.svelte';
+	import { memoryOptions, playerOptions } from '$lib/components/server/choices';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import { Input } from '$lib/components/ui/input';
+	import { bytes } from '$lib/format';
+	import { t, type Key } from '$lib/i18n';
+	import { attempt, live, loadCatalog, mapName } from '$lib/live.svelte';
+	import { MAIN_MULTIPLIERS, presets, type Values } from '$lib/presets';
+
+	const STEPS = ['map', 'basics', 'style', 'advanced', 'review'] as const;
+	const NEEDED = 11 * 1024 ** 3;
+
+	let step = $state(0);
+	let catalog = $state<Catalog | null>(null);
+	let sending = $state(false);
+
+	let map = $state('TheIsland');
+	let name = $state('');
+	let joinPassword = $state('');
+	let adminPassword = $state('');
+	let players = $state('20');
+	let memory = $state('0');
+	let crossplay = $state(true);
+	let autoStart = $state(true);
+	let autoRestart = $state(true);
+	let startNow = $state(true);
+	let preset = $state('official');
+	let settings = $state<Values>({ ...presets.official, ServerPVE: 'True' });
+
+	let pve = $derived(settings.ServerPVE === 'True');
+	let main = $derived(
+		MAIN_MULTIPLIERS.map((key) => catalog?.settings.find((setting) => setting.key === key)).filter(
+			(setting) => setting !== undefined
+		)
+	);
+	let changed = $derived(Object.values(settings).filter(Boolean).length);
+	let lowMemory = $derived(!!live.game && live.game.memory_free < NEEDED);
+
+	onMount(() => {
+		void attempt(async () => (catalog = await loadCatalog()));
+	});
+
+	function choosePreset(id: string) {
+		// What the previous preset set goes away; what the person set stays.
+		for (const [key, value] of Object.entries(presets[preset])) {
+			if (settings[key] === value) delete settings[key];
+		}
+		preset = id;
+		Object.assign(settings, presets[id]);
+	}
+
+	function next(event: SubmitEvent) {
+		event.preventDefault();
+		if (step < STEPS.length - 1) step++;
+		else void create();
+	}
+
+	async function create() {
+		sending = true;
+		await attempt(async () => {
+			const values = Object.fromEntries(Object.entries(settings).filter(([, value]) => value));
+			const server = await api.post<Server>('/servers', {
+				name,
+				map,
+				max_players: Number(players),
+				join_password: joinPassword,
+				admin_password: adminPassword,
+				memory_mb: Number(memory),
+				crossplay,
+				auto_start: autoStart,
+				auto_restart: autoRestart,
+				settings: values
+			});
+			if (startNow) await attempt(() => api.post(`/servers/${server.id}/start`));
+			await goto(`/servers/${server.id}`);
+		});
+		sending = false;
+	}
+</script>
+
+{#snippet choice(
+	selected: boolean,
+	choose: () => void,
+	title: string,
+	text: string,
+	Icon?: typeof Plus
+)}
+	<button
+		type="button"
+		onclick={choose}
+		aria-pressed={selected}
+		class="flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors {selected
+			? 'border-teal-500 bg-teal-500/10'
+			: 'hover:border-teal-500/40'}"
+	>
+		{#if Icon}<Icon class="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />{/if}
+		<span class="min-w-0">
+			<span class="block font-semibold">{title}</span>
+			{#if text}<span class="block text-xs text-muted-foreground">{text}</span>{/if}
+		</span>
+	</button>
+{/snippet}
+
+<Page>
+	<PageHeader icon={Plus} title={t('wizard.title')} subtitle={t('wizard.subtitle')} />
+
+	<ol class="flex flex-wrap gap-x-2 gap-y-3">
+		{#each STEPS as id, index (id)}
+			<li class="flex items-center gap-2">
+				<button
+					type="button"
+					class="flex items-center gap-2 text-sm disabled:cursor-default {index === step
+						? 'font-semibold'
+						: 'text-muted-foreground'}"
+					disabled={index >= step}
+					aria-current={index === step ? 'step' : undefined}
+					onclick={() => (step = index)}
+				>
+					<span
+						class="flex h-7 w-7 items-center justify-center rounded-full border text-xs {index <=
+						step
+							? 'border-teal-500 bg-teal-500/15 text-teal-700 dark:text-teal-300'
+							: ''}"
+					>
+						{#if index < step}<Check class="h-3.5 w-3.5" />{:else}{index + 1}{/if}
+					</span>
+					<span class={index === step ? '' : 'hidden sm:inline'}>{t(`wizard.${id}` as Key)}</span>
+				</button>
+				{#if index < STEPS.length - 1}<span class="h-px w-4 bg-border sm:w-8"></span>{/if}
+			</li>
+		{/each}
+	</ol>
+
+	<form onsubmit={next} class="max-w-5xl">
+		<Card.Root class="shadow-lg">
+			<Card.Content class="space-y-6">
+				{#if step === 0}
+					<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						{#each catalog?.maps ?? [] as item (item.id)}
+							{@render choice(map === item.id, () => (map = item.id), item.name, '', Trees)}
+						{/each}
+					</div>
+				{:else if step === 1}
+					<div class="grid gap-6 md:grid-cols-2">
+						<Field id="name" label={t('options.name')} help={t('options.name_help')}>
+							<Input
+								id="name"
+								bind:value={name}
+								required
+								maxlength={63}
+								placeholder={mapName(map)}
+							/>
+						</Field>
+						<Field id="players" label={t('options.max_players')}>
+							<Pick id="players" bind:value={players} options={playerOptions(Number(players))} />
+						</Field>
+						<Field
+							id="join"
+							label={t('options.join_password')}
+							help={t('options.join_password_help')}
+						>
+							<Input id="join" bind:value={joinPassword} maxlength={64} autocomplete="off" />
+						</Field>
+						<Field id="admin" label={t('options.admin_password')} help={t('wizard.admin_auto')}>
+							<Input
+								id="admin"
+								bind:value={adminPassword}
+								minlength={8}
+								maxlength={64}
+								autocomplete="off"
+							/>
+						</Field>
+					</div>
+					<ToggleRow
+						label={t('options.crossplay')}
+						help={t('options.crossplay_help')}
+						bind:checked={crossplay}
+					/>
+				{:else if step === 2}
+					<div class="grid gap-3 sm:grid-cols-2">
+						{@render choice(
+							pve,
+							() => (settings.ServerPVE = 'True'),
+							t('wizard.pve'),
+							t('wizard.pve_text'),
+							Shield
+						)}
+						{@render choice(
+							!pve,
+							() => (settings.ServerPVE = 'False'),
+							t('wizard.pvp'),
+							t('wizard.pvp_text'),
+							Swords
+						)}
+					</div>
+					<div class="space-y-3">
+						<h3 class="font-semibold">{t('wizard.preset')}</h3>
+						<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+							{#each Object.keys(presets) as id (id)}
+								{@render choice(
+									preset === id,
+									() => choosePreset(id),
+									t(`preset.${id}` as Key),
+									t(id.startsWith('x') ? 'preset.times_text' : (`preset.${id}_text` as Key))
+								)}
+							{/each}
+						</div>
+					</div>
+					<div>
+						<h3 class="font-semibold">{t('wizard.multipliers')}</h3>
+						<p class="text-sm text-muted-foreground">{t('wizard.multipliers_help')}</p>
+						<div class="mt-2 divide-y">
+							{#each main as setting (setting.key)}
+								<SettingRow
+									{setting}
+									value={settings[setting.key] ?? ''}
+									onchange={(value) => (settings[setting.key] = value)}
+								/>
+							{/each}
+						</div>
+					</div>
+				{:else if step === 3}
+					<p class="text-sm text-muted-foreground">{t('wizard.advanced_text')}</p>
+					<div class="grid gap-4 md:grid-cols-2">
+						<Field id="memory" label={t('options.memory')} help={t('options.memory_help')}>
+							<Pick id="memory" bind:value={memory} options={memoryOptions(Number(memory))} />
+						</Field>
+						<div class="space-y-3">
+							<ToggleRow
+								label={t('options.auto_start')}
+								help={t('options.auto_start_help')}
+								bind:checked={autoStart}
+							/>
+							<ToggleRow
+								label={t('options.auto_restart')}
+								help={t('options.auto_restart_help')}
+								bind:checked={autoRestart}
+							/>
+						</div>
+					</div>
+					<SettingsList
+						settings={catalog?.settings ?? []}
+						values={settings}
+						onchange={(key, value) => (settings[key] = value)}
+					/>
+				{:else}
+					<dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+						{#each [[t('options.name'), name], [t('server.map'), mapName(map)], [t('options.max_players'), players], ['PvE / PvP', pve ? t('wizard.pve') : t('wizard.pvp')], [t('wizard.preset'), t(`preset.${preset}` as Key)], [t('wizard.settings_count'), changed ? String(changed) : t('wizard.none')], [t('options.join_password'), joinPassword || t('wizard.none')], [t('options.admin_password'), adminPassword || t('wizard.generated')], [t('options.memory'), memoryOptions(Number(memory)).find((option) => option.value === memory)?.label ?? ''], [t('server.port'), t('wizard.auto')]] as [label, value] (label)}
+							<div class="flex justify-between gap-4 border-b pb-2 text-sm">
+								<dt class="text-muted-foreground">{label}</dt>
+								<dd class="truncate font-medium">{value}</dd>
+							</div>
+						{/each}
+					</dl>
+					{#if live.game && !live.game.installed}
+						<p class="rounded-lg border border-teal-500/30 bg-teal-500/5 p-4 text-sm">
+							{t('wizard.will_download')}
+						</p>
+					{/if}
+					{#if lowMemory && live.game}
+						<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+							{t('wizard.low_memory', { free: bytes(live.game.memory_free) })}
+						</p>
+					{/if}
+					<ToggleRow label={t('wizard.start_now')} bind:checked={startNow} />
+				{/if}
+			</Card.Content>
+			<Card.Footer class="justify-between border-t pt-6">
+				<Button
+					type="button"
+					variant="ghost"
+					disabled={step === 0 || sending}
+					onclick={() => step--}
+				>
+					<ArrowLeft />{t('common.back')}
+				</Button>
+				<Button type="submit" disabled={sending || !catalog}>
+					{#if step < STEPS.length - 1}
+						{t('common.next')}<ArrowRight />
+					{:else}
+						<Check />{t('wizard.create')}
+					{/if}
+				</Button>
+			</Card.Footer>
+		</Card.Root>
+	</form>
+</Page>

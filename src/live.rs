@@ -1,0 +1,147 @@
+//! What is known right now about each server, and the events sent to browsers.
+
+use crate::{engine::Usage, game::Game, ops::Operation, rcon::Player, servers::View};
+use parking_lot::Mutex;
+use serde::Serialize;
+use std::{
+    collections::{HashMap, VecDeque},
+    sync::Arc,
+};
+use tokio::sync::{Notify, broadcast};
+
+/// Lines of console kept per server.
+pub const LOG_LINES: usize = 3000;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Phase {
+    #[default]
+    Stopped,
+    /// The process runs but players cannot join yet.
+    Starting,
+    Running,
+    Stopping,
+    Crashed,
+}
+
+/// Why a map that should be running is not.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Failure {
+    /// `out_of_memory`, `not_installed`, `ended`; translated by the interface.
+    pub reason: &'static str,
+    pub exit_code: i64,
+    pub at: i64,
+    /// When the panel will try again.
+    pub retry_at: Option<i64>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Line {
+    pub seq: u64,
+    pub text: String,
+}
+
+#[derive(Default)]
+pub struct Runtime {
+    pub phase: Phase,
+    /// Changes when the panel starts or stops the container, so that the
+    /// monitor discards what it saw just before.
+    pub epoch: u64,
+    pub started_at: i64,
+    pub ready_at: Option<i64>,
+    /// The log being read begins at the start of the container.
+    pub complete_log: bool,
+    pub following: bool,
+    pub version: Option<String>,
+    pub saved_at: Option<i64>,
+    pub players: Vec<Player>,
+    pub players_at: i64,
+    pub usage: Option<Usage>,
+    /// Configuration the running container was created with.
+    pub fingerprint: String,
+    pub failure: Option<Failure>,
+    /// Times of the latest crashes.
+    pub crashes: Vec<i64>,
+    /// Seen running since the panel started.
+    pub seen: bool,
+    pub log: VecDeque<Line>,
+    pub next_seq: u64,
+    /// Last view sent, to send only changes.
+    pub sent: String,
+}
+
+impl Runtime {
+    /// Forget what belonged to the previous run.
+    pub fn begin(&mut self, started_at: i64) {
+        self.started_at = started_at;
+        self.ready_at = None;
+        self.complete_log = false;
+        self.players.clear();
+        self.players_at = 0;
+        self.usage = None;
+        self.saved_at = None;
+    }
+
+    /// Stopped on purpose.
+    pub fn end(&mut self) {
+        self.epoch += 1;
+        self.phase = Phase::Stopped;
+        self.failure = None;
+    }
+
+    pub fn push_line(&mut self, text: String) -> Line {
+        let line = Line { seq: self.next_seq, text };
+        self.next_seq += 1;
+        self.log.push_back(line.clone());
+        if self.log.len() > LOG_LINES {
+            self.log.pop_front();
+        }
+        line
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(tag = "type", content = "data", rename_all = "lowercase")]
+pub enum Event {
+    Server(Box<View>),
+    Removed(String),
+    Operation(Operation),
+    Game(Game),
+    Log { server: String, line: Line },
+}
+
+pub struct Live {
+    servers: Mutex<HashMap<String, Runtime>>,
+    events: broadcast::Sender<Arc<Event>>,
+    wake: Notify,
+}
+
+impl Default for Live {
+    fn default() -> Self {
+        Self { servers: Mutex::default(), events: broadcast::channel(2048).0, wake: Notify::new() }
+    }
+}
+
+impl Live {
+    pub fn with<T>(&self, id: &str, run: impl FnOnce(&mut Runtime) -> T) -> T {
+        run(self.servers.lock().entry(id.to_owned()).or_default())
+    }
+    pub fn forget(&self, id: &str) {
+        self.servers.lock().remove(id);
+        self.send(Event::Removed(id.to_owned()));
+    }
+    pub fn send(&self, event: Event) {
+        // Fails only when no browser is connected.
+        let _ = self.events.send(Arc::new(event));
+    }
+    pub fn subscribe(&self) -> broadcast::Receiver<Arc<Event>> {
+        self.events.subscribe()
+    }
+    /// Look at the servers now instead of at the next turn.
+    pub fn wake(&self) {
+        self.wake.notify_one();
+    }
+    pub async fn woken(&self) {
+        self.wake.notified().await;
+    }
+}

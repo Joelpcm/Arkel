@@ -8,7 +8,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | --- | --- |
 | 0. Análisis y diseño | Terminada |
 | 1. Base | Terminada |
-| 2. Un mapa | En curso |
+| 2. Un mapa | Terminada |
+| 3. Consola | En curso |
 
 ## Sin verificar
 
@@ -27,9 +28,21 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - El editor de INI usará CodeMirror en vez de Monaco: pesa mucho menos dentro del binario.
 - La interfaz se construye antes que el binario (`npm run build` en `web/`).
 
+## Decisiones de la fase 2
+
+- Las contraseñas del servidor se ven solo con permiso de configuración, en una ruta aparte y con registro en la auditoría: el administrador necesita la suya para `enablecheats`.
+- El nombre del panel es el de la sesión: un solo nombre evita confusiones.
+- Puertos automáticos de dos en dos desde 7777 (juego) y 27020 (RCON).
+- Recuperación ante caídas adelantada desde la fase 6: 3 intentos en 10 minutos (10, 30 y 90 s) y se rinde.
+- Podman no da la muestra anterior de CPU; el panel la calcula entre dos lecturas.
+- El asistente y el formulario comparten catálogo (`src/catalog.json`, 182 ajustes en español e inglés).
+
+Probado con ASA real desde el panel: crear, arrancar (100 s), reiniciar con guardado verificado (30 s hasta volver a lanzar), parar a mitad de carga (64 s, código 0), nombre con eñe y tildes.
+
 ## Entorno de desarrollo (CT 800)
 
 - `target/` es un enlace a `/disk2/arkel-target`. Referencias en `/disk2/arkel-refs`.
 - Usuario sin privilegios `arkel` (home `/disk2/arkel-home`); `asark <orden>` ejecuta como él con su sesión de systemd.
 - Pruebas de navegador en `/disk2/arkel-tools` (`shot.mjs`), con Chromium propio.
-- `arkimg` construye la imagen `localhost/arkel-server:dev`. ASA real instalado en `/disk2/arkel-home/data/real`.
+- `arkimg` construye `localhost/arkel-server:dev` y `:fake` (juego simulado, `image/fake`).
+- `arkbuild DATOS ETIQUETA PUERTO` compila y arranca el panel como `arkel`; por ejemplo `arkbuild /disk2/arkel-home/data/fake fake 8101`. ASA real instalado en `/disk2/arkel-home/data/real`.

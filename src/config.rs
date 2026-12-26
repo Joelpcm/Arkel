@@ -25,6 +25,12 @@ pub struct Config {
     pub secure_cookies: bool,
     /// Trust `X-Forwarded-For`, only behind a reverse proxy.
     pub trust_proxy: bool,
+    /// User that owns the game's files, as the panel sees it. `None` leaves
+    /// ownership alone, for tests that run without privileges.
+    pub game_user: Option<u32>,
+    /// Free disk needed to install the game: the download plus the staging
+    /// copy SteamCMD makes.
+    pub install_space: u64,
 }
 
 fn var(name: &str) -> Option<String> {
@@ -61,6 +67,8 @@ impl Config {
             network,
             secure_cookies: flag("ARKEL_SECURE_COOKIES"),
             trust_proxy: flag("ARKEL_TRUST_PROXY"),
+            game_user: Some(1000),
+            install_space: 20 << 30,
         })
     }
 }

@@ -3,7 +3,17 @@
 pub mod api;
 pub mod app;
 pub mod auth;
+pub mod catalog;
 pub mod config;
 pub mod crypto;
 pub mod db;
+pub mod engine;
 pub mod error;
+pub mod files;
+pub mod game;
+pub mod ini;
+pub mod live;
+pub mod monitor;
+pub mod ops;
+pub mod rcon;
+pub mod servers;

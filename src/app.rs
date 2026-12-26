@@ -5,10 +5,14 @@ use crate::{
     config::Config,
     crypto::{self, Vault},
     db::Db,
+    engine::Engine,
     error::Result,
+    live::Live,
+    ops::Operations,
 };
 use parking_lot::Mutex;
 use std::sync::Arc;
+use tokio::sync::RwLock;
 
 pub struct Inner {
     pub config: Config,
@@ -17,15 +21,30 @@ pub struct Inner {
     pub limiter: LoginLimiter,
     /// Needed to create the first administrator; `None` once it exists.
     pub setup_code: Mutex<Option<String>>,
+    pub engine: Arc<dyn Engine>,
+    pub live: Live,
+    pub ops: Operations,
+    /// Held for writing while the game's files change.
+    pub game_lock: Arc<RwLock<()>>,
 }
 
 pub type App = Arc<Inner>;
 
-pub fn build(config: Config) -> Result<App> {
+pub fn build(config: Config, engine: Arc<dyn Engine>) -> Result<App> {
     std::fs::create_dir_all(&config.data_dir)?;
     let db = Db::open(&config.data_dir.join("arkel.db"))?;
     auth::seed_roles(&db)?;
     let vault = Vault::open(&config.data_dir.join("secret.key"))?;
     let setup_code = if auth::has_users(&db)? { None } else { Some(crypto::new_id()) };
-    Ok(Arc::new(Inner { config, db, vault, limiter: LoginLimiter::default(), setup_code: Mutex::new(setup_code) }))
+    Ok(Arc::new(Inner {
+        config,
+        db,
+        vault,
+        limiter: LoginLimiter::default(),
+        setup_code: Mutex::new(setup_code),
+        engine,
+        live: Live::default(),
+        ops: Operations::default(),
+        game_lock: Arc::default(),
+    }))
 }

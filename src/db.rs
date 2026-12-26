@@ -50,6 +50,15 @@ const MIGRATIONS: &[&str] = &[
     CREATE INDEX audit_at ON audit_log(at);
     CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     ",
+    // 2: servers; `desired` is 1 while the map should be running
+    "
+    CREATE TABLE servers (
+        id         TEXT PRIMARY KEY,
+        config     TEXT NOT NULL,
+        desired    INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+    );
+    ",
 ];
 
 #[derive(Clone)]

@@ -1,0 +1,661 @@
+//! Servers: one map each, with its configuration and life cycle.
+
+use crate::{
+    app::App,
+    catalog::{self, Files, IniFile},
+    crypto,
+    db::now,
+    engine::{Mount, ServerSpec},
+    error::{Error, Result},
+    files, game,
+    ini::{self, Ini},
+    live::{Event, Failure, Phase},
+    ops::{self, Operation, Progress},
+    rcon::{self, Player},
+};
+use rusqlite::{OptionalExtension, Row, params};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeMap, HashSet},
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
+const FIRST_GAME_PORT: u16 = 7777;
+const FIRST_RCON_PORT: u16 = 27020;
+/// Saving a big world and closing can take minutes.
+const STOP_GRACE: Duration = Duration::from_secs(300);
+const SETTINGS: &str = "ServerSettings";
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Config {
+    pub name: String,
+    pub map: String,
+    pub max_players: u16,
+    pub game_port: u16,
+    pub rcon_port: u16,
+    /// 0 means no limit.
+    #[serde(default)]
+    pub memory_mb: u32,
+    #[serde(default)]
+    pub battleye: bool,
+    /// Let consoles join, not only PC.
+    #[serde(default = "yes")]
+    pub crossplay: bool,
+    /// Start when the machine starts, if it was running.
+    #[serde(default = "yes")]
+    pub auto_start: bool,
+    /// Start again after a crash.
+    #[serde(default = "yes")]
+    pub auto_restart: bool,
+    #[serde(default)]
+    pub extra_args: Vec<String>,
+    #[serde(default)]
+    pub cluster: Option<String>,
+    /// Identifiers in load order.
+    #[serde(default)]
+    pub mods: Vec<u64>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+#[derive(Clone, Debug)]
+pub struct Server {
+    pub id: String,
+    pub config: Config,
+    pub desired: bool,
+    pub created_at: i64,
+}
+
+/// A server as the interface sees it.
+#[derive(Clone, Debug, Serialize)]
+pub struct View {
+    pub id: String,
+    #[serde(flatten)]
+    pub config: Config,
+    pub created_at: i64,
+    pub phase: Phase,
+    pub started_at: Option<i64>,
+    pub ready_at: Option<i64>,
+    pub saved_at: Option<i64>,
+    pub version: Option<String>,
+    pub players: Vec<Player>,
+    pub cpu: Option<f64>,
+    pub memory: Option<u64>,
+    /// The running map still uses an older configuration.
+    pub needs_restart: bool,
+    pub failure: Option<Failure>,
+}
+
+#[derive(Deserialize)]
+pub struct New {
+    pub name: String,
+    pub map: String,
+    pub max_players: u16,
+    #[serde(default)]
+    pub admin_password: String,
+    #[serde(default)]
+    pub join_password: String,
+    #[serde(default)]
+    pub game_port: Option<u16>,
+    #[serde(default)]
+    pub memory_mb: u32,
+    #[serde(default)]
+    pub battleye: bool,
+    #[serde(default = "yes")]
+    pub crossplay: bool,
+    #[serde(default = "yes")]
+    pub auto_start: bool,
+    #[serde(default = "yes")]
+    pub auto_restart: bool,
+    #[serde(default)]
+    pub settings: BTreeMap<String, Option<String>>,
+}
+
+/// Fields that can be changed later; missing ones stay as they are.
+#[derive(Default, Deserialize)]
+pub struct Change {
+    pub name: Option<String>,
+    pub map: Option<String>,
+    pub max_players: Option<u16>,
+    pub game_port: Option<u16>,
+    pub memory_mb: Option<u32>,
+    pub battleye: Option<bool>,
+    pub crossplay: Option<bool>,
+    pub auto_start: Option<bool>,
+    pub auto_restart: Option<bool>,
+    pub extra_args: Option<Vec<String>>,
+}
+
+fn read(row: &Row) -> rusqlite::Result<Server> {
+    let json: String = row.get(1)?;
+    let config = serde_json::from_str(&json)
+        .map_err(|error| rusqlite::Error::FromSqlConversionFailure(1, rusqlite::types::Type::Text, Box::new(error)))?;
+    Ok(Server { id: row.get(0)?, config, desired: row.get(2)?, created_at: row.get(3)? })
+}
+
+pub fn list(app: &App) -> Result<Vec<Server>> {
+    app.db.with(|c| {
+        let mut query = c.prepare("SELECT id, config, desired, created_at FROM servers ORDER BY created_at, id")?;
+        query.query_map([], read)?.collect()
+    })
+}
+
+pub fn get(app: &App, id: &str) -> Result<Server> {
+    app.db
+        .with(|c| {
+            c.query_row("SELECT id, config, desired, created_at FROM servers WHERE id = ?1", [id], read).optional()
+        })?
+        .ok_or_else(|| Error::not_found("Server"))
+}
+
+fn save(app: &App, server: &Server) -> Result<()> {
+    let json = serde_json::to_string(&server.config)?;
+    app.db.with(|c| c.execute("UPDATE servers SET config = ?2 WHERE id = ?1", params![server.id, json]))?;
+    Ok(())
+}
+
+pub fn set_desired(app: &App, id: &str, desired: bool) -> Result<()> {
+    app.db.with(|c| c.execute("UPDATE servers SET desired = ?2 WHERE id = ?1", params![id, desired]))?;
+    Ok(())
+}
+
+impl Config {
+    fn check(&self) -> Result<()> {
+        let name = self.name.chars().count();
+        if !(1..=63).contains(&name) || self.name.trim() != self.name || self.name.chars().any(char::is_control) {
+            return Err(Error::invalid("bad_name", "The name needs 1 to 63 characters"));
+        }
+        if !catalog::MAPS.iter().any(|map| map.id == self.map) {
+            return Err(Error::invalid("bad_map", "Unknown map"));
+        }
+        if !(1..=127).contains(&self.max_players) {
+            return Err(Error::invalid("bad_players", "Use 1 to 127 players"));
+        }
+        if self.game_port < 1024 {
+            return Err(Error::invalid("bad_port", "Use a port from 1024 to 65535"));
+        }
+        if self.memory_mb != 0 && !(8192..=262_144).contains(&self.memory_mb) {
+            return Err(Error::invalid("bad_memory", "A map needs at least 8 GB"));
+        }
+        const RESERVED: [&str; 7] =
+            ["-port", "-mods", "-clusterid", "-winlivemaxplayers", "-nobattleye", "-serverplatform", "-log"];
+        for arg in &self.extra_args {
+            let name = arg.split('=').next().unwrap_or_default().to_lowercase();
+            let clean = arg.len() <= 200
+                && arg.len() > 1
+                && arg.starts_with('-')
+                && arg.chars().all(|c| c.is_ascii_alphanumeric() || "-_=.,+:/".contains(c));
+            if !clean || RESERVED.contains(&name.as_str()) {
+                return Err(Error::invalid("bad_argument", format!("Start option not allowed: {arg}")));
+            }
+        }
+        Ok(())
+    }
+}
+
+fn check_password(password: &str, least: usize) -> Result<()> {
+    // Quotes, question marks and semicolons break the game's own parser.
+    let clean = password.chars().all(|c| c.is_ascii_alphanumeric() || "-_.!#$%&*+@".contains(c));
+    if clean && (least..=64).contains(&password.len()) {
+        Ok(())
+    } else {
+        Err(Error::invalid(
+            "bad_password",
+            format!("Use {least} to 64 characters: letters, digits and - _ . ! # $ % & * + @"),
+        ))
+    }
+}
+
+fn free_port(used: &HashSet<u16>, first: u16) -> u16 {
+    (first..=u16::MAX).step_by(2).find(|port| !used.contains(port)).unwrap_or(first)
+}
+
+fn used_ports(servers: &[Server], except: &str) -> HashSet<u16> {
+    servers
+        .iter()
+        .filter(|server| server.id != except)
+        .flat_map(|server| [server.config.game_port, server.config.rcon_port])
+        .collect()
+}
+
+fn check_port(app: &App, port: u16, except: &str) -> Result<()> {
+    if used_ports(&list(app)?, except).contains(&port) {
+        return Err(Error::conflict("port_taken", format!("Port {port} belongs to another server")));
+    }
+    Ok(())
+}
+
+/// Folder of a server, relative to the data directory.
+pub fn folder(id: &str) -> PathBuf {
+    Path::new("servers").join(id)
+}
+
+fn config_path(app: &App, id: &str, file: IniFile) -> PathBuf {
+    app.config.data_dir.join(folder(id)).join("config").join(file.name())
+}
+
+/// The panel's copy of the configuration files.
+pub fn read_files(app: &App, id: &str) -> Result<Files> {
+    let load = |file| -> Result<Ini> {
+        match std::fs::read(config_path(app, id, file)) {
+            Ok(raw) => Ok(Ini::parse(&ini::decode(&raw).unwrap_or_default())),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Ini::default()),
+            Err(error) => Err(error.into()),
+        }
+    };
+    Ok(Files { user: load(IniFile::User)?, game: load(IniFile::Game)? })
+}
+
+pub fn write_files(app: &App, id: &str, content: &Files) -> Result<()> {
+    for file in IniFile::ALL {
+        files::write(&config_path(app, id, file), content.get(file).render().as_bytes())?;
+    }
+    Ok(())
+}
+
+/// Values the panel needs, whatever the files say.
+fn enforce(config: &Config, content: &mut Files) {
+    let user = &mut content.user;
+    user.set("SessionSettings", "SessionName", &config.name);
+    user.set(SETTINGS, "RCONEnabled", "True");
+    user.set(SETTINGS, "RCONPort", &config.rcon_port.to_string());
+}
+
+pub fn create(app: &App, new: New) -> Result<Server> {
+    let servers = list(app)?;
+    let mut used = used_ports(&servers, "");
+    let game_port = match new.game_port {
+        Some(port) => {
+            check_port(app, port, "")?;
+            port
+        }
+        None => free_port(&used, FIRST_GAME_PORT),
+    };
+    used.insert(game_port);
+    let config = Config {
+        name: new.name.trim().to_owned(),
+        map: new.map,
+        max_players: new.max_players,
+        game_port,
+        rcon_port: free_port(&used, FIRST_RCON_PORT),
+        memory_mb: new.memory_mb,
+        battleye: new.battleye,
+        crossplay: new.crossplay,
+        auto_start: new.auto_start,
+        auto_restart: new.auto_restart,
+        extra_args: Vec::new(),
+        cluster: None,
+        mods: Vec::new(),
+    };
+    config.check()?;
+    let admin = if new.admin_password.is_empty() { crypto::new_password() } else { new.admin_password };
+    check_password(&admin, 8)?;
+    if !new.join_password.is_empty() {
+        check_password(&new.join_password, 1)?;
+    }
+    let mut content = Files::default();
+    content.user.set(SETTINGS, "ServerAdminPassword", &admin);
+    if !new.join_password.is_empty() {
+        content.user.set(SETTINGS, "ServerPassword", &new.join_password);
+    }
+    content.apply(&new.settings)?;
+    enforce(&config, &mut content);
+
+    let server = Server { id: crypto::new_id(), config, desired: false, created_at: now() };
+    let base = folder(&server.id);
+    std::fs::create_dir_all(app.config.data_dir.join(&base).join("config"))?;
+    write_files(app, &server.id, &content)?;
+    for name in ["saved", "saved/Config", "saved/Config/WindowsServer", "saved/clusters", "mods"] {
+        files::shared_dir(app, base.join(name))?;
+    }
+    let json = serde_json::to_string(&server.config)?;
+    app.db.with(|c| {
+        c.execute(
+            "INSERT INTO servers (id, config, desired, created_at) VALUES (?1, ?2, 0, ?3)",
+            params![server.id, json, server.created_at],
+        )
+    })?;
+    announce(app, &server);
+    Ok(server)
+}
+
+pub fn change(app: &App, id: &str, change: Change) -> Result<Server> {
+    let mut server = get(app, id)?;
+    let config = &mut server.config;
+    macro_rules! take {
+        ($($field:ident),*) => { $(if let Some(value) = change.$field { config.$field = value; })* };
+    }
+    let port = change.game_port;
+    take!(name, map, max_players, game_port, memory_mb, battleye, crossplay, auto_start, auto_restart, extra_args);
+    config.name = config.name.trim().to_owned();
+    config.check()?;
+    if let Some(port) = port {
+        check_port(app, port, id)?;
+    }
+    save(app, &server)?;
+    let mut content = read_files(app, id)?;
+    enforce(&server.config, &mut content);
+    write_files(app, id, &content)?;
+    announce(app, &server);
+    Ok(server)
+}
+
+#[derive(Serialize)]
+pub struct Passwords {
+    pub admin: String,
+    pub join: String,
+}
+
+pub fn passwords(app: &App, id: &str) -> Result<Passwords> {
+    let user = read_files(app, id)?.user;
+    let value = |key| user.get(SETTINGS, key).unwrap_or_default().to_owned();
+    Ok(Passwords { admin: value("ServerAdminPassword"), join: value("ServerPassword") })
+}
+
+pub fn set_passwords(app: &App, id: &str, admin: Option<&str>, join: Option<&str>) -> Result<()> {
+    let server = get(app, id)?;
+    let mut content = read_files(app, id)?;
+    if let Some(admin) = admin {
+        check_password(admin, 8)?;
+        content.user.set(SETTINGS, "ServerAdminPassword", admin);
+    }
+    if let Some(join) = join {
+        if !join.is_empty() {
+            check_password(join, 1)?;
+        }
+        content.user.put(SETTINGS, "ServerPassword", (!join.is_empty()).then_some(join));
+    }
+    write_files(app, id, &content)?;
+    announce(app, &server);
+    Ok(())
+}
+
+fn arguments(config: &Config) -> Vec<String> {
+    let mut args = vec![
+        format!("{}_WP?listen", config.map),
+        format!("-port={}", config.game_port),
+        format!("-WinLiveMaxPlayers={}", config.max_players),
+    ];
+    if !config.battleye {
+        args.push("-NoBattlEye".into());
+    }
+    if config.crossplay {
+        args.push("-ServerPlatform=ALL".into());
+    }
+    // Needed under Wine, or to follow what happens from the panel.
+    args.extend(
+        [
+            "-servergamelog",
+            "-servergamelogincludetribelogs",
+            "-ServerRCONOutputTribeLogs",
+            "-NoHangDetection",
+            "-NOSTEAM",
+            "-norhithread",
+        ]
+        .map(str::to_owned),
+    );
+    if let Some(cluster) = &config.cluster {
+        args.push(format!("-clusterid={cluster}"));
+    }
+    if !config.mods.is_empty() {
+        let mods: Vec<String> = config.mods.iter().map(u64::to_string).collect();
+        args.push(format!("-mods={}", mods.join(",")));
+    }
+    args.extend(config.extra_args.iter().cloned());
+    args
+}
+
+fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
+    let base = folder(&server.id);
+    let clusters = match &server.config.cluster {
+        Some(cluster) => Path::new("clusters").join(cluster),
+        None => base.join("saved/clusters"),
+    };
+    let mount = |source, target, read_only| Mount { source, target, read_only };
+    let mounts = vec![
+        mount("server".into(), "/ark/server", true),
+        mount(base.join("saved"), "/ark/server/ShooterGame/Saved", false),
+        mount(clusters, "/ark/server/ShooterGame/Saved/clusters", false),
+        mount(base.join("mods"), "/ark/server/ShooterGame/Binaries/Win64/ShooterGame", false),
+    ];
+    let args = arguments(&server.config);
+    let content = read_files(app, &server.id)?;
+    let everything = format!("{args:?}{mounts:?}{}{}", content.user.render(), content.game.render());
+    Ok(ServerSpec {
+        id: server.id.clone(),
+        args,
+        mounts,
+        game_port: server.config.game_port,
+        memory_mb: server.config.memory_mb,
+        fingerprint: crypto::sha256_hex(format!("{everything}{}", server.config.memory_mb)),
+    })
+}
+
+pub fn view(app: &App, server: &Server) -> View {
+    let current = spec(app, server).map(|spec| spec.fingerprint).unwrap_or_default();
+    app.live.with(&server.id, |live| {
+        let up = matches!(live.phase, Phase::Starting | Phase::Running | Phase::Stopping);
+        View {
+            id: server.id.clone(),
+            config: server.config.clone(),
+            created_at: server.created_at,
+            phase: live.phase,
+            started_at: up.then_some(live.started_at),
+            ready_at: live.ready_at.filter(|_| up),
+            saved_at: live.saved_at,
+            version: live.version.clone(),
+            players: if up { live.players.clone() } else { Vec::new() },
+            cpu: live.usage.filter(|_| up).map(|usage| (usage.cpu_percent * 10.0).round() / 10.0),
+            memory: live.usage.filter(|_| up).map(|usage| usage.memory),
+            needs_restart: up && current != live.fingerprint,
+            failure: live.failure.clone(),
+        }
+    })
+}
+
+/// Tell the browsers about a server if something changed.
+pub fn announce(app: &App, server: &Server) {
+    let view = view(app, server);
+    let json = serde_json::to_string(&view).unwrap_or_default();
+    let changed = app.live.with(&server.id, |live| {
+        let changed = live.sent != json;
+        live.sent = json;
+        changed
+    });
+    if changed {
+        app.live.send(Event::Server(Box::new(view)));
+    }
+}
+
+fn announce_id(app: &App, id: &str) {
+    if let Ok(server) = get(app, id) {
+        announce(app, &server);
+    }
+}
+
+/// Copy the panel's configuration to where the game reads it.
+fn install_config(app: &App, server: &Server) -> Result<()> {
+    let saved = app.config.data_dir.join(folder(&server.id)).join("saved");
+    let target = files::no_links(&saved, Path::new("Config/WindowsServer"))?;
+    std::fs::create_dir_all(&target)?;
+    for path in [saved.join("Config"), target.clone()] {
+        files::own(app, &path)?;
+    }
+    let mut content = read_files(app, &server.id)?;
+    enforce(&server.config, &mut content);
+    for file in IniFile::ALL {
+        let path = target.join(file.name());
+        files::write(&path, content.get(file).render().as_bytes())?;
+        files::own(app, &path)?;
+    }
+    Ok(())
+}
+
+async fn launch(app: &App, id: &str, progress: &Progress) -> Result<()> {
+    if app.engine.inspect_server(id).await?.is_some_and(|state| state.running) {
+        return Err(Error::conflict("already_running", "The server is already running"));
+    }
+    game::ensure_image(app, progress).await?;
+    let _game = game::ensure(app, progress).await?;
+    progress.step("launch");
+    // Read after the wait: it may have been edited meanwhile.
+    let server = get(app, id)?;
+    install_config(app, &server)?;
+    app.live.with(id, |live| {
+        live.epoch += 1;
+        live.begin(0);
+        live.failure = None;
+        live.log.clear();
+    });
+    app.engine.run_server(&spec(app, &server)?).await?;
+    app.live.with(id, |live| (live.phase, live.seen) = (Phase::Starting, true));
+    announce(app, &server);
+    Ok(())
+}
+
+pub fn start(app: &App, id: &str, kind: &'static str) -> Result<Operation> {
+    let (owned, id) = (app.clone(), id.to_owned());
+    let server = id.clone();
+    ops::start(app, kind, Some(&server), |progress| async move {
+        set_desired(&owned, &id, true)?;
+        let result = launch(&owned, &id, &progress).await;
+        if result.is_err() && kind != "recover" {
+            set_desired(&owned, &id, false)?;
+        }
+        result
+    })
+}
+
+/// Save, check that it was saved, and close.
+async fn shut_down(app: &App, id: &str, progress: &Progress) -> Result<()> {
+    let Some(state) = app.engine.inspect_server(id).await?.filter(|state| state.running) else {
+        app.live.with(id, |live| live.end());
+        announce_id(app, id);
+        return Ok(());
+    };
+    let ready = app.live.with(id, |live| live.ready_at.is_some());
+    if ready {
+        progress.step("save");
+        save_world(app, id).await?;
+    }
+    progress.step("stop");
+    app.live.with(id, |live| live.phase = Phase::Stopping);
+    announce_id(app, id);
+    app.engine.stop_server(id, STOP_GRACE).await?;
+    let end = app.engine.inspect_server(id).await?;
+    if end.as_ref().is_some_and(|end| end.running && end.started_at == state.started_at) {
+        return Err(Error::engine("the server did not stop"));
+    }
+    app.live.with(id, |live| live.end());
+    announce_id(app, id);
+    match end.map(|end| end.exit_code) {
+        // The engine had to kill it after the grace period.
+        Some(137) if !ready => {
+            Err(Error::engine("the server did not close in time and was killed; it had not finished loading"))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Ask the map to save and wait for its log to confirm it.
+pub async fn save_world(app: &App, id: &str) -> Result<()> {
+    let (code, output) = app.engine.command(id, &["save"]).await?;
+    if code == 0 {
+        return Ok(());
+    }
+    tracing::warn!(server = id, "save not confirmed: {output}");
+    Err(Error::conflict("save_failed", "The map did not confirm that the world was saved"))
+}
+
+/// Stop inside an operation that is already running.
+pub async fn stop_now(app: &App, id: &str, progress: &Progress) -> Result<()> {
+    // Before stopping, so that the monitor does not take it for a crash.
+    set_desired(app, id, false)?;
+    let result = shut_down(app, id, progress).await;
+    if result.is_err() && app.engine.inspect_server(id).await?.is_some_and(|state| state.running) {
+        app.live.with(id, |live| {
+            live.phase = if live.ready_at.is_some() { Phase::Running } else { Phase::Starting };
+        });
+        set_desired(app, id, true)?;
+    }
+    result
+}
+
+/// Start inside an operation that is already running.
+pub async fn start_now(app: &App, id: &str, progress: &Progress) -> Result<()> {
+    set_desired(app, id, true)?;
+    launch(app, id, progress).await
+}
+
+pub fn stop(app: &App, id: &str) -> Result<Operation> {
+    let (owned, id) = (app.clone(), id.to_owned());
+    let server = id.clone();
+    ops::start(app, "stop", Some(&server), |progress| async move { stop_now(&owned, &id, &progress).await })
+}
+
+pub fn restart(app: &App, id: &str) -> Result<Operation> {
+    let (owned, id) = (app.clone(), id.to_owned());
+    let server = id.clone();
+    ops::start(app, "restart", Some(&server), |progress| async move {
+        stop_now(&owned, &id, &progress).await?;
+        start_now(&owned, &id, &progress).await
+    })
+}
+
+/// Close without saving. Allowed during other operations: it is the way out
+/// of one that hangs.
+pub async fn kill(app: &App, id: &str) -> Result<()> {
+    set_desired(app, id, false)?;
+    app.engine.kill_server(id).await?;
+    app.live.with(id, |live| live.end());
+    announce_id(app, id);
+    app.live.wake();
+    Ok(())
+}
+
+/// Delete a stopped server and its files.
+pub async fn delete(app: &App, id: &str) -> Result<()> {
+    let (owned, server) = (app.clone(), id.to_owned());
+    ops::run(app, "delete", Some(id), |_| async move {
+        if owned.engine.inspect_server(&server).await?.is_some_and(|state| state.running) {
+            return Err(Error::conflict("running", "Stop the server first"));
+        }
+        owned.engine.remove_server(&server).await?;
+        let path = owned.config.data_dir.join(folder(&server));
+        tokio::task::spawn_blocking(move || match std::fs::remove_dir_all(path) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        })
+        .await??;
+        owned.db.with(|c| {
+            c.execute("DELETE FROM role_assignments WHERE server_id = ?1", [&server])?;
+            c.execute("DELETE FROM servers WHERE id = ?1", [&server])
+        })?;
+        Ok(())
+    })
+    .await?;
+    app.live.forget(id);
+    Ok(())
+}
+
+/// Send a console command to a running server.
+pub async fn command(app: &App, id: &str, text: &str) -> Result<String> {
+    let server = get(app, id)?;
+    if app.live.with(id, |live| live.ready_at.is_none() || live.phase != Phase::Running) {
+        return Err(Error::conflict("not_ready", "The server is not accepting players yet"));
+    }
+    rcon_command(app, &server, text, Duration::from_secs(15)).await
+}
+
+pub async fn rcon_command(app: &App, server: &Server, text: &str, limit: Duration) -> Result<String> {
+    // The running game uses the file it was started with, not later edits.
+    let live = app.config.data_dir.join(folder(&server.id)).join("saved/Config/WindowsServer/GameUserSettings.ini");
+    let user = std::fs::read(live).ok().and_then(|raw| ini::decode(&raw)).map(|text| Ini::parse(&text));
+    let user = user.unwrap_or(read_files(app, &server.id)?.user);
+    let password = user.get(SETTINGS, "ServerAdminPassword").unwrap_or_default();
+    let port = user.get(SETTINGS, "RCONPort").and_then(|port| port.parse().ok()).unwrap_or(server.config.rcon_port);
+    rcon::run(&app.engine.rcon_address(&server.id, port), password, text, limit).await
+}

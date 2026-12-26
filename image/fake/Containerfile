@@ -1,0 +1,15 @@
+# The runtime image with a simulated game, for tests. Same entry script.
+# Build from the image/ folder: podman build -f fake/Containerfile -t localhost/arkel-server:fake .
+FROM docker.io/library/debian:trixie-slim
+RUN echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/90sandbox \
+ && apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/* \
+ && useradd --uid 1000 --user-group --create-home ark && install -d -o ark -g ark /ark /ark/server /opt/compat
+COPY arkel-server.sh rcon.py /opt/arkel/
+COPY fake/steamcmd.sh /opt/steamcmd/steamcmd.sh
+COPY --chmod=755 fake/wine64 /opt/proton/files/bin/wine64
+RUN ln -s /usr/bin/true /opt/proton/files/bin/wineserver
+USER ark
+WORKDIR /ark
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["bash", "/opt/arkel/arkel-server.sh"]
+CMD ["run"]
