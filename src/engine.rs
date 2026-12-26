@@ -24,7 +24,12 @@ use bollard::{
     },
 };
 use futures_util::{Stream, StreamExt, stream::BoxStream};
-use std::{collections::HashMap, path::PathBuf, time::Duration};
+use parking_lot::Mutex;
+use std::{
+    collections::HashMap,
+    path::PathBuf,
+    time::{Duration, Instant},
+};
 
 /// A folder of the panel's data directory made visible to a container.
 /// `source` is relative to the data directory.
@@ -99,6 +104,8 @@ pub trait Engine: Send + Sync {
 pub struct Podman {
     docker: Docker,
     config: Config,
+    /// Last CPU reading of each server: nanoseconds used, and when.
+    samples: Mutex<HashMap<String, (u64, Instant)>>,
 }
 
 const SCRIPT: [&str; 2] = ["bash", "/opt/arkel/arkel-server.sh"];
@@ -132,7 +139,7 @@ fn existing<T>(result: std::result::Result<T, DockerError>) -> Result<Option<T>>
 impl Podman {
     pub fn connect(config: &Config) -> Result<Self> {
         let docker = Docker::connect_with_unix(&config.podman_socket, 120, bollard::API_DEFAULT_VERSION)?;
-        Ok(Self { docker, config: config.clone() })
+        Ok(Self { docker, config: config.clone(), samples: Mutex::default() })
     }
 
     fn host_config(&self, mounts: &[Mount]) -> HostConfig {
@@ -371,8 +378,7 @@ impl Engine for Podman {
     }
 
     async fn usage(&self, id: &str) -> Result<Usage> {
-        // Without `one_shot` the engine takes two samples, needed for the CPU.
-        let options = StatsOptionsBuilder::default().stream(false).build();
+        let options = StatsOptionsBuilder::default().stream(false).one_shot(true).build();
         let stats = self
             .docker
             .stats(&container_name(id), Some(options))
@@ -382,18 +388,14 @@ impl Engine for Podman {
         let memory = stats.memory_stats.unwrap_or_default();
         // Like `podman stats`: file cache the kernel can drop is not usage.
         let cache = memory.stats.as_ref().and_then(|stats| stats.get("inactive_file").copied()).unwrap_or(0);
-        let total = |cpu: &Option<bollard::models::ContainerCpuStats>| {
-            let cpu = cpu.clone().unwrap_or_default();
-            let used = cpu.cpu_usage.and_then(|usage| usage.total_usage).unwrap_or(0);
-            (used, cpu.system_cpu_usage.unwrap_or(0), cpu.online_cpus.unwrap_or(1))
-        };
-        let (used, system, cores) = total(&stats.cpu_stats);
-        let (used_before, system_before, _) = total(&stats.precpu_stats);
-        let elapsed = system.saturating_sub(system_before);
-        let cpu_percent = if elapsed == 0 || used_before == 0 {
-            0.0
-        } else {
-            used.saturating_sub(used_before) as f64 / elapsed as f64 * f64::from(cores) * 100.0
+        let used = stats.cpu_stats.and_then(|cpu| cpu.cpu_usage).and_then(|usage| usage.total_usage).unwrap_or(0);
+        // Podman leaves the previous sample empty, so the panel keeps it.
+        let sample = (used, Instant::now());
+        let cpu_percent = match self.samples.lock().insert(id.to_owned(), sample) {
+            Some((before, at)) if before <= used && at.elapsed().as_millis() > 100 => {
+                (used - before) as f64 / at.elapsed().as_nanos() as f64 * 100.0
+            }
+            _ => 0.0,
         };
         Ok(Usage { cpu_percent, memory: memory.usage.unwrap_or(0).saturating_sub(cache) })
     }
