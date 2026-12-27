@@ -43,6 +43,14 @@ pub struct Line {
     pub text: String,
 }
 
+/// Players voting to make it day or night.
+#[derive(Clone, Debug)]
+pub struct Vote {
+    pub day: bool,
+    pub voters: Vec<String>,
+    pub started: i64,
+}
+
 #[derive(Default)]
 pub struct Runtime {
     pub phase: Phase,
@@ -80,6 +88,10 @@ pub struct Runtime {
     pub said: Vec<(i64, String, String)>,
     /// The world was copied before starting with this.
     pub copied: Option<Loaded>,
+    /// When and what was answered in the chat, so as not to repeat it.
+    pub replied: Vec<(i64, String)>,
+    pub vote: Option<Vote>,
+    pub vote_ended: i64,
     /// Last view sent, to send only changes.
     pub sent: String,
 }
@@ -96,6 +108,7 @@ impl Runtime {
         self.fps = None;
         self.saved_at = None;
         self.missing_mods.clear();
+        self.vote = None;
     }
 
     /// Stopped on purpose.

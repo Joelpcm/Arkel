@@ -9,7 +9,7 @@ use crate::{
     db::now,
     error::Result,
     live::Event,
-    notify, rcon,
+    notify, rcon, replies,
     servers::{self, Server},
     tribes,
 };
@@ -133,6 +133,7 @@ fn note(app: &App, server: &str, at: i64, (who, text): Said, asked: bool) -> Res
             && now() - at < 120
         {
             notify::said(app, server, player, &message.text);
+            replies::heard(app, server, player, &message.text);
         }
         app.live.send(Event::Chat { server: server.to_owned(), message });
     }

@@ -6,7 +6,7 @@ use crate::{
     auth::{User, audit},
     chat,
     error::{Error, Result},
-    files, ops, servers, welcome,
+    files, ops, replies, servers, welcome,
 };
 use axum::{
     Json, Router,
@@ -25,6 +25,7 @@ pub fn routes() -> Router<App> {
         .route("/servers/{id}/command", post(command))
         .route("/servers/{id}/chat", get(read_chat).post(say))
         .route("/servers/{id}/welcome", get(read_welcome).put(save_welcome).post(try_welcome))
+        .route("/servers/{id}/replies", get(read_replies).put(save_replies))
         .route("/servers/{id}/save", post(save))
         .route("/servers/{id}/wipe-dinos", post(wipe_dinos))
         .route("/servers/{id}/log", get(log))
@@ -94,6 +95,23 @@ async fn try_welcome(
     let server = authorize(&app, &user, "console.command", &id)?;
     welcome::test(&app, &server, body, &user.username).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn read_replies(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<replies::Settings>> {
+    authorize(&app, &user, "console.view", &id)?;
+    Ok(Json(replies::read(&app, &id)?))
+}
+
+async fn save_replies(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Body(body): Body<replies::Settings>,
+) -> Result<Json<replies::Settings>> {
+    authorize(&app, &user, "console.command", &id)?;
+    let saved = replies::save(&app, &id, body)?;
+    audit(&app.db, Some(&user), "server.replies", Some(&id), if saved.enabled { "on" } else { "off" });
+    Ok(Json(saved))
 }
 
 async fn save(app: Shared, user: User, Path(id): Path<String>) -> Result<(StatusCode, Json<ops::Operation>)> {

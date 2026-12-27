@@ -14,6 +14,7 @@
 	import Console from '$lib/components/server/console.svelte';
 	import Events from '$lib/components/server/events.svelte';
 	import Greeting from '$lib/components/server/greeting.svelte';
+	import Replies from '$lib/components/server/replies.svelte';
 	import Header from '$lib/components/server/header.svelte';
 	import Mods from '$lib/components/server/mods.svelte';
 	import People from '$lib/components/server/people.svelte';
@@ -126,6 +127,7 @@
 						>
 							<Chat {server} />
 							<Greeting {server} />
+							<Replies {server} />
 						</div>{:else if tab === 'console'}<Console
 							{server}
 						/>{:else if tab === 'backups'}<Backups {server} />{:else if tab === 'players'}<People
