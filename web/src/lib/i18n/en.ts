@@ -330,7 +330,7 @@ export const en: Record<keyof typeof es, string> = {
 	'options.join_password_help': 'Empty: anybody can join.',
 	'options.admin_password': 'Administrator password',
 	'options.admin_password_help':
-		'In the game, open the console and type “enablecheats” and this password.',
+		'In the game, open the console and type “enablecheats” and this password. Leave it empty and the panel makes up a safe one.',
 	'options.show': 'Show passwords',
 
 	'arg.ForceRespawnDinos': 'Renew wild dinos on every start',
@@ -1426,6 +1426,8 @@ export const en: Record<keyof typeof es, string> = {
 	'levels.dino': 'Own levels for tamed creatures',
 	'levels.dino_help': 'The levels a creature can gain after being tamed.',
 	'levels.players_first': "The game reads the players' table first. Turn it on to change this one.",
+	'levels.reach':
+		'With {count} levels, playing takes you to {level}. The other {kept} come from ascending, notes and runes.',
 	'levels.count': 'Levels',
 	'levels.first': 'XP of the first',
 	'levels.last': 'Total XP of the last',
