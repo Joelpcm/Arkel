@@ -554,6 +554,17 @@ export interface Creature {
 }
 
 /** What the panel says when a player comes in. */
+/** What the panel answers when a player writes `!word` in the chat. */
+export interface Replies {
+	enabled: boolean;
+	answers: { word: string; lines: string[] }[];
+	/** `!dia` and `!noche`. */
+	votes: boolean;
+	/** Of the players online, the share that must vote, in percent. */
+	share: number;
+	timezone: string;
+}
+
 export interface Greeting {
 	enabled: boolean;
 	/** A message in each line, for those who come for the first time. */

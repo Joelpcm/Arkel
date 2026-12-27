@@ -8,7 +8,7 @@ use crate::{
     db::now,
     engine::{Mount, ServerSpec},
     error::{Error, Result},
-    events, files, game,
+    events, features, files, game,
     ini::{self, Ini},
     live::{Event, Failure, Phase},
     mods,
@@ -477,6 +477,7 @@ pub fn copy(app: &App, id: &str, new: Copy) -> Result<Server> {
         tasks::copy(app, id, &server.id)?;
         events::copy(app, id, &server.id)?;
         welcome::copy(app, id, &server.id)?;
+        features::copy(app, id, &server.id)?;
     }
     if new.world {
         let (owned, to) = (app.clone(), server.clone());

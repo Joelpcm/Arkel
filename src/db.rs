@@ -251,6 +251,15 @@ const MIGRATIONS: &[&str] = &[
     "ALTER TABLE usage ADD COLUMN fps INTEGER;",
     // What it was last started with, in JSON.
     "ALTER TABLE servers ADD COLUMN loaded TEXT;",
+    // Settings of what a server does on its own, in JSON, one row for each thing.
+    "
+    CREATE TABLE features (
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        name      TEXT NOT NULL,
+        settings  TEXT NOT NULL,
+        PRIMARY KEY (server_id, name)
+    );
+    ",
 ];
 
 #[derive(Clone)]

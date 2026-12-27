@@ -2,6 +2,20 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.5
+
+### Español
+
+- Respuestas en el chat (pestaña Chat): cuando un jugador escribe una palabra con «!» delante, como !normas o !discord, el panel le contesta con lo que hayas puesto. Hay ejemplos para empezar.
+- El panel contesta solo a !ayuda (lo que se puede escribir) y !hora (la hora y el próximo reinicio).
+- Votaciones con !dia y !noche: si vota la parte de los conectados que elijas en 2 minutos, cambia la hora del juego.
+
+### English
+
+- Answers in the chat (Chat tab): when a player writes a word with “!” before it, such as !rules or !discord, the panel answers with what you wrote. There are examples to start with.
+- The panel answers !help (what can be written) and !time (the time and the next restart) on its own.
+- Votes with !day and !night: if the share of those online that you choose votes within 2 minutes, the time of the game changes.
+
 ## 0.2.4
 
 ### Español

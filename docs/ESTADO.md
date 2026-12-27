@@ -42,6 +42,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 33. Versión 0.2.2: la página Versión se entera sola | Terminada |
 | 34. Versión 0.2.3: un solo panel por carpeta | Terminada |
 | 35. Versión 0.2.4: órdenes del juego con listas y acciones por jugador | Terminada |
+| 36. Versión 0.2.5: respuestas en el chat y votaciones de día y noche | Terminada |
 
 ## Sin verificar
 
@@ -64,6 +65,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
 - Las órdenes que piden el número de un jugador (dar objetos o experiencia, cambiar el nombre, matar…) en el juego real: el número se lee bien de un personaje real (coincide con el que da el registro), falta ver que ASA las acepte. La ruta de un objeto de un mod se deduce (`/<carpeta del mod>/…`) sin comprobar; las del juego coinciden con las conocidas.
 - Las criaturas domadas del censo: los campos se conocen por `ark-save-parser` y se probaron escribiéndolos en una copia de un mundo real; aquí no hay ninguna domada de verdad.
+- Las respuestas del chat y las votaciones con jugadores reales: probadas con el juego simulado y el chat de un jugador real ya se lee bien. Falta ver `SetTimeOfDay` en el juego real.
 - La bienvenida con un jugador real: con ASA real se comprobó que los mensajes salen en el chat, y la entrada, con el juego simulado.
 - La fluidez con jugadores: solo se ha visto el mapa real vacío, a 30.
 
@@ -309,6 +311,16 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - La lista de objetos del juego trae la ruta que piden las órdenes (`/Game/…/X.X`), sacada del mismo índice de los paquetes.
 - Las órdenes se escriben con valores comprobados (identificadores, números en su rango, horas), en una sola línea; los nombres con espacios van entre comillas. Las que no se deshacen piden confirmación.
 - No están `TeleportPlayerIDToPlayerID` ni las que necesitan a un administrador dentro del juego (las de "a mí" o "a lo que miro"): por RCON no funcionan.
+
+## Decisiones de la fase 36
+
+- Las respuestas salen de lo que el panel ya lee del chat: solo los mensajes de jugadores de los últimos dos minutos que empiezan por `!`. Lo que dice el servidor nunca se contesta, así que no hay bucles.
+- Se contestan en público con `ServerChat`, que está comprobado; `ServerChatTo` (en privado) no se ha visto funcionar en ASA real.
+- La misma respuesta no se repite en 30 segundos, ni los avisos de votación, para que nadie llene el chat. Comparten turno con la bienvenida, así que no se mezclan.
+- Las palabras se comparan sin mayúsculas ni tildes (`!Día` es `!dia`) y valen en los dos idiomas para lo que el panel contesta solo; sus mensajes salen en el idioma del servidor.
+- Votación: 2 minutos, la parte de los conectados que se elija (la mitad por defecto, al menos un voto) y 10 minutos hasta la siguiente. Día es `SetTimeOfDay 08:00` y noche, `22:00`. Con un solo jugador gana enseguida.
+- `!hora` usa la zona horaria del navegador de quien guardó los ajustes, como las tareas.
+- Los ajustes de lo que cada servidor hace solo se guardan en una tabla `features` (JSON por nombre) que servirá también para lo que venga; se copian con las tareas al copiar un servidor.
 
 ## Más adelante
 

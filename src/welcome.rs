@@ -86,7 +86,7 @@ pub fn copy(app: &App, from: &str, to: &str) -> Result<()> {
 }
 
 /// Hours and minutes, for the chat.
-fn wait(seconds: i64) -> String {
+pub(crate) fn wait(seconds: i64) -> String {
     let minutes = (seconds + 59) / 60;
     match (minutes / 60, minutes % 60) {
         (0, minutes) => format!("{minutes} min"),
@@ -98,7 +98,7 @@ fn wait(seconds: i64) -> String {
 
 /// Put in what is only known now. A line that needs something that there is
 /// not is left out.
-fn fill(app: &App, server: &Server, lines: &[String], player: &str) -> Result<Vec<String>> {
+pub(crate) fn fill(app: &App, server: &Server, lines: &[String], player: &str) -> Result<Vec<String>> {
     let online = app.live.with(&server.id, |live| live.players.len());
     let restart = status::next_restart(app, &server.id)?.map(|at| wait(at - now()));
     let map = catalog::title(&server.config.map).to_owned();
