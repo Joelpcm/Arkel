@@ -72,6 +72,8 @@ export interface Game {
 	build: string | null;
 	latest: string | null;
 	checked_at: number | null;
+	/** When every file was last checked. */
+	verified_at: number | null;
 	/** Podman's version, or null when it does not answer. */
 	engine: string | null;
 	disk_free: number;
@@ -169,7 +171,8 @@ export interface FileText {
 export interface Backup {
 	id: string;
 	created_at: number;
-	reason: 'manual' | 'scheduled' | 'before_restore' | 'before_update' | 'before_mods';
+	reason:
+		'manual' | 'scheduled' | 'before_restore' | 'before_update' | 'before_mods' | 'before_verify';
 	size: number;
 	map: string;
 	build: string | null;
@@ -337,6 +340,8 @@ export interface PanelSettings {
 		backup: boolean;
 		hour: number | null;
 		timezone: string;
+		verify: 'never' | 'weekly' | 'monthly';
+		verify_after: boolean;
 	};
 	discord: { configured: boolean; events: NoticeKind[]; language: 'es' | 'en'; timezone: string };
 	disk: { warn_gb: number };

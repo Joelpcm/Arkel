@@ -26,6 +26,7 @@ pub fn routes() -> Router<App> {
         .route("/game/install", post(install))
         .route("/game/check", post(check))
         .route("/game/update", post(update))
+        .route("/game/verify", post(verify))
         .route("/operations/{id}/cancel", post(cancel))
         .route("/operations", get(operations))
         .route("/servers", get(list).post(create))
@@ -78,10 +79,18 @@ async fn update(app: Shared, user: User, Body(warning): Body<Warning>) -> Accept
     Ok((StatusCode::ACCEPTED, Json(operation)))
 }
 
+/// Check every file of the game, closing and opening the maps.
+async fn verify(app: Shared, user: User, Body(warning): Body<Warning>) -> Accepted {
+    user.require("game.update")?;
+    let operation = update::start_verify(&app, warning.minutes)?;
+    audit(&app.db, Some(&user), "game.verify", None, "");
+    Ok((StatusCode::ACCEPTED, Json(operation)))
+}
+
 async fn cancel(app: Shared, user: User, Path(id): Path<String>) -> Result<StatusCode> {
     let operation = app.ops.get(&id)?;
     match (&operation.server, operation.kind) {
-        (Some(server), kind) if kind != "update" => user.require_on("servers.power", server)?,
+        (Some(server), kind) if !matches!(kind, "update" | "verify") => user.require_on("servers.power", server)?,
         _ => user.require("game.update")?,
     }
     app.ops.cancel(&id)?;

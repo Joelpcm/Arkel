@@ -104,7 +104,7 @@ con comprobación de `Origin` en todo lo que modifica.
 | Consola | `GET /servers/{id}/logs`, `POST /servers/{id}/command`, `GET /servers/{id}/players` |
 | Configuración | `GET /catalog`, `GET/PUT /servers/{id}/settings`, `GET/PUT /servers/{id}/files/{ini}` |
 | Copias | `GET/POST /servers/{id}/backups`, `.../{backup}/restore`, `.../download`, `/imports` |
-| Juego | `GET /game`, `POST /game/install`, `POST /game/check`, `POST /game/update` |
+| Juego | `GET /game`, `POST /game/install`, `POST /game/check`, `POST /game/update`, `POST /game/verify` |
 | Tareas | `/tasks` |
 | Clústeres, usuarios, roles, auditoría, ajustes | CRUD |
 | Tiempo real | `GET /ws`: estado, consumo, operaciones, consola |

@@ -48,7 +48,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 39. Versión 0.2.8: anuncios en el chat por turnos | Terminada |
 | 40. Versión 0.2.9: límite de procesador por servidor | Terminada |
 | 41. Versión 0.2.10: números comprobados, stats al crear y perfil recomendado | Terminada |
-| 42. Verificar los archivos del juego cada semana o mes y tras cada actualización | Aprobada, pendiente |
+| 42. Versión 0.2.11: verificar los archivos del juego cada semana o mes y al actualizar | Terminada |
 
 ## Sin verificar
 
@@ -370,6 +370,15 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - La tabla de puntos por nivel (jugador, domados, bonus al domar, afinidad y salvajes, más los topes de objetos) está también en el paso de ajustes avanzados del asistente.
 - Perfil «Recomendado» a partir de lo que cuentan guías y jugadores (sportskeeda, nitrado, low.ms, apexminecrafthosting, foros de Steam y la wiki): no hay un consenso claro; los PvE suelen ir entre x2 y x5 con la cría bastante más rápida (x10 a x50) y pilas más grandes, y lo más pedido en estadísticas es más peso por nivel. Queda en XP y recolección x3, doma x5, apareamiento x3, espera entre apareamientos ×0,1, puesta ×0,5, incubación y crecimiento x10, mimos cada ×0,1 (tantos mimos como en oficial), cultivos x3, pilas x3, peso por nivel x2 en jugador y domados, y cuatro comodidades (recoger construcciones siempre, mimos de cualquiera, voladores que agarran en PvE, tónico de olvido sin límite). La vida y el daño de los domados no se tocan: sus valores normales (0,2 y 0,17) ya son bajos a propósito.
 - Elegir un punto de partida con ritmos (oficial, recomendado, xN) quita antes los números de los otros; «Solo o con amigos» se suma a lo que haya.
+
+## Decisiones de la fase 42
+
+- `update::Settings` gana `verify` (`never`, `weekly`, `monthly`; por defecto nunca) y `verify_after` (por defecto sí, también en instalaciones que ya existían).
+- La verificación usa el mismo recorrido que una actualización (cerrar los mapas en marcha avisando, copia si está activada, instalar y volver a abrir), con la operación `verify`, el aviso «por mantenimiento» y copias con el motivo `before_verify`. SteamCMD siempre instala la última versión, así que la verificación periódica no se hace si hay una versión nueva sin instalar: eso lo deciden las actualizaciones.
+- Va a la hora de las actualizaciones automáticas (ventana de 3 horas). Toca si han pasado 7 o 30 días menos 4 horas desde la última, para que el día no se retrase cada vez; tras un intento fallido espera 6 horas.
+- `game.verified_at` se apunta al terminar bien una instalación con `validate` o una descarga desde cero.
+- Solo se avisa por Discord si se tuvo que volver a descargar algo con la misma versión (una línea de SteamCMD «downloading» con total mayor que 0) o si falla; que todo esté bien no merece un aviso cada semana.
+- El botón «Verificar los archivos» del panel usa lo mismo y ya no pide parar los servidores; con mapas en marcha pregunta cuántos minutos avisar.
 
 ## Más adelante
 

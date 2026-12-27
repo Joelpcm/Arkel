@@ -49,6 +49,8 @@ pub enum Reason {
     BeforeUpdate,
     /// Before starting with other mods, or newer ones.
     BeforeMods,
+    /// Before checking every file of the game.
+    BeforeVerify,
 }
 
 impl Reason {
@@ -59,6 +61,7 @@ impl Reason {
             Self::BeforeRestore => "before_restore",
             Self::BeforeUpdate => "before_update",
             Self::BeforeMods => "before_mods",
+            Self::BeforeVerify => "before_verify",
         }
     }
 }

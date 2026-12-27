@@ -2,6 +2,7 @@
 
 use crate::{
     app::App,
+    db::now,
     disk::{self, Level},
     engine::Mount,
     error::{Error, Result},
@@ -25,6 +26,8 @@ pub struct Game {
     /// Newest build seen on Steam.
     pub latest: Option<String>,
     pub checked_at: Option<i64>,
+    /// When every file was last checked, or downloaded from scratch.
+    pub verified_at: Option<i64>,
     pub engine: Option<String>,
     pub disk_free: u64,
     pub disk: Level,
@@ -92,6 +95,7 @@ pub async fn status(app: &App) -> Result<Game> {
         build: build(app),
         latest: app.db.setting("game.latest")?,
         checked_at: app.db.setting("game.checked_at")?.and_then(|at| at.parse().ok()),
+        verified_at: app.db.setting("game.verified_at")?.and_then(|at| at.parse().ok()),
         engine: app.engine.ping().await.ok(),
         disk_free,
         disk: disk::level(app, disk_free),
@@ -124,8 +128,16 @@ pub async fn ensure_image(app: &App, progress: &Progress) -> Result<()> {
     Ok(())
 }
 
+/// Whether SteamCMD downloads something, as in "downloading, progress: 3.2 (12 / 345)".
+fn downloads(line: &str) -> bool {
+    let total = line.rsplit_once('/').and_then(|(_, rest)| rest.split(')').next()?.trim().parse::<u64>().ok());
+    line.contains("download") && total.is_some_and(|total| total > 0)
+}
+
 /// Install or update. The caller holds the write side of `app.game_lock`.
-pub async fn install(app: &App, progress: &Progress, validate: bool) -> Result<()> {
+/// Says whether something was downloaded: with `validate` and the same
+/// version, that some files were wrong.
+pub async fn install(app: &App, progress: &Progress, validate: bool) -> Result<bool> {
     ensure_image(app, progress).await?;
     let fresh = !installed(app);
     if fresh && disk_free(app) < app.config.install_space {
@@ -135,8 +147,10 @@ pub async fn install(app: &App, progress: &Progress, validate: bool) -> Result<(
     progress.step("download");
     let mount = Mount { source: "server".into(), target: "/ark/server", read_only: false };
     let args: &[&str] = if validate { &["install", "validate"] } else { &["install"] };
-    let (mut last, mut errors) = ((true, -1), Vec::new());
+    let (mut last, mut errors, mut downloaded) = ((true, -1), Vec::new(), false);
+    let before = build(app);
     let mut line = |text: &str| {
+        downloaded |= downloads(text);
         if let Some((downloading, value)) = percent(text) {
             // SteamCMD prints several lines per second; whole numbers are enough.
             if last != (downloading, value as i64) {
@@ -159,8 +173,11 @@ pub async fn install(app: &App, progress: &Progress, validate: bool) -> Result<(
     for path in ["ShooterGame/Binaries/Win64", "ShooterGame"].iter().chain(&MOUNT_POINTS) {
         files::shared_dir(app, format!("server/{path}"))?;
     }
+    if validate || fresh {
+        app.db.set_setting("game.verified_at", Some(&now().to_string()))?;
+    }
     announce(app).await;
-    Ok(())
+    Ok(downloaded && before == build(app))
 }
 
 /// Make sure the game is there, waiting for whoever is installing it. While
@@ -190,7 +207,7 @@ pub fn start_install(app: &App) -> Result<Operation> {
                 return Err(Error::conflict("servers_running", "Stop every server first"));
             }
         }
-        let result = install(&owned, &progress, true).await;
+        let result = install(&owned, &progress, true).await.map(drop);
         drop(guard);
         result
     })
@@ -205,6 +222,9 @@ mod tests {
         assert_eq!(percent(" Update state (0x61) downloading, progress: 13.58 (1 / 9)"), Some((true, 13.58)));
         assert_eq!(percent(" Update state (0x5) verifying install, progress: 7.10 (1 / 9)"), Some((false, 7.10)));
         assert_eq!(percent("Success! App '2430930' fully installed."), None);
+        assert!(downloads(" Update state (0x61) downloading, progress: 13.58 (1 / 9)"));
+        assert!(!downloads(" Update state (0x61) downloading, progress: 0.00 (0 / 0)"));
+        assert!(!downloads(" Update state (0x5) verifying install, progress: 7.10 (1 / 9)"));
         let text =
             "\"AppState\"\n{\n\t\"appid\"\t\t\"2430930\"\n\t\"StateFlags\"\t\t\"4\"\n\t\"buildid\"\t\t\"276\"\n}";
         assert_eq!(quoted(text, "buildid").as_deref(), Some("276"));
