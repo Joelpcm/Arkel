@@ -1,9 +1,10 @@
-//! Events of each server.
+//! Events of each server, and what the panel does on its own to keep it healthy.
 
 use super::{Body, Shared, servers::authorize};
 use crate::{
     app::App,
     auth::{User, audit},
+    care,
     error::Result,
     events::{self, GameEvent, NewEvent},
     mods,
@@ -20,6 +21,30 @@ pub fn routes() -> Router<App> {
     Router::new()
         .route("/servers/{id}/events", get(list).post(create))
         .route("/servers/{id}/events/{event}", put(update).delete(remove))
+        .route("/servers/{id}/care", get(read_care).put(save_care))
+}
+
+async fn read_care(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<care::Settings>> {
+    authorize(&app, &user, "tasks.view", &id)?;
+    Ok(Json(care::read(&app, &id)?))
+}
+
+/// The panel will restart the map on its own.
+async fn save_care(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Body(body): Body<care::Settings>,
+) -> Result<Json<care::Settings>> {
+    authorize(&app, &user, "tasks.edit", &id)?;
+    user.require_on("servers.power", &id)?;
+    let saved = care::save(&app, &id, body)?;
+    let on: Vec<_> = [(saved.idle, "idle"), (saved.memory, "memory"), (saved.slow, "slow")]
+        .into_iter()
+        .filter_map(|(on, name)| on.then_some(name))
+        .collect();
+    audit(&app.db, Some(&user), "server.care", Some(&id), &on.join(", "));
+    Ok(Json(saved))
 }
 
 #[derive(Serialize)]

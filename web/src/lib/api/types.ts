@@ -310,7 +310,7 @@ export interface GameEvent extends NewGameEvent {
 }
 
 export type NoticeKind =
-	'down' | 'update' | 'failed' | 'disk' | 'event' | 'join' | 'leave' | 'chat' | 'weekly';
+	'down' | 'update' | 'failed' | 'disk' | 'event' | 'join' | 'leave' | 'chat' | 'weekly' | 'care';
 
 /** What takes the disk, in bytes. */
 export interface DiskUsage {
@@ -579,6 +579,23 @@ export interface Replies {
 	/** Of the players online, the share that must vote, in percent. */
 	share: number;
 	timezone: string;
+}
+
+/** What the panel does on its own to keep a map healthy. */
+export interface Care {
+	/** Restart when nobody is in and it has been open `idle_hours`. */
+	idle: boolean;
+	idle_hours: number;
+	/** Restart when it uses more than `memory_gb`. */
+	memory: boolean;
+	memory_gb: number;
+	/** Below `slow_fps` for `slow_minutes`: tell, or restart. */
+	slow: boolean;
+	slow_fps: number;
+	slow_minutes: number;
+	slow_restart: boolean;
+	/** Players are warned this long before a restart. */
+	minutes: number;
 }
 
 export interface Greeting {

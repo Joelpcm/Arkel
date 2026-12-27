@@ -22,7 +22,8 @@
 		'join',
 		'leave',
 		'chat',
-		'weekly'
+		'weekly',
+		'care'
 	];
 
 	type Discord = PanelSettings['discord'];

@@ -949,6 +949,8 @@ pub enum Why {
     Update,
     /// To start or end an event.
     Event,
+    /// The panel decided it on its own, to keep the map healthy.
+    Care,
 }
 
 pub fn check_minutes(minutes: u32) -> Result<()> {
@@ -971,6 +973,8 @@ fn warning(why: Why, language: &str, seconds: i64) -> String {
         (Why::Update, false) => format!("El servidor se cerrará en {time} para actualizarse."),
         (Why::Event, false) => format!("El servidor se reiniciará en {time} por un evento."),
         (Why::Event, true) => format!("The server will restart in {time} for an event."),
+        (Why::Care, false) => format!("El servidor se reiniciará en {time} por mantenimiento."),
+        (Why::Care, true) => format!("The server will restart in {time} for maintenance."),
         (Why::Update, true) => format!("The server will close in {time} to update."),
     }
 }

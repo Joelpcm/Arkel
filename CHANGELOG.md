@@ -2,6 +2,20 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.7
+
+### Español
+
+- Cuidados automáticos (pestaña Eventos y tareas): el panel puede reiniciar el mapa por su cuenta cuando lleva muchas horas encendido y no hay nadie, o cuando usa más memoria de la que elijas. Si hay gente dentro, la avisa antes como en cualquier reinicio.
+- Vigilancia de los FPS: si el servidor va lento durante un rato, te avisa por Discord o lo reinicia avisando a los jugadores.
+- Nunca reinicia más de una vez por hora, y si el problema vuelve enseguida, solo avisa. En el registro de actividad queda cada reinicio y su motivo; nunca cuenta como caída.
+
+### English
+
+- Automatic care (Events and tasks tab): the panel can restart the map on its own when it has been open for many hours with nobody in, or when it uses more memory than you choose. If people are in, they are warned first as in any restart.
+- FPS watch: if the server stays slow for a while, it tells you on Discord or restarts it, warning the players.
+- It never restarts more than once an hour, and if the problem comes back soon, it only tells you. Each restart and its reason are kept in the activity log; it never counts as a crash.
+
 ## 0.2.6
 
 ### Español

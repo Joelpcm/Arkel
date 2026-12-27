@@ -38,6 +38,8 @@ pub enum Kind {
     Chat,
     /// How the servers were played, every Monday.
     Weekly,
+    /// The panel restarted a map on its own, or saw it slow.
+    Care,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -56,7 +58,16 @@ fn utc() -> String {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            events: vec![Kind::Down, Kind::Update, Kind::Failed, Kind::Disk, Kind::Event, Kind::Join, Kind::Weekly],
+            events: vec![
+                Kind::Down,
+                Kind::Update,
+                Kind::Failed,
+                Kind::Disk,
+                Kind::Event,
+                Kind::Join,
+                Kind::Weekly,
+                Kind::Care,
+            ],
             language: "es".into(),
             timezone: utc(),
         }
@@ -262,6 +273,12 @@ pub fn said(app: &App, server: &str, who: &str, text: &str) {
 
 pub fn weekly(app: &App, es: String, en: String) {
     send(app, Kind::Weekly, es, en);
+}
+
+/// What the panel did or saw on its own; `{name}` is the server.
+pub fn care(app: &App, server: &str, es: &str, en: &str) {
+    let name = format!("**{}**", name(app, server));
+    send(app, Kind::Care, es.replace("{name}", &name), en.replace("{name}", &name));
 }
 
 fn body(text: &str) -> Value {
