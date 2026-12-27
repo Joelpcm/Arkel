@@ -17,6 +17,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 units="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
 unit="$units/arkel.container"
 user_units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+wait_unit="$user_units/podman-user-wait-network-online.service.d"
 port='' data='' backups='' network='' proxy='' uninstall='' here=''
 # To run the installer of another version with the same options.
 options=("$@")
@@ -63,7 +64,8 @@ if [ -n "$uninstall" ]; then
     podman rm "${maps[@]}" > /dev/null
   fi
   systemctl --user disable --now --quiet arkel-news.timer arkel-update.path 2> /dev/null || true
-  rm -f "$unit" "$units/arkel.network" "$user_units"/arkel-news.{service,timer} "$user_units"/arkel-update.{service,path}
+  rm -f "$unit" "$units/arkel.network" "$user_units"/arkel-news.{service,timer} "$user_units"/arkel-update.{service,path} "$wait_unit/arkel.conf"
+  rmdir "$wait_unit" 2> /dev/null || true
   systemctl --user daemon-reload
   podman network rm arkel > /dev/null 2>&1 || true
   podman rmi localhost/arkel:latest localhost/arkel-server:latest > /dev/null 2>&1 || true
@@ -270,6 +272,8 @@ fi
 if [ -n "$backups" ]; then
   sed -i "/^Environment=ARKEL_NETWORK=/a Volume=$backups:/backups\nEnvironment=ARKEL_BACKUP_DIR=/backups" "$unit"
 fi
+mkdir -p "$wait_unit"
+cp deploy/systemd/podman-user-wait-network-online.conf "$wait_unit/arkel.conf"
 # To look for new versions, and install them when the panel asks, with your
 # access to the repository.
 if [[ "$PWD" =~ ^/[A-Za-z0-9._/-]+$ ]] && git remote get-url origin > /dev/null 2>&1; then
