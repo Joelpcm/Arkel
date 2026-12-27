@@ -131,6 +131,11 @@ export interface Setting {
 	label: { es: string; en: string };
 	help?: { es: string; en: string };
 	default?: string;
+	/** For numbers: what the game takes well. */
+	min?: number;
+	above?: number;
+	max?: number;
+	integer?: boolean;
 }
 
 /** Averages of an interval; the most players there were at once. */

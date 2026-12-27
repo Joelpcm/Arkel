@@ -12,6 +12,7 @@
 		min = 0,
 		max,
 		disabled = false,
+		invalid = false,
 		class: width = 'w-28',
 		onchange
 	}: {
@@ -24,6 +25,7 @@
 		min?: number;
 		max?: number;
 		disabled?: boolean;
+		invalid?: boolean;
 		class?: string;
 		onchange: (value: string) => void;
 	} = $props();
@@ -40,6 +42,7 @@
 		{value}
 		{placeholder}
 		{disabled}
+		aria-invalid={invalid || undefined}
 		aria-label={about ? `${label}, ${about}` : label}
 		oninput={(event) => onchange(event.currentTarget.value)}
 	/>

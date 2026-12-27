@@ -11,6 +11,33 @@ export function isChanged(value: string | undefined, standard?: string): boolean
 
 export const presets: Record<string, Values> = {
 	official: { OverrideOfficialDifficulty: '5', DifficultyOffset: '1' },
+	recommended: {
+		// What unofficial PvE servers often run: faster than official, but
+		// with the game still worth playing. Breeding is the slowest part, so
+		// it goes faster than the rest.
+		OverrideOfficialDifficulty: '5',
+		DifficultyOffset: '1',
+		XPMultiplier: '3',
+		HarvestAmountMultiplier: '3',
+		TamingSpeedMultiplier: '5',
+		MatingSpeedMultiplier: '3',
+		MatingIntervalMultiplier: '0.1',
+		LayEggIntervalMultiplier: '0.5',
+		EggHatchSpeedMultiplier: '10',
+		BabyMatureSpeedMultiplier: '10',
+		// As many cuddles as on official servers, for the same imprinting.
+		BabyCuddleIntervalMultiplier: '0.1',
+		CropGrowthSpeedMultiplier: '3',
+		ItemStackSizeMultiplier: '3',
+		// More weight per level, the most asked for. Health and melee of tamed
+		// dinos are left alone: their normal values are already low on purpose.
+		'PerLevelStatsMultiplier_Player[7]': '2',
+		'PerLevelStatsMultiplier_DinoTamed[7]': '2',
+		AlwaysAllowStructurePickup: 'True',
+		AllowAnyoneBabyImprintCuddle: 'True',
+		AllowFlyerCarryPvE: 'True',
+		bAllowUnlimitedRespecs: 'True'
+	},
 	...Object.fromEntries([2, 3, 5, 10].map((times) => [`x${times}`, boosted(times)])),
 	solo: {
 		OverrideOfficialDifficulty: '5',
@@ -43,6 +70,15 @@ function boosted(times: number): Values {
 		LayEggIntervalMultiplier: less
 	};
 }
+
+/** Numbers the presets set: choosing one with rates takes away the others. */
+export const RATES = [
+	...new Set(
+		[presets.x2, presets.recommended].flatMap((values) =>
+			Object.keys(values).filter((key) => values[key] !== 'True')
+		)
+	)
+];
 
 /** The ones shown first in the wizard. */
 export const MAIN_MULTIPLIERS = [

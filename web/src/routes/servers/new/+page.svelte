@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowLeft, ArrowRight, Check, Plus, Puzzle, Shield, Swords } from '@lucide/svelte';
 	import { onMount, tick } from 'svelte';
+	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
 	import { api } from '$lib/api/client';
 	import type { Catalog, Server } from '$lib/api/types';
@@ -22,11 +23,13 @@
 		playerOptions,
 		USUAL_BACKUPS
 	} from '$lib/components/server/choices';
+	import StatsTable from '$lib/components/server/stats-table.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { bytes } from '$lib/format';
 	import { language, t, type Key } from '$lib/i18n';
+	import { invalid, nameOf } from '$lib/limits';
 	import { attempt, live, loadCatalog, mapName } from '$lib/live.svelte';
 	import { MAIN_MULTIPLIERS, presets, type Values } from '$lib/presets';
 
@@ -64,6 +67,7 @@
 		)
 	);
 	let changed = $derived(Object.values(settings).filter(Boolean).length);
+	let wrong = $derived(catalog ? invalid(settings, catalog.settings) : []);
 	let lowMemory = $derived(!!live.game && live.game.memory_free < NEEDED);
 
 	onMount(() => {
@@ -89,6 +93,11 @@
 
 	function next(event: SubmitEvent) {
 		event.preventDefault();
+		if (step >= 2 && wrong.length > 0) {
+			const names = wrong.map((key) => nameOf(key, catalog?.settings ?? []));
+			toast.error(t('limits.fix', { names: names.join(', ') }));
+			return;
+		}
 		if (step < STEPS.length - 1) void go(step + 1);
 		else void create();
 	}
@@ -337,6 +346,17 @@
 						values={settings}
 						onchange={(key, value) => (settings[key] = value)}
 					/>
+					<div class="space-y-3 border-t pt-6">
+						<div>
+							<h3 class="font-semibold">{t('config.stats')}</h3>
+							<p class="text-sm text-muted-foreground">{t('config.stats_text')}</p>
+						</div>
+						<StatsTable
+							values={settings}
+							disabled={false}
+							onchange={(key, value) => (settings[key] = value)}
+						/>
+					</div>
 				{:else}
 					<dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
 						{#each [[t('options.name'), name], [t('server.map'), mapName(map)], [t('options.max_players'), players], ['PvE / PvP', pve ? t('wizard.pve') : t('wizard.pvp')], [t('wizard.preset'), t(`preset.${preset}` as Key)], [t('wizard.settings_count'), changed ? String(changed) : t('wizard.none')], [t('options.join_password'), joinPassword || t('wizard.none')], [t('options.admin_password'), adminPassword || t('wizard.generated')], [t('options.memory'), memoryOptions(Number(memory)).find((option) => option.value === memory)?.label ?? ''], [t('options.cpu'), cpuOptions(Number(cpu), live.game?.cpus ?? 1).find((option) => option.value === cpu)?.label ?? ''], [t('backups.auto'), backupOptions(backups).find((option) => option.value === backups)?.label ?? ''], [t('server.port'), t('wizard.auto')]] as [label, value] (label)}

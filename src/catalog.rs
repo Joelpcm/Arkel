@@ -94,7 +94,50 @@ pub struct Setting {
     pub help: Option<Text>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default: Option<String>,
+    #[serde(flatten)]
+    pub limits: Limits,
 }
+
+/// What a number may be. Out of these the game misbehaves or ignores it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Limits {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    /// It must be more than this, such as 0 for a multiplier that stops
+    /// everything at 0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub above: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub integer: bool,
+}
+
+impl Limits {
+    pub fn allows(&self, value: f64) -> bool {
+        value.is_finite()
+            && self.min.is_none_or(|min| value >= min)
+            && self.above.is_none_or(|above| value > above)
+            && self.max.is_none_or(|max| value <= max)
+            && (!self.integer || value.fract() == 0.0)
+    }
+
+    /// The nearest value it allows, for numbers the panel works out itself.
+    pub fn fit(&self, value: f64) -> f64 {
+        let value = if self.integer { value.round() } else { value };
+        let value = self.max.map_or(value, |max| value.min(max));
+        self.min.map_or(value, |min| value.max(min))
+    }
+}
+
+/// Limits of a number setting.
+pub fn limits(key: &str) -> Limits {
+    describe(key).map(|(_, _, _, limits)| limits).unwrap_or_default()
+}
+
+/// Stats per level: 0 is taken as 1, so the least is a little more than 0.
+const STAT: Limits = Limits { min: None, above: Some(0.0), max: Some(10_000.0), integer: false };
+const CLAMP: Limits = Limits { min: Some(0.0), above: None, max: Some(65_535.0), integer: true };
 
 // The file is part of the program and a test parses it.
 pub static SETTINGS: LazyLock<Vec<Setting>> =
@@ -124,12 +167,16 @@ impl Setting {
     }
 }
 
-/// File, section and type of a key.
-fn describe(key: &str) -> Option<(IniFile, &'static str, Kind)> {
+/// File, section, type and limits of a key.
+fn describe(key: &str) -> Option<(IniFile, &'static str, Kind, Limits)> {
     if is_stat(key) {
-        return Some((IniFile::Game, IniFile::Game.section(), Kind::Number));
+        let limits = if key.starts_with("ItemStatClamps") { CLAMP } else { STAT };
+        return Some((IniFile::Game, IniFile::Game.section(), Kind::Number, limits));
     }
-    SETTINGS.iter().find(|setting| setting.key == key).map(|setting| (setting.file, setting.section(), setting.kind))
+    SETTINGS
+        .iter()
+        .find(|setting| setting.key == key)
+        .map(|setting| (setting.file, setting.section(), setting.kind, setting.limits))
 }
 
 /// The pair of files being edited.
@@ -170,14 +217,21 @@ impl Files {
     /// Apply changes; `None` or an empty text goes back to the game's default.
     pub fn apply(&mut self, changes: &BTreeMap<String, Option<String>>) -> Result<()> {
         for (key, value) in changes {
-            let (file, section, kind) =
+            let (file, section, kind, limits) =
                 describe(key).ok_or_else(|| Error::invalid("unknown_setting", format!("Unknown setting: {key}")))?;
             let value = value.as_deref().map(str::trim).filter(|value| !value.is_empty());
             let value = match (kind, value) {
                 (_, None) => None,
                 (Kind::Bool, Some(value)) if value.eq_ignore_ascii_case("true") => Some("True"),
                 (Kind::Bool, Some(value)) if value.eq_ignore_ascii_case("false") => Some("False"),
-                (Kind::Number, Some(value)) if value.parse::<f64>().is_ok_and(f64::is_finite) => Some(value),
+                (Kind::Number, Some(value)) if value.parse::<f64>().is_ok_and(|number| limits.allows(number)) => {
+                    Some(value)
+                }
+                (Kind::Number, Some(_))
+                    if value.is_some_and(|value| value.parse::<f64>().is_ok_and(f64::is_finite)) =>
+                {
+                    return Err(Error::invalid("out_of_range", format!("Out of range: {key}")));
+                }
                 (Kind::Text | Kind::Lines, Some(value)) if value.len() <= 1000 && !value.contains(char::is_control) => {
                     Some(value)
                 }
@@ -221,7 +275,46 @@ mod tests {
         ] {
             assert!(files.apply(&change(key, Some(value))).is_err(), "{key}");
         }
+        // Numbers the game would not take well.
+        for (key, value) in [
+            ("XPMultiplier", "0"),
+            ("TamingSpeedMultiplier", "-1"),
+            ("PerLevelStatsMultiplier_DinoWild[0]", "0"),
+            ("ItemStatClamps[1]", "1.5"),
+            ("SupplyCrateLootQualityMultiplier", "6"),
+            ("MaxTributeDinos", "5"),
+            ("KickIdlePlayersPeriod", "3600.5"),
+            ("HarvestAmountMultiplier", "20000"),
+        ] {
+            let error = files.apply(&change(key, Some(value))).unwrap_err();
+            assert!(error.to_string().contains("Out of range"), "{key}: {error}");
+        }
+        for (key, value) in [
+            ("PerLevelStatsMultiplier_DinoWild[0]", "0.01"),
+            ("ItemStatClamps[1]", "19800"),
+            ("SupplyCrateLootQualityMultiplier", "5"),
+            ("MaxTributeDinos", "20"),
+            ("DinoCharacterFoodDrainMultiplier", "0"),
+        ] {
+            files.apply(&change(key, Some(value))).unwrap();
+        }
         files.apply(&change("XPMultiplier", None)).unwrap();
         assert_eq!(files.user.get("ServerSettings", "XPMultiplier"), None);
+    }
+
+    #[test]
+    fn every_number_has_limits_and_the_panel_keeps_inside_them() {
+        let numbers = SETTINGS.iter().filter(|setting| setting.kind == Kind::Number);
+        for setting in numbers {
+            let limits = setting.limits;
+            assert!(limits.min.is_some() || limits.above.is_some(), "{}", setting.key);
+            if let Some(default) = setting.default.as_deref().and_then(|value| value.parse::<f64>().ok()) {
+                assert!(limits.allows(default), "{} {default}", setting.key);
+            }
+        }
+        assert_eq!(limits("XPMultiplier").fit(40_000.0), 10_000.0);
+        assert_eq!(limits("MaxTributeDinos").fit(3.4), 20.0);
+        assert_eq!(limits("KickIdlePlayersPeriod").fit(3600.4), 3600.0);
+        assert_eq!(limits("ServerPVE"), Limits::default());
     }
 }

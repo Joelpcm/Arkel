@@ -28,6 +28,9 @@
 		title,
 		id,
 		disabled = false,
+		invalid = false,
+		placeholder,
+		describedby,
 		own,
 		onpick
 	}: {
@@ -37,6 +40,11 @@
 		title: string;
 		id?: string;
 		disabled?: boolean;
+		invalid?: boolean;
+		/** Shown when nothing is chosen. */
+		placeholder?: string;
+		/** Id of the text that explains what is wrong. */
+		describedby?: string;
 		/** What is written, when it is good to use as it is. */
 		own?: (query: string) => string | null;
 		onpick: (value: string) => void;
@@ -69,11 +77,15 @@
 				variant="outline"
 				{disabled}
 				aria-label={value ? `${title}: ${chosen?.label ?? value}` : title}
+				aria-invalid={invalid || undefined}
+				aria-describedby={describedby}
 				{...props}
 				class="w-full justify-between font-normal"
 				{id}
 			>
-				<span class="truncate">{value ? (chosen?.label ?? value) : t('commands.choose')}</span>
+				<span class="truncate {value ? '' : 'text-muted-foreground'}">
+					{value ? (chosen?.label ?? value) : (placeholder ?? t('commands.choose'))}
+				</span>
 				<ChevronsUpDown class="text-muted-foreground" />
 			</Button>
 		{/snippet}

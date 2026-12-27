@@ -2,6 +2,24 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.10
+
+### Español
+
+- Al crear un mapa y en Configuración, el panel comprueba cada número antes de guardar: los que el juego no admite (un 0 que lo pararía todo, un negativo, decimales donde no van, más de lo que permite) salen en rojo con lo que falta, y no se guardan hasta corregirlos.
+- Los multiplicadores se eligen de una lista con los valores habituales (0,1, 0,5, 1, 2, 3, 5, 10, 20…), y se puede escribir cualquier otro. El nivel de dificultad dice hasta qué nivel salen los salvajes.
+- La tabla de puntos por nivel, con estadísticas separadas para el jugador, los dinos domados y los salvajes, ya se puede rellenar también al crear el mapa (paso Ajustes avanzados).
+- Nuevo punto de partida «Recomendado», con lo que suelen usar los servidores no oficiales: XP y recolección x3, doma x5, cría x10, pilas x3, el doble de peso por nivel, recoger construcciones siempre, mimos de cualquiera y tónico de olvido sin límite.
+- Un evento que multiplica un valor ya muy alto ya no puede impedir que arranque el mapa: se queda en el máximo que admite el juego.
+
+### English
+
+- When creating a map and in Settings, the panel checks every number before saving: the ones the game does not take (a 0 that would stop everything, a negative, decimals where they do not go, more than it allows) show in red with what is wrong, and are not saved until they are fixed.
+- Multipliers are chosen from a list of the usual values (0.1, 0.5, 1, 2, 3, 5, 10, 20…), and any other can be written. The difficulty level says up to what level wild dinos appear.
+- The points per level table, with separate stats for the player, tamed dinos and wild dinos, can now also be filled in when creating the map (Advanced settings step).
+- New “Recommended” starting point, with what unofficial servers usually run: XP and harvesting x3, taming x5, breeding x10, stacks x3, twice the weight per level, structures can always be picked up, anybody can cuddle babies and unlimited mindwipes.
+- An event that multiplies a value that is already very high can no longer stop the map from starting: it stays at the most the game takes.
+
 ## 0.2.9
 
 ### Español

@@ -4,7 +4,7 @@
 
 use crate::{
     app::App,
-    catalog::Files,
+    catalog::{self, Files},
     crypto,
     db::now,
     error::{Error, Result},
@@ -297,6 +297,8 @@ fn improve(files: &mut Files, effects: &Effects) -> Result<()> {
         for (key, lower) in effect.settings() {
             let value = normal.get(*key).and_then(|value| value.parse::<f64>().ok()).unwrap_or(1.0);
             let value = if *lower { value / times } else { value * times };
+            // A big event on a big value must not stop the map from starting.
+            let value = catalog::limits(key).fit(value);
             // Six decimals, without the zeros at the end.
             let text = format!("{value:.6}");
             let text = text.trim_end_matches('0').trim_end_matches('.');
