@@ -336,7 +336,15 @@ fn enforce_ini(config: &Config, user: &mut Ini) {
     user.set("SessionSettings", "SessionName", &config.name);
     user.set(SETTINGS, "RCONEnabled", "True");
     user.set(SETTINGS, "RCONPort", &config.rcon_port.to_string());
+    // With the culture of a Spanish machine the server did not show in the
+    // list of unofficial servers; with this one it does. Only when nobody
+    // chose another.
+    if user.get(CULTURE.0, CULTURE.1).is_none_or(str::is_empty) {
+        user.set(CULTURE.0, CULTURE.1, "en");
+    }
 }
+
+const CULTURE: (&str, &str) = ("Internationalization", "Culture");
 
 /// The lines of `enforce`.
 pub fn remove_enforced(user: &mut Ini) {
