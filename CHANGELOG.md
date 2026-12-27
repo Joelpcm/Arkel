@@ -2,6 +2,16 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.1
+
+### Español
+
+- El instalador avisa nada más empezar si tu usuario no puede escribir en la carpeta de datos, en vez de después de construir las imágenes.
+
+### English
+
+- The installer warns right at the start if your user cannot write in the data folder, instead of after building the images.
+
 ## 0.2.0
 
 ### Español
