@@ -74,7 +74,9 @@
 		if (
 			await attempt(() => api.put(`/servers/${server.id}/passwords`, values), t('common.saved'))
 		) {
-			saved = values;
+			// Read again: the panel makes one up when the administrator's is empty.
+			if (values.admin === '') await reveal();
+			else saved = values;
 		}
 	}
 

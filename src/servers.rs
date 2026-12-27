@@ -669,8 +669,10 @@ pub fn set_passwords(app: &App, id: &str, admin: Option<&str>, join: Option<&str
     let server = get(app, id)?;
     let mut content = read_files(app, id)?;
     if let Some(admin) = admin {
-        check_password(admin, 8)?;
-        content.user.set(SETTINGS, "ServerAdminPassword", admin);
+        // Empty asks for a new one, as when creating the server.
+        let admin = if admin.is_empty() { crypto::new_password() } else { admin.to_owned() };
+        check_password(&admin, 8)?;
+        content.user.set(SETTINGS, "ServerAdminPassword", &admin);
     }
     if let Some(join) = join {
         if !join.is_empty() {
