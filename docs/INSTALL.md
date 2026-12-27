@@ -37,7 +37,7 @@ cd Arkel
 ./install.sh
 ```
 
-El instalador nunca usa `sudo`. Comprueba lo que falta y dice qué ejecutar, construye las dos imágenes, crea el servicio y muestra la dirección y el código para crear el primer usuario. El panel arranca solo con la máquina si el usuario tiene *linger*; si el instalador no puede activarlo, te da la orden.
+El instalador pone la última versión publicada en [Releases](https://github.com/Joelpcm/Arkel/releases), aunque la carpeta tenga otra. Nunca usa `sudo`. Comprueba lo que falta y dice qué ejecutar, construye las dos imágenes, crea el servicio y muestra la dirección y el código para crear el primer usuario. El panel arranca solo con la máquina si el usuario tiene *linger*; si el instalador no puede activarlo, te da la orden.
 
 | Opción | Para qué |
 | --- | --- |
@@ -47,6 +47,7 @@ El instalador nunca usa `sudo`. Comprueba lo que falta y dice qué ejecutar, con
 | `--host-network` | Sin red privada, si no puedes tener `/dev/net/tun` |
 | `--behind-proxy` | El panel está detrás de un proxy con HTTPS (`--no-proxy` lo deshace) |
 | `--uninstall` | Quita el panel; los datos se quedan |
+| `--this-version` | Instala lo que tiene la carpeta, sin buscar la última versión publicada |
 
 Las opciones se recuerdan al actualizar.
 
@@ -95,8 +96,10 @@ En ese caso no uses `--behind-proxy`: tú sigues entrando por tu red. El enlace 
 Desde el panel: *Ajustes → Versión → Actualizar Arkel*. También a mano, en la máquina:
 
 ```bash
-cd Arkel && git pull && ./install.sh
+cd Arkel && ./install.sh
 ```
+
+Las dos formas ponen la última versión publicada en [Releases](https://github.com/Joelpcm/Arkel/releases). Nunca vuelven a una anterior: si la carpeta ya tiene una más nueva, se queda con ella.
 
 De las dos formas:
 
@@ -107,7 +110,7 @@ De las dos formas:
 Cómo funciona: el panel no puede actualizarse desde dentro de su contenedor. El instalador deja dos unidades de systemd de tu usuario, que trabajan en la carpeta que bajaste y con tu acceso a git:
 
 - `arkel-news.timer` mira una vez al día si hay versión nueva y le pasa al panel la lista de novedades. No instala nada.
-- `arkel-update.path` espera a que el panel deje una petición en `~/arkel-data/update` y entonces hace lo mismo que las órdenes de arriba. La petición es una palabra: no puede elegir qué se instala, siempre es la última versión del repositorio.
+- `arkel-update.path` espera a que el panel deje una petición en `~/arkel-data/update` y entonces hace lo mismo que las órdenes de arriba. La petición es una palabra: no puede elegir qué se instala, siempre es la última versión publicada del repositorio.
 
 Si mueves o borras la carpeta dejan de funcionar; vuelve a ejecutar el instalador desde la nueva. Si has cambiado algo en ella, el botón no lo pisa: te avisa y no hace nada. Lo que pasó la última vez está en `~/arkel-data/update/log`.
 

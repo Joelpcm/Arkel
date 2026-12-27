@@ -1702,7 +1702,7 @@ export const es = {
 	'version.nav_new': 'Versión nueva: {version}',
 	'version.latest': 'Es la última. Comprobado {ago}.',
 	'version.unwatched':
-		'Esta máquina no comprueba si hay versiones nuevas. Vuelve a ejecutar el instalador desde la carpeta que bajaste con git y lo hará cada día.',
+		'Esta máquina no comprueba si hay versiones nuevas. Vuelve a ejecutar el instalador desde la carpeta que bajaste de GitHub y lo hará cada día.',
 	'version.how': 'Ponerla a mano',
 	'version.how_text':
 		'En la máquina, con el usuario que instaló Arkel. Los mapas siguen en marcha mientras se actualiza el panel.',
@@ -1884,7 +1884,7 @@ export const es = {
 	'version.install_text':
 		'Tarda unos minutos. Al final esta página se cierra un momento y vuelve sola; los mapas siguen abiertos y nadie se desconecta. Antes se guarda una copia del panel, y si la versión nueva no funciona vuelve la de ahora.',
 	'version.step.download': 'Descargar la versión nueva',
-	'version.step.download_text': 'Con el acceso a git de tu máquina.',
+	'version.step.download_text': 'La última publicada en GitHub.',
 	'version.step.build': 'Prepararla',
 	'version.step.build_text':
 		'Es lo que más tarda, varios minutos. Puedes cerrar esta página: sigue sola.',
@@ -1895,6 +1895,8 @@ export const es = {
 	'version.details': 'Ver los detalles',
 	'version.failed.offline':
 		'No se ha podido llegar al repositorio de Arkel desde la máquina: no hay internet, o tu usuario ya no tiene acceso con git.',
+	'version.failed.no_release': 'Todavía no se ha publicado ninguna versión de Arkel.',
+	'version.failed.up_to_date': 'Ya tienes la última versión publicada. No se ha tocado nada.',
 	'version.failed.local_changes':
 		'La carpeta de Arkel en la máquina tiene cambios propios y no se puede poner la versión nueva encima. No se ha tocado nada.',
 	'version.failed.build':

@@ -1697,7 +1697,7 @@ export const en: Record<keyof typeof es, string> = {
 	'version.nav_new': 'New version: {version}',
 	'version.latest': 'It is the latest one. Checked {ago}.',
 	'version.unwatched':
-		'This machine does not look for new versions. Run the installer again from the folder you got with git and it will do it every day.',
+		'This machine does not look for new versions. Run the installer again from the folder you got from GitHub and it will do it every day.',
 	'version.how': 'Install it by hand',
 	'version.how_text':
 		'In the machine, as the user that installed Arkel. The maps keep running while the panel is updated.',
@@ -1877,7 +1877,7 @@ export const en: Record<keyof typeof es, string> = {
 	'version.install_text':
 		'It takes a few minutes. At the end this page closes for a moment and comes back on its own; the maps stay open and nobody is disconnected. A copy of the panel is kept first, and if the new version does not work this one comes back.',
 	'version.step.download': 'Download the new version',
-	'version.step.download_text': 'With the git access of your machine.',
+	'version.step.download_text': 'The latest one published on GitHub.',
 	'version.step.build': 'Prepare it',
 	'version.step.build_text':
 		'This takes the longest, several minutes. You can close this page: it goes on by itself.',
@@ -1888,6 +1888,9 @@ export const en: Record<keyof typeof es, string> = {
 	'version.details': 'See the details',
 	'version.failed.offline':
 		'The machine could not reach the repository of Arkel: there is no internet, or your user no longer has access with git.',
+	'version.failed.no_release': 'No version of Arkel has been published yet.',
+	'version.failed.up_to_date':
+		'You already have the latest published version. Nothing was touched.',
 	'version.failed.local_changes':
 		'The folder of Arkel in the machine has changes of its own, and the new version cannot go on top. Nothing was touched.',
 	'version.failed.build':

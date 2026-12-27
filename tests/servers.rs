@@ -33,8 +33,9 @@ async fn create_installs_configures_and_starts() {
 
     let live = panel.dir.path().join(format!("servers/{id}/saved/Config/WindowsServer"));
     let user = std::fs::read_to_string(live.join("GameUserSettings.ini")).unwrap();
-    for line in ["SessionName=Isla ñ", "ServerPassword=entra", "XPMultiplier=3", "ServerPVE=True", "RCONEnabled=True"]
-    {
+    let lines = ["SessionName=Isla ñ", "ServerPassword=entra", "XPMultiplier=3", "ServerPVE=True", "RCONEnabled=True"];
+    // Without it the server did not show in the list of unofficial servers.
+    for line in lines.into_iter().chain(["[Internationalization]", "Culture=en"]) {
         assert!(user.lines().any(|l| l == line), "{line} not in\n{user}");
     }
     assert!(std::fs::read_to_string(live.join("Game.ini")).unwrap().contains("MatingIntervalMultiplier=0.5"));

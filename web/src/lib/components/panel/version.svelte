@@ -29,7 +29,7 @@
 	let closed = $state(false);
 	let log = $state<string | null>(null);
 	let latest = $derived(news?.newer[0]);
-	let command = $derived(`cd ${news?.source ?? 'Arkel'} && git pull && ./install.sh`);
+	let command = $derived(`cd ${news?.source ?? 'Arkel'} && ./install.sh`);
 	let doing = $derived(news?.update?.status === 'running' ? news.update : null);
 	let failure = $derived(news?.update?.status === 'failed' ? news.update : null);
 	let updated = $derived(
