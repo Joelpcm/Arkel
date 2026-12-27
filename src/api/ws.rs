@@ -58,8 +58,9 @@ async fn snapshot(app: &App, user: &User) -> Result<Value> {
     operations.retain(|operation| visible(user, operation.server.as_deref()));
     let game = game::status(app).await?;
     let clusters = clusters::list(app)?;
-    let data =
-        json!({ "servers": servers, "operations": operations, "game": game, "clusters": clusters, "user": user });
+    let cores = app.live.cores();
+    let data = json!({ "servers": servers, "operations": operations, "game": game, "clusters": clusters,
+        "cores": cores, "user": user });
     Ok(json!({ "type": "snapshot", "data": data }))
 }
 
@@ -87,7 +88,7 @@ async fn serve(app: App, mut socket: WebSocket, mut user: User, token: String) -
                 Ok(event) => {
                     let wanted = match &*event {
                         Event::Server(view) => user.can("servers.view", &view.id),
-                        Event::Removed(_) | Event::Game(_) | Event::Clusters(_) => true,
+                        Event::Removed(_) | Event::Game(_) | Event::Clusters(_) | Event::Cores(_) => true,
                         Event::Operation(operation) => visible(&user, operation.server.as_deref()),
                         Event::Chat { server, .. } => user.can("console.view", server),
                         Event::Log { server, .. } => watching.as_ref() == Some(server),

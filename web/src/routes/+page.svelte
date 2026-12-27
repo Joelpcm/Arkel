@@ -14,6 +14,7 @@
 	} from '@lucide/svelte';
 	import { can } from '$lib/auth.svelte';
 	import { clock } from '$lib/clock.svelte';
+	import Cores from '$lib/components/cores.svelte';
 	import Empty from '$lib/components/empty.svelte';
 	import GameSection from '$lib/components/game-section.svelte';
 	import OperationBar from '$lib/components/operation-bar.svelte';
@@ -102,6 +103,7 @@
 					{#each live.servers as server (server.id)}<ServerCard {server} />{/each}
 				</div>
 				<div class="space-y-6">
+					<Cores />
 					<GameSection />
 					{#if activity.length}
 						<Section icon={Activity} title={t('dashboard.activity')}>

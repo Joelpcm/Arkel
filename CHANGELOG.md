@@ -2,6 +2,20 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.12
+
+### Español
+
+- El límite de procesador se puede poner de medio en medio núcleo: 1, 1,5, 2, 2,5, 3, 3,5… hasta 8, y después de uno en uno.
+- El procesador de cada mapa se muestra ahora sobre lo que puede usar (su límite o todos los núcleos): 100 % es que lo usa todo. Debajo dice cuántos núcleos está usando, por ejemplo «1,3 de 4 núcleos». La gráfica de evolución usa la misma medida.
+- Nuevo en el Panel: «Procesador de la máquina», con una gráfica pequeña por núcleo de los últimos 5 minutos. Como mucho se ven 16; si la máquina tiene más, se juntan los vecinos para que la página no se descoloque.
+
+### English
+
+- The processor limit can be set in halves: 1, 1.5, 2, 2.5, 3, 3.5… up to 8, and one by one after that.
+- The processor of each map is now shown against what it can use (its limit or every core): 100% means it uses all of it. Below it says how many cores it is using, such as “1.3 of 4 cores”. The history chart uses the same measure.
+- New on the Dashboard: “Machine processor”, with a small chart per core for the last 5 minutes. At most 16 are shown; if the machine has more, neighbours are put together so the page keeps its shape.
+
 ## 0.2.11
 
 ### Español
