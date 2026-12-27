@@ -87,7 +87,7 @@ Las instalaciones solo reciben versiones publicadas, así que lo que se sube a `
 1. En `main`, sube la versión en `Cargo.toml` (y `Cargo.lock`) y escribe qué trae en `CHANGELOG.md`, bajo `## 1.2.3`.
 2. En GitHub: *Actions → Publicar versión → Run workflow*, sobre `main`.
 
-Pasa las mismas comprobaciones que la CI y, si todo va bien, crea la release `v1.2.3` con las notas del CHANGELOG. Se niega si esa versión ya está publicada o si el CHANGELOG no dice nada de ella. Los paneles la ven en un día como mucho, o al pulsar *Buscar ahora*.
+Pasa las mismas comprobaciones que la CI y, si todo va bien, crea la release `v1.2.3`. Sus notas son todo lo que dice el CHANGELOG desde la release anterior, con un enlace a los cambios del código. Se niega si esa versión ya está publicada o si el CHANGELOG no dice nada de ella. Los paneles la ven en un día como mucho, o al pulsar *Buscar ahora*.
 
 ## Licencia
 

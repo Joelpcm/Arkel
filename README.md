@@ -87,7 +87,7 @@ Installations only get published versions, so what is pushed to `main` reaches n
 1. On `main`, raise the version in `Cargo.toml` (and `Cargo.lock`) and write what it brings in `CHANGELOG.md`, under `## 1.2.3`.
 2. On GitHub: *Actions → Publicar versión → Run workflow*, on `main`.
 
-It runs the same checks as CI and, if all goes well, creates the release `v1.2.3` with the notes from the CHANGELOG. It refuses a version that is already published or that the CHANGELOG says nothing about. Panels see it within a day, or at once with *Look now* (Settings → Version).
+It runs the same checks as CI and, if all goes well, creates the release `v1.2.3`. Its notes are everything the CHANGELOG says since the release before, with a link to the changes in the code. It refuses a version that is already published or that the CHANGELOG says nothing about. Panels see it within a day, or at once with *Look now* (Settings → Version).
 
 ## License
 
