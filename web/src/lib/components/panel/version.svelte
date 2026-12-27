@@ -19,7 +19,7 @@
 	import { confirm } from '$lib/confirm.svelte';
 	import { ago } from '$lib/format';
 	import { language, maybe, t } from '$lib/i18n';
-	import { attempt } from '$lib/live.svelte';
+	import { attempt, live } from '$lib/live.svelte';
 	import UpdateSteps from './update-steps.svelte';
 
 	const DAY = 86_400;
@@ -46,6 +46,15 @@
 		closed = false;
 	}
 	onMount(() => void attempt(load));
+
+	// The live data hears of a new version within a minute: this page too, and
+	// not only when it opens.
+	let heard: string | null | undefined;
+	$effect(() => {
+		const now = live.game?.panel ?? null;
+		if (heard !== undefined && now !== heard) void attempt(load);
+		heard = now;
+	});
 
 	$effect(() => {
 		if (!doing) return;
