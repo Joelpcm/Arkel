@@ -9,6 +9,24 @@ export function isChanged(value: string | undefined, standard?: string): boolean
 	return !same && !(standard !== '' && Number(value) === Number(standard));
 }
 
+/**
+ * What each point spent on a level gives, a bit over the game's own. Left as
+ * they are: melee and the health of tamed dinos, which the game keeps low on
+ * purpose and unbalance fights the most, and speed, which is off in the game.
+ */
+export const RECOMMENDED_STATS: Values = {
+	'PerLevelStatsMultiplier_Player[0]': '1.5', // health
+	'PerLevelStatsMultiplier_Player[1]': '1.5', // stamina
+	'PerLevelStatsMultiplier_Player[3]': '2', // oxygen
+	'PerLevelStatsMultiplier_Player[4]': '1.5', // food
+	'PerLevelStatsMultiplier_Player[5]': '1.5', // water
+	'PerLevelStatsMultiplier_Player[7]': '2', // weight
+	'PerLevelStatsMultiplier_Player[10]': '2', // fortitude
+	'PerLevelStatsMultiplier_DinoTamed[1]': '1.5',
+	'PerLevelStatsMultiplier_DinoTamed[4]': '1.5',
+	'PerLevelStatsMultiplier_DinoTamed[7]': '2'
+};
+
 export const presets: Record<string, Values> = {
 	official: { OverrideOfficialDifficulty: '5', DifficultyOffset: '1' },
 	recommended: {
@@ -29,10 +47,7 @@ export const presets: Record<string, Values> = {
 		BabyCuddleIntervalMultiplier: '0.1',
 		CropGrowthSpeedMultiplier: '3',
 		ItemStackSizeMultiplier: '3',
-		// More weight per level, the most asked for. Health and melee of tamed
-		// dinos are left alone: their normal values are already low on purpose.
-		'PerLevelStatsMultiplier_Player[7]': '2',
-		'PerLevelStatsMultiplier_DinoTamed[7]': '2',
+		...RECOMMENDED_STATS,
 		AlwaysAllowStructurePickup: 'True',
 		AllowAnyoneBabyImprintCuddle: 'True',
 		AllowFlyerCarryPvE: 'True',

@@ -377,7 +377,7 @@ export const en: Record<keyof typeof es, string> = {
 	'preset.solo_text': 'Singleplayer balance and bases that never expire.',
 	'preset.recommended': 'Recommended',
 	'preset.recommended_text':
-		'What unofficial servers usually run: XP and harvesting x3, taming x5, breeding x10, stacks x3 and twice the weight per level.',
+		'What unofficial servers usually run: XP and harvesting x3, taming x5, breeding x10, stacks x3 and more from each level: twice the weight and some more health, stamina and food.',
 
 	'settings.search': 'Search a setting…',
 	'settings.category': 'Category',
@@ -1449,6 +1449,9 @@ export const en: Record<keyof typeof es, string> = {
 	'levels.fill': 'Fill',
 	'levels.fit': 'Fit to {count} levels',
 	'stats.Base': 'Player: at the start',
+	'stats.recommend': 'Use the recommended ones',
+	'stats.recommend_text':
+		'A bit more from each point: weight, oxygen and fortitude x2; health, stamina, food and water x1.5. For tamed dinos, weight x2, stamina and food x1.5. Damage and speed are left alone, to keep the balance.',
 	'stats.zero':
 		'0 does not work: the game takes it as "normal". To make a point worth almost nothing, write 0.01. The gray numbers are the game\'s.',
 	'clamps.title': 'Item caps',
