@@ -278,7 +278,8 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - Dos actualizaciones completas, de unos 3 min. El panel dejó de contestar menos de un segundo. El mapa no se cerró, y el real siguió a 30 FPS mientras se compilaba. Hicieron falta unos 2 GB de memoria.
 - Una versión que no compila: sigue la que había. Una que cambia la base de datos y se cae al arrancar: vuelve la de antes en medio minuto, con su base de datos sana.
 - Sin acceso al repositorio, con cambios propios en la carpeta y con la actualización cortada a medias: lo dice, no toca nada y se puede repetir.
-- Sin probar: el botón contra el repositorio de GitHub (aquí el origen era local), y la vuelta atrás cuando también cambia la imagen de los mapas.
+- La vuelta atrás, también cuando cambia a la vez la imagen de los mapas y cuando el puerto nuevo está ocupado: quedan las imágenes y la configuración de antes.
+- Sin probar: el botón contra el repositorio de GitHub (aquí el origen era local).
 
 ## Más adelante
 
