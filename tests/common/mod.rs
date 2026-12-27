@@ -14,7 +14,11 @@ use engine::FakeEngine;
 use parking_lot::Mutex;
 use reqwest::{Method, StatusCode, header};
 use serde_json::{Value, json};
-use std::{net::SocketAddr, sync::Arc, time::Duration};
+use std::{
+    net::SocketAddr,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 use tempfile::TempDir;
 
 pub struct Panel {
@@ -124,9 +128,14 @@ pub async fn create(client: &Client, body: Value) -> String {
     answer.1["id"].as_str().unwrap().into()
 }
 
+/// How long a wait in a test can last. GitHub's machines are much slower than
+/// a desk and vary a lot: a few seconds were not always enough.
+const PATIENCE: Duration = Duration::from_secs(30);
+
 /// Wait until the server looks as expected.
 pub async fn until(client: &Client, id: &str, what: impl Fn(&Value) -> bool) -> Value {
-    for _ in 0..200 {
+    let end = Instant::now() + PATIENCE;
+    while Instant::now() < end {
         let (_, view) = client.get(&format!("/servers/{id}")).await;
         if what(&view) {
             return view;
@@ -138,7 +147,8 @@ pub async fn until(client: &Client, id: &str, what: impl Fn(&Value) -> bool) -> 
 
 /// Wait for the last operation to end and return it.
 pub async fn finished(client: &Client) -> Value {
-    for _ in 0..200 {
+    let end = Instant::now() + PATIENCE;
+    while Instant::now() < end {
         let (_, list) = client.get("/operations").await;
         let last = list.as_array().unwrap().last().unwrap().clone();
         if last["status"] != "running" {
@@ -146,7 +156,8 @@ pub async fn finished(client: &Client) -> Value {
         }
         tokio::time::sleep(Duration::from_millis(25)).await;
     }
-    panic!("operation never ended");
+    // Which one, and in which step: a slow machine and a stuck operation look alike.
+    panic!("operation never ended: {:#}", client.get("/operations").await.1);
 }
 
 /// Stands in for Discord.
