@@ -2,6 +2,18 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.3.0
+
+### Español
+
+- Instalar y actualizar ponen ahora la última versión publicada en GitHub (Releases), no lo último que haya en el repositorio: lo que está a medias no le llega a nadie. A mano basta con `cd Arkel && ./install.sh`, sin `git pull`; con `--this-version` instala la carpeta tal como está. Nunca se vuelve a una versión anterior.
+- Los mapas salen en la lista de servidores no oficiales aunque la máquina esté en español: el panel escribe siempre `Culture=en` en `[Internationalization]`, salvo que hayas puesto otra.
+
+### English
+
+- Installing and updating now take the latest version published on GitHub (Releases), not the latest that is in the repository: unfinished work reaches nobody. By hand, `cd Arkel && ./install.sh` is enough, without `git pull`; with `--this-version` it installs the folder as it is. It never goes back to an older version.
+- Maps show in the list of unofficial servers even when the machine is in Spanish: the panel always writes `Culture=en` in `[Internationalization]`, unless you set another one.
+
 ## 0.2.12
 
 ### Español
