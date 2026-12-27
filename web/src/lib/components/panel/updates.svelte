@@ -22,7 +22,22 @@
 			help={t('updates.auto_help')}
 			bind:checked={updates.auto}
 		/>
-		{#if updates.auto}
+		<Field id="verify" label={t('updates.verify')} help={t('updates.verify_help')}>
+			<Pick
+				id="verify"
+				bind:value={updates.verify}
+				options={(['never', 'weekly', 'monthly'] as const).map((value) => ({
+					value,
+					label: t(`updates.verify_${value}`)
+				}))}
+			/>
+		</Field>
+		<ToggleRow
+			label={t('updates.verify_after')}
+			help={t('updates.verify_after_help')}
+			bind:checked={updates.verify_after}
+		/>
+		{#if updates.auto || updates.verify !== 'never'}
 			<Field
 				id="hour"
 				label={t('updates.when')}

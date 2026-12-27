@@ -211,13 +211,19 @@ pub fn operation(app: &App, operation: &Operation) {
             "⚠️ No se pudo actualizar ARK. Mira el panel.".into(),
             "⚠️ ARK could not be updated. Check the panel.".into(),
         ),
+        (Some(_), "verify", None) => send(
+            app,
+            Kind::Failed,
+            "⚠️ No se pudieron comprobar los archivos de ARK. Mira el panel.".into(),
+            "⚠️ The files of ARK could not be checked. Check the panel.".into(),
+        ),
         (Some(_), "backup", Some(name)) => send(
             app,
             Kind::Failed,
             format!("⚠️ Falló la copia de **{name}**. Mira el panel."),
             format!("⚠️ The backup of **{name}** failed. Check the panel."),
         ),
-        (Some(_), "update" | "restart" | "start" | "recover", Some(name)) => send(
+        (Some(_), "update" | "verify" | "restart" | "start" | "recover", Some(name)) => send(
             app,
             Kind::Failed,
             format!("⚠️ **{name}** no pudo arrancar o reiniciarse. Mira el panel."),
@@ -225,6 +231,16 @@ pub fn operation(app: &App, operation: &Operation) {
         ),
         _ => {}
     }
+}
+
+/// Checking the files of the game found some that were wrong.
+pub fn repaired(app: &App) {
+    send(
+        app,
+        Kind::Update,
+        "🔧 Se comprobaron los archivos de ARK y se volvieron a descargar los que estaban mal.".into(),
+        "🔧 The files of ARK were checked and the wrong ones were downloaded again.".into(),
+    );
 }
 
 pub fn disk(app: &App, level: Level, free: u64) {

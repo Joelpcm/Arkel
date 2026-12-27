@@ -462,6 +462,7 @@ export const en: Record<keyof typeof es, string> = {
 	'backups.reason.scheduled': 'Scheduled',
 	'backups.reason.before_restore': 'Before restoring',
 	'backups.reason.before_update': 'Before updating',
+	'backups.reason.before_verify': 'Before checking the game',
 	'backups.download': 'Download',
 	'backups.restore': 'Restore',
 	'backups.delete': 'Delete',
@@ -546,6 +547,7 @@ export const en: Record<keyof typeof es, string> = {
 
 	'nav.settings': 'Settings',
 	'operation.update': 'Updating ARK',
+	'operation.verify': 'Checking the files of ARK',
 	'step.warn': 'Warning the players. {time} left',
 	'step.find': 'Asking Steam for the latest version…',
 	'step.close_maps': 'Closing the running maps…',
@@ -568,7 +570,10 @@ export const en: Record<keyof typeof es, string> = {
 	'game.check': 'Check for updates',
 	'game.repair': 'Verify the files',
 	'game.repair_text':
-		'Steam checks the whole game and repairs what is wrong. Servers must be stopped.',
+		'Steam checks the whole game and downloads again what is wrong. If there is a new version, it installs it too.',
+	'game.repair_up':
+		'Steam checks the whole game and downloads again what is wrong. All maps share the game, so the running ones are closed (with the world saved) and open again by themselves. If there is a new version, it is installed too.',
+	'game.verified': 'Files checked {ago}',
 	'panel.title': 'Settings',
 	'panel.subtitle': 'Updates, backups and notices',
 	'updates.title': 'ARK updates',
@@ -580,6 +585,15 @@ export const en: Record<keyof typeof es, string> = {
 	'updates.from_hour': 'Only from {time} on',
 	'updates.when_help':
 		'If you choose an hour, it updates within the three hours after it. {zone} time.',
+	'updates.verify': 'Check the files of the game',
+	'updates.verify_help':
+		'Steam goes through the whole game and downloads again what is damaged, at the same hour as the updates and warning the players the same way. If there is a new version not installed yet, it waits until it is.',
+	'updates.verify_never': 'Never',
+	'updates.verify_weekly': 'Every week',
+	'updates.verify_monthly': 'Every month',
+	'updates.verify_after': 'Check them when updating too',
+	'updates.verify_after_help':
+		'It takes a few more minutes with the maps closed, but a half-finished download does not leave the game broken.',
 	'updates.backup': 'Make a backup first',
 	'updates.backup_help': 'Also before starting with other mods or updated ones.',
 	'discord.title': 'Discord notices',
@@ -900,6 +914,7 @@ export const en: Record<keyof typeof es, string> = {
 	'audit.cluster.delete': 'deleted the cluster',
 	'audit.game.install': 'installed ARK',
 	'audit.game.update': 'updated ARK',
+	'audit.game.verify': 'asked to check the files of ARK',
 	'audit.operation.cancel': 'cancelled:',
 	'audit.settings.updates': 'changed the updates',
 	'audit.settings.discord': 'changed the Discord notices',

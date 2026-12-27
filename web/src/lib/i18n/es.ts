@@ -462,6 +462,7 @@ export const es = {
 	'backups.reason.scheduled': 'Programada',
 	'backups.reason.before_restore': 'Antes de restaurar',
 	'backups.reason.before_update': 'Antes de actualizar',
+	'backups.reason.before_verify': 'Antes de comprobar el juego',
 	'backups.download': 'Descargar',
 	'backups.restore': 'Restaurar',
 	'backups.delete': 'Borrar',
@@ -546,6 +547,7 @@ export const es = {
 
 	'nav.settings': 'Ajustes',
 	'operation.update': 'Actualizando ARK',
+	'operation.verify': 'Comprobando los archivos de ARK',
 	'step.warn': 'Avisando a los jugadores. Faltan {time}',
 	'step.find': 'Preguntando a Steam por la última versión…',
 	'step.close_maps': 'Cerrando los mapas en marcha…',
@@ -567,7 +569,10 @@ export const es = {
 	'game.check': 'Buscar actualizaciones',
 	'game.repair': 'Verificar los archivos',
 	'game.repair_text':
-		'Steam comprueba el juego entero y repara lo que esté mal. Los servidores tienen que estar parados.',
+		'Steam comprueba el juego entero y vuelve a descargar lo que esté mal. Si hay una versión nueva, también la instala.',
+	'game.repair_up':
+		'Steam comprueba el juego entero y vuelve a descargar lo que esté mal. Como todos los mapas comparten el juego, se cierran los que estén en marcha (con el mundo guardado) y se vuelven a abrir solos. Si hay una versión nueva, también se instala.',
+	'game.verified': 'Archivos comprobados {ago}',
 	'panel.title': 'Ajustes',
 	'panel.subtitle': 'Actualizaciones, copias y avisos',
 	'updates.title': 'Actualizaciones de ARK',
@@ -579,6 +584,15 @@ export const es = {
 	'updates.from_hour': 'Solo a partir de las {time}',
 	'updates.when_help':
 		'Si eliges una hora, se actualiza entre esa hora y las tres siguientes. Hora de {zone}.',
+	'updates.verify': 'Comprobar los archivos del juego',
+	'updates.verify_help':
+		'Steam revisa el juego entero y vuelve a descargar lo que esté dañado, a la misma hora que las actualizaciones y avisando a los jugadores igual. Si hay una versión nueva sin instalar, espera a que se instale.',
+	'updates.verify_never': 'Nunca',
+	'updates.verify_weekly': 'Cada semana',
+	'updates.verify_monthly': 'Cada mes',
+	'updates.verify_after': 'Comprobarlos también al actualizar',
+	'updates.verify_after_help':
+		'Tarda unos minutos más con los mapas cerrados, pero así una descarga a medias no deja el juego roto.',
 	'updates.backup': 'Hacer una copia antes',
 	'updates.backup_help': 'También antes de arrancar con otros mods o con mods actualizados.',
 	'discord.title': 'Avisos en Discord',
@@ -901,6 +915,7 @@ export const es = {
 	'audit.cluster.delete': 'borró el clúster',
 	'audit.game.install': 'instaló ARK',
 	'audit.game.update': 'actualizó ARK',
+	'audit.game.verify': 'mandó comprobar los archivos de ARK',
 	'audit.operation.cancel': 'canceló:',
 	'audit.settings.updates': 'cambió las actualizaciones',
 	'audit.settings.discord': 'cambió los avisos de Discord',

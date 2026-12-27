@@ -2,6 +2,20 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.11
+
+### Español
+
+- Comprobar los archivos del juego cada semana o cada mes (Ajustes → Actualizaciones): Steam revisa ARK entero y vuelve a descargar lo que esté dañado, a la hora de las actualizaciones automáticas. Los mapas en marcha se cierran avisando a los jugadores y con una copia antes, y se vuelven a abrir solos.
+- También se comprueban al instalar cada versión nueva (se puede quitar), para que una descarga a medias no deje el juego roto.
+- «Verificar los archivos» ya no pide parar los servidores: avisa a los jugadores, cierra los mapas y los vuelve a abrir. El panel dice cuándo se comprobaron por última vez, y avisa por Discord si tuvo que reparar algo.
+
+### English
+
+- Check the files of the game every week or every month (Settings → Updates): Steam goes through the whole of ARK and downloads again what is damaged, at the hour of the automatic updates. Running maps are closed warning the players and with a backup first, and open again by themselves.
+- They are also checked when installing each new version (it can be turned off), so that a half-finished download does not leave the game broken.
+- “Verify the files” no longer needs the servers stopped: it warns the players, closes the maps and opens them again. The panel says when they were last checked, and tells on Discord if something had to be repaired.
+
 ## 0.2.10
 
 ### Español

@@ -25,6 +25,17 @@ const TRY_AGAIN: i64 = 6 * 3600;
 const WINDOW: u32 = 3;
 /// How long to wait for a server that is doing something else.
 const PATIENCE: Duration = Duration::from_secs(900);
+const DAY: i64 = 86_400;
+
+/// How often every file of the game is checked.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Verify {
+    #[default]
+    Never,
+    Weekly,
+    Monthly,
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Settings {
@@ -37,12 +48,47 @@ pub struct Settings {
     /// Only from this hour on, or at any time.
     pub hour: Option<u32>,
     pub timezone: String,
+    /// Check every file now and then, at the same hour as the updates.
+    #[serde(default)]
+    pub verify: Verify,
+    /// Check every file when installing a new version too.
+    #[serde(default = "yes")]
+    pub verify_after: bool,
+}
+
+const fn yes() -> bool {
+    true
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { auto: false, minutes: 15, backup: true, hour: None, timezone: "UTC".into() }
+        Self {
+            auto: false,
+            minutes: 15,
+            backup: true,
+            hour: None,
+            timezone: "UTC".into(),
+            verify: Verify::Never,
+            verify_after: true,
+        }
     }
+}
+
+/// What the maps are closed for.
+#[derive(Clone, Copy)]
+struct Job {
+    kind: &'static str,
+    why: Why,
+    reason: Reason,
+    /// Check every file, not only what changed.
+    validate: bool,
+}
+
+impl Job {
+    fn update(settings: &Settings) -> Self {
+        Self { kind: "update", why: Why::Update, reason: Reason::BeforeUpdate, validate: settings.verify_after }
+    }
+    const VERIFY: Self = Self { kind: "verify", why: Why::Care, reason: Reason::BeforeVerify, validate: true };
 }
 
 pub fn settings(app: &App) -> Result<Settings> {
@@ -100,7 +146,26 @@ pub fn start(app: &App, minutes: u32) -> Result<Operation> {
             return Err(Error::conflict("up_to_date", "The game is already up to date"));
         }
         owned.db.set_setting("game.tried", Some(&format!("{build} {}", now())))?;
-        update(&owned, &progress, minutes).await
+        let job = Job::update(&settings(&owned)?);
+        maintain(&owned, &progress, minutes, job).await.map(drop)
+    })
+}
+
+/// Check every file of the game and download again what is wrong, closing
+/// and opening the maps as an update does. A new version, if there is one,
+/// comes too: Steam always installs the latest.
+pub fn start_verify(app: &App, minutes: u32) -> Result<Operation> {
+    servers::check_minutes(minutes)?;
+    if !game::installed(app) {
+        return Err(Error::conflict("not_installed", "The game is not installed yet"));
+    }
+    let owned = app.clone();
+    ops::start(app, "verify", None, |progress| async move {
+        owned.db.set_setting("game.verify_tried", Some(&now().to_string()))?;
+        if maintain(&owned, &progress, minutes, Job::VERIFY).await? {
+            notify::repaired(&owned);
+        }
+        Ok(())
     })
 }
 
@@ -108,15 +173,16 @@ async fn running(app: &App, id: &str) -> Result<bool> {
     Ok(app.engine.inspect_server(id).await?.is_some_and(|state| state.running))
 }
 
-/// Close every map, change the files and open the maps again.
-async fn update(app: &App, progress: &Progress, minutes: u32) -> Result<()> {
+/// Close every map, change the files and open the maps again. Says whether
+/// something had to be downloaded.
+async fn maintain(app: &App, progress: &Progress, minutes: u32, job: Job) -> Result<bool> {
     let backup = settings(app)?.backup;
     let (go, _) = watch::channel(false);
     let mut maps = JoinSet::new();
-    let result = close_and_install(app, progress, &go, &mut maps, minutes, backup).await;
+    let result = close_and_install(app, progress, &go, &mut maps, minutes, backup, job).await;
     if result.is_err() {
         // The players of the other maps keep playing.
-        app.ops.cancel_all("update");
+        app.ops.cancel_all(job.kind);
     }
     progress.step("reopen");
     go.send_replace(true);
@@ -131,7 +197,8 @@ async fn close_and_install(
     maps: &mut JoinSet<()>,
     minutes: u32,
     backup: bool,
-) -> Result<()> {
+    job: Job,
+) -> Result<bool> {
     let (tell, mut closed) = mpsc::unbounded_channel();
     let mut taken = HashSet::new();
     loop {
@@ -141,7 +208,8 @@ async fn close_and_install(
             if !taken.contains(&server.id) && running(app, &server.id).await? {
                 taken.insert(server.id.clone());
                 waiting += 1;
-                maps.spawn(reopen(app.clone(), server.id, go.subscribe(), tell.clone(), minutes, backup));
+                let backup = backup.then_some(job.reason);
+                maps.spawn(reopen(app.clone(), server.id, go.subscribe(), tell.clone(), minutes, backup, job));
             }
         }
         for _ in 0..waiting {
@@ -159,7 +227,7 @@ async fn close_and_install(
         }
         // Somebody started another map while the others were closing.
         if !late {
-            return game::install(app, progress, false).await;
+            return game::install(app, progress, job.validate).await;
         }
     }
 }
@@ -171,17 +239,18 @@ async fn reopen(
     go: watch::Receiver<bool>,
     tell: mpsc::UnboundedSender<Result<()>>,
     minutes: u32,
-    backup: bool,
+    backup: Option<Reason>,
+    job: Job,
 ) {
     let deadline = tokio::time::Instant::now() + PATIENCE;
     loop {
         let (owned, server, mut ready, say) = (app.clone(), id.clone(), go.clone(), tell.clone());
         let work = |progress: Progress| async move {
             let result = async {
-                servers::warn(&owned, &server, Why::Update, minutes, &progress).await?;
+                servers::warn(&owned, &server, job.why, minutes, &progress).await?;
                 servers::pause(&owned, &server, &progress).await?;
-                if backup {
-                    backup::make(&owned, &server, Reason::BeforeUpdate, "", &progress).await?;
+                if let Some(reason) = backup {
+                    backup::make(&owned, &server, reason, "", &progress).await?;
                 }
                 Ok(())
             }
@@ -197,7 +266,7 @@ async fn reopen(
             }
             result
         };
-        match ops::run(&app, "update", Some(&id), work).await {
+        match ops::run(&app, job.kind, Some(&id), work).await {
             Err(error) if error.code == "busy" && !*go.borrow() && tokio::time::Instant::now() < deadline => {
                 tokio::time::sleep(Duration::from_secs(2)).await;
             }
@@ -216,6 +285,17 @@ pub fn is_time(settings: &Settings, at: i64) -> bool {
     let zone = chrono_tz::Tz::from_str(&settings.timezone).unwrap_or(chrono_tz::UTC);
     let hour = DateTime::<Utc>::from_timestamp(at, 0).unwrap_or_default().with_timezone(&zone).hour();
     (hour + 24 - from) % 24 < WINDOW
+}
+
+/// Whether the files are due for a check. A few hours early is fine: it only
+/// starts at the chosen hour, so the day does not move later each time.
+pub fn verify_due(verify: Verify, last: Option<i64>, at: i64) -> bool {
+    let days = match verify {
+        Verify::Never => return false,
+        Verify::Weekly => 7,
+        Verify::Monthly => 30,
+    };
+    last.is_none_or(|last| at - last >= days * DAY - i64::from(WINDOW + 1) * 3600)
 }
 
 fn tried_lately(tried: Option<&str>, build: &str, at: i64) -> bool {
@@ -239,6 +319,19 @@ pub async fn turn(app: &App) -> Result<()> {
     {
         tracing::info!("updating the game from build {build} to {latest}");
         start(app, settings.minutes)?;
+        return Ok(());
+    }
+    // With a version waiting, checking would install it: that is for the
+    // updates to decide.
+    let number = |key: &str| app.db.setting(key).map(|value| value.and_then(|at| at.parse::<i64>().ok()));
+    let (verified, tried) = (number("game.verified_at")?, number("game.verify_tried")?.unwrap_or(0));
+    if latest == build
+        && verify_due(settings.verify, verified, now())
+        && is_time(&settings, now())
+        && now() - tried >= TRY_AGAIN
+    {
+        tracing::info!("checking the files of the game");
+        start_verify(app, settings.minutes)?;
     }
     Ok(())
 }
@@ -269,5 +362,17 @@ mod tests {
         assert!(is_time(&settings, 0));
         assert!(tried_lately(Some("12 1000"), "12", 2000));
         assert!(!tried_lately(Some("12 1000"), "13", 2000) && !tried_lately(Some("12 1000"), "12", 100_000));
+    }
+
+    #[test]
+    fn files_are_checked_as_often_as_chosen() {
+        let week = 7 * DAY;
+        assert!(!verify_due(Verify::Never, None, week));
+        assert!(verify_due(Verify::Weekly, None, 0));
+        assert!(!verify_due(Verify::Weekly, Some(0), week - DAY));
+        // The same day of the next week, even if the last one ended late.
+        assert!(verify_due(Verify::Weekly, Some(3600), week));
+        assert!(!verify_due(Verify::Monthly, Some(0), week * 2));
+        assert!(verify_due(Verify::Monthly, Some(0), 30 * DAY));
     }
 }

@@ -18,6 +18,7 @@
 	let up = $derived(live.servers.some((server) => server.phase !== 'stopped'));
 	let checking = $state(false);
 	let asking = $state(false);
+	let verifying = $state(false);
 
 	async function check() {
 		checking = true;
@@ -26,12 +27,17 @@
 	}
 
 	async function repair() {
+		// With maps open the players are warned, as for an update.
+		if (up) {
+			verifying = true;
+			return;
+		}
 		const yes = await confirm({
 			title: t('game.repair'),
 			text: t('game.repair_text'),
 			action: t('game.repair')
 		});
-		if (yes) await attempt(() => api.post('/game/install'));
+		if (yes) await attempt(() => api.post('/game/verify', { minutes: 0 }));
 	}
 </script>
 
@@ -50,7 +56,8 @@
 		<p class="text-sm text-muted-foreground">
 			{[
 				game.latest && !newer && t('game.current'),
-				game.checked_at && t('game.checked', { ago: ago(game.checked_at, clock.now) })
+				game.checked_at && t('game.checked', { ago: ago(game.checked_at, clock.now) }),
+				game.verified_at && t('game.verified', { ago: ago(game.verified_at, clock.now) })
 			]
 				.filter(Boolean)
 				.join(' · ')}
@@ -66,7 +73,7 @@
 						<RefreshCw class={checking ? 'animate-spin' : ''} />{t('game.check')}
 					</Button>
 				{/if}
-				<Button variant="ghost" size="sm" disabled={busy || up} onclick={repair}>
+				<Button variant="ghost" size="sm" disabled={busy} onclick={repair}>
 					<Wrench />{t('game.repair')}
 				</Button>
 			</div>
@@ -81,5 +88,15 @@
 		action={t('game.update')}
 		onclose={() => (asking = false)}
 		onaccept={(minutes) => attempt(() => api.post('/game/update', { minutes }))}
+	/>
+{/if}
+
+{#if verifying}
+	<WarnDialog
+		title={t('game.repair')}
+		text={t('game.repair_up')}
+		action={t('game.repair')}
+		onclose={() => (verifying = false)}
+		onaccept={(minutes) => attempt(() => api.post('/game/verify', { minutes }))}
 	/>
 {/if}

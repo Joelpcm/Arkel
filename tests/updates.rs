@@ -15,10 +15,13 @@ async fn started(client: &Client, name: &str) -> String {
 
 /// Wait for the last operation of the shared game.
 async fn update_ended(client: &Client) -> Value {
+    ended(client, "update").await
+}
+
+async fn ended(client: &Client, kind: &str) -> Value {
     for _ in 0..400 {
         let (_, list) = client.get("/operations").await;
-        let last =
-            list.as_array().unwrap().iter().rfind(|op| op["kind"] == "update" && op["server"].is_null()).cloned();
+        let last = list.as_array().unwrap().iter().rfind(|op| op["kind"] == kind && op["server"].is_null()).cloned();
         if let Some(last) = last.filter(|op| op["status"] != "running") {
             return last;
         }
@@ -104,6 +107,62 @@ async fn nothing_changes_when_a_map_cannot_save() {
     update::turn(&panel.app).await.unwrap();
     let end = update_ended(&client).await;
     assert_eq!(end["status"], "done", "{end}");
+}
+
+#[tokio::test]
+async fn the_files_are_checked_with_the_maps_closed() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let seen = discord(&panel).await;
+    let webhook = "https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz0123456789";
+    let body = json!({ "webhook": webhook, "events": ["update", "failed"], "language": "es" });
+    client.call(Method::PUT, "/settings/discord", body).await;
+    assert_eq!(code(&client.post("/game/verify", json!({})).await), "not_installed");
+    let id = started(&client, "A").await;
+    let stopped = create(&client, json!({ "name": "C", "map": "Ragnarok", "max_players": 5 })).await;
+    // Downloading it all from scratch is as good as checking it.
+    assert!(client.get("/game").await.1["verified_at"].is_number());
+    panel.app.db.set_setting("game.verified_at", None).unwrap();
+
+    assert_eq!(code(&client.post("/game/verify", json!({ "minutes": 61 })).await), "bad_minutes");
+    assert_eq!(client.post("/game/verify", json!({ "minutes": 0 })).await.0, StatusCode::ACCEPTED);
+    let end = ended(&client, "verify").await;
+    assert_eq!(end["status"], "done", "{end}");
+    assert_eq!(panel.engine.jobs.lock().last().unwrap(), "install install validate");
+    assert!(panel.engine.running(&id) && !panel.engine.running(&stopped));
+    assert_eq!(client.get(&format!("/servers/{id}/backups")).await.1[0]["reason"], "before_verify");
+    assert!(client.get("/game").await.1["verified_at"].is_number());
+    let audit = client.get("/audit").await.1;
+    assert!(audit.to_string().contains("game.verify"), "{audit}");
+
+    // Nothing to download: all was fine, and nobody is told.
+    *panel.engine.job_log.lock() = vec![
+        "Update state (0x5) verifying install, progress: 50.00 (4 / 9)",
+        "Success! App '2430930' fully installed.",
+    ];
+    client.post("/game/verify", json!({})).await;
+    assert_eq!(ended(&client, "verify").await["status"], "done");
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let texts: Vec<_> = seen.lock().iter().map(|(_, body)| body["content"].as_str().unwrap().to_owned()).collect();
+    assert_eq!(texts, ["🔧 Se comprobaron los archivos de ARK y se volvieron a descargar los que estaban mal."]);
+
+    // On its own: as often as chosen, and never with a version waiting.
+    let settings = json!({ "auto": false, "minutes": 0, "backup": false, "hour": null, "timezone": "UTC",
+        "verify": "weekly", "verify_after": true });
+    assert_eq!(client.call(Method::PUT, "/settings/updates", settings).await.0, StatusCode::NO_CONTENT);
+    update::turn(&panel.app).await.unwrap();
+    assert!(!panel.app.ops.busy(None), "checked a moment ago");
+    let old = (chrono::Utc::now().timestamp() - 8 * 86_400).to_string();
+    panel.app.db.set_setting("game.verified_at", Some(&old)).unwrap();
+    *panel.engine.build.lock() += 1;
+    client.post("/game/check", json!({})).await;
+    update::turn(&panel.app).await.unwrap();
+    assert!(!panel.app.ops.busy(None), "a new version is waiting");
+    *panel.engine.build.lock() -= 1;
+    client.post("/game/check", json!({})).await;
+    update::turn(&panel.app).await.unwrap();
+    assert_eq!(ended(&client, "verify").await["status"], "done");
+    assert_eq!(client.get("/settings").await.1["updates"]["verify"], "weekly");
 }
 
 #[tokio::test]

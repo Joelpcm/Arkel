@@ -18,7 +18,7 @@
 	});
 	let cancels = $derived(
 		operation.until !== null &&
-			(operation.kind === 'update'
+			(operation.kind === 'update' || operation.kind === 'verify'
 				? can('game.update')
 				: can('servers.power', operation.server ?? undefined))
 	);
