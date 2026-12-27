@@ -281,7 +281,7 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - Una versión que no compila: sigue la que había. Una que cambia la base de datos y se cae al arrancar: vuelve la de antes en medio minuto, con su base de datos sana.
 - Sin acceso al repositorio, con cambios propios en la carpeta y con la actualización cortada a medias: lo dice, no toca nada y se puede repetir.
 - La vuelta atrás, también cuando cambia a la vez la imagen de los mapas y cuando el puerto nuevo está ocupado: quedan las imágenes y la configuración de antes.
-- Sin probar: el botón contra el repositorio de GitHub (aquí el origen era local).
+- El botón contra el repositorio de GitHub: el usuario pasó de la 0.2.0 a la 0.2.2 desde el navegador el 27 de diciembre, en 3 min 20 s, con el mapa real abierto.
 
 ## Decisiones de la fase 32
 
