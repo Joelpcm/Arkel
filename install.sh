@@ -114,7 +114,13 @@ if [ "$network" = arkel ]; then
   sudo apt install netavark aardvark-dns"
 fi
 
-mkdir -p "$data" "$units"
+mkdir -p "$data" "$units" 2> /dev/null || fail "your user cannot create $data"
+# Now, and not after building the images, which takes a while. Without -R:
+# the files of the game belong to the user inside its container.
+for path in "$data" "$data/arkel.db" "$data/secret.key" "$data/update"; do
+  [ ! -e "$path" ] || [ -w "$path" ] || fail "your user cannot write in $path. If it is yours, give it back with:
+  sudo chown $(id -un): $path"
+done
 free=$(df --output=avail -BG "$data" | tail -n 1 | tr -dc 0-9)
 [ "$free" -ge 25 ] || say "Warning: only $free GB free in $data. The game needs 20 GB, plus worlds and backups."
 systemctl --user enable --now --quiet podman.socket
