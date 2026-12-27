@@ -48,6 +48,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - `install.sh` con la red privada `arkel` (por el mismo motivo) y en otra distribución que no sea Debian 13.
 - `deploy/compose.yaml`: se instala y prueba con el Quadlet.
 - Entrada de un jugador real a un servidor.
+- **El servidor no sale en la lista de no oficiales** (27-12-2026, ASA 104.13, versión del cliente igual, sin filtros en el juego). Comprobado: el puerto UDP 7777 se reenvía bien (vuelve por la IP pública); el servidor dice que se anuncia y mantiene conexión con Epic; el nombre con Ñ no era. Sin `-NOSTEAM` se cuelga al arrancar con nuestro Wine; con el Proton completo (`proton run`, `default_pfx` y `steamclient.so` de SteamCMD) Steam arranca bien, pero tampoco salía. Falta: entrar con `open IP:7777` y buscarlo desde fuera de esa red.
 - Actualizar ASA de una compilación a otra: aquí solo está la última. El recorrido entero se probó con el juego simulado, y la consulta a Steam, de verdad.
 - Un aviso en un canal real de Discord (hace falta un webhook): se probó contra un Discord simulado.
 - Un viaje real entre dos mapas de un clúster: necesita dos mapas a la vez (unos 22 GB de memoria; aquí hay 18) y un jugador.
