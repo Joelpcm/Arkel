@@ -44,6 +44,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 35. Versión 0.2.4: órdenes del juego con listas y acciones por jugador | Terminada |
 | 36. Versión 0.2.5: respuestas en el chat y votaciones de día y noche | Terminada |
 | 37. Versión 0.2.6: resumen de cómo se ha jugado y aviso semanal | Terminada |
+| 38. Versión 0.2.7: cuidados automáticos (reinicio inteligente y FPS) | Terminada |
 
 ## Sin verificar
 
@@ -328,6 +329,15 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - Hasta ahora solo se guardaba el tiempo total de cada jugador. Desde esta versión, la tabla `play` guarda los segundos de cada jugador por día (UTC), con el mismo criterio de antes: el tiempo entre dos vistas de la misma visita. Se guarda un año largo (400 días).
 - El resumen cuenta días enteros de UTC, hoy incluido. Jugadores son los que han entrado en ese tiempo (aunque fuera un momento) y nuevos, los que entraron por primera vez. El máximo a la vez sale del uso por minutos, que se guarda 30 días.
 - El aviso semanal sale los lunes desde las 10:00 de donde está quien guardó los avisos (la zona del navegador se guarda al guardar) y solo una vez por semana. Si el panel estaba apagado todo el lunes, esa semana no hay aviso. Es un aviso más de los que se eligen; en instalaciones nuevas viene puesto.
+
+## Decisiones de la fase 38
+
+- Los ajustes van en la tabla `features` con el nombre `care`. Todo viene apagado. Un bucle mira cada minuto los mapas abiertos y listos, sin otra operación en curso.
+- Vacío y muchas horas: reinicia si lleva al menos las horas elegidas abierto (desde que estuvo listo) y nadie dentro desde hace 10 minutos, según una lista de jugadores de menos de 2 minutos.
+- Memoria: cuenta si pasa de la cifra 3 minutos seguidos. Si el mapa tiene límite, solo se puede elegir menos (al llegar al límite se cierra solo).
+- FPS: cuenta si el último dato de `ServerPerf` está por debajo durante los minutos elegidos. Puede solo avisar por Discord o reiniciar.
+- Nunca más de un reinicio automático por hora, aunque se cancele o falle. Por memoria o FPS, el mapa debe llevar una hora abierto; si vuelve a pasar antes de 6 horas de otro reinicio por lo mismo, solo avisa por Discord. Esa memoria se pierde si se reinicia el panel.
+- El reinicio es el de siempre (operación `restart`, con la cuenta atrás «por mantenimiento»), así que no cuenta como caída. Queda en el registro de actividad como «panel» con el motivo, y hay un aviso nuevo de Discord, «care», que en instalaciones nuevas viene puesto.
 
 ## Más adelante
 

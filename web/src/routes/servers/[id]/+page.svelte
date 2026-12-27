@@ -9,6 +9,7 @@
 	import Page from '$lib/components/page.svelte';
 	import Pick from '$lib/components/pick.svelte';
 	import Backups from '$lib/components/server/backups.svelte';
+	import Care from '$lib/components/server/care.svelte';
 	import Census from '$lib/components/server/census.svelte';
 	import Chat from '$lib/components/server/chat.svelte';
 	import Console from '$lib/components/server/console.svelte';
@@ -143,6 +144,7 @@
 						>
 							<Events {server} />
 							<Tasks {server} />
+							<Care {server} />
 						</div>{:else}<Overview {server} />{/if}
 				{/key}
 			</div>

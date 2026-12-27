@@ -69,10 +69,18 @@
 	const who = (entry: AuditEntry) =>
 		entry.action === 'auth.failed' ? t('audit.nobody') : entry.username;
 	const what = (entry: AuditEntry) => maybe(`audit.${entry.action}`) ?? entry.action;
-	const detail = (entry: AuditEntry) =>
-		entry.action === 'operation.cancel'
-			? (maybe(`operation.${entry.detail}`) ?? entry.detail)
-			: entry.detail;
+	const detail = (entry: AuditEntry) => {
+		if (entry.action === 'operation.cancel')
+			return maybe(`operation.${entry.detail}`) ?? entry.detail;
+		if (entry.action === 'server.auto_restart')
+			return maybe(`care.reason.${entry.detail}`) ?? entry.detail;
+		if (entry.action === 'server.care')
+			return entry.detail
+				.split(', ')
+				.map((name) => maybe(`care.short.${name}`) ?? name)
+				.join(', ');
+		return entry.detail;
+	};
 </script>
 
 <Page>
