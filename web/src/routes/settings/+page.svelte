@@ -78,7 +78,10 @@
 			if (key) await api.put('/settings/curseforge', { key });
 			if (changed('discord') || webhook) {
 				const { events, language } = discord;
-				await api.put('/settings/discord', { events, language, ...(webhook ? { webhook } : {}) });
+				// The weekly summary goes on Monday morning where whoever saves it is.
+				const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+				const body = { events, language, timezone, ...(webhook ? { webhook } : {}) };
+				await api.put('/settings/discord', body);
 			}
 		}, t('common.saved'));
 		if (okay) await load();

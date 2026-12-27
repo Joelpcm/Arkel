@@ -5,10 +5,10 @@ use crate::{
     app::App,
     auth::{User, audit},
     census::{self, Detail, Summary},
-    error::Result,
+    error::{Error, Result},
     people::{self, Roster},
     players::{self, List, Players},
-    servers,
+    servers, summary,
     tribes::{self, Log, Search},
 };
 use axum::{
@@ -23,6 +23,7 @@ pub fn routes() -> Router<App> {
         .route("/servers/{id}/players", get(show))
         .route("/servers/{id}/players/{player}", put(change))
         .route("/servers/{id}/roster", get(roster))
+        .route("/servers/{id}/summary", get(summary))
         .route("/servers/{id}/tribe-log", get(tribe_log))
         .route("/servers/{id}/census", get(census))
         .route("/servers/{id}/census/{class}", get(species))
@@ -31,6 +32,25 @@ pub fn routes() -> Router<App> {
 async fn show(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Players>> {
     authorize(&app, &user, "servers.view", &id)?;
     Ok(Json(players::all(&app, &id)?))
+}
+
+#[derive(Deserialize)]
+struct Days {
+    days: Option<i64>,
+}
+
+async fn summary(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Query(days): Query<Days>,
+) -> Result<Json<summary::Summary>> {
+    authorize(&app, &user, "servers.view", &id)?;
+    let days = days.days.unwrap_or(7);
+    if !(1..=30).contains(&days) {
+        return Err(Error::invalid("bad_days", "From 1 to 30 days"));
+    }
+    Ok(Json(summary::summary(&app, &id, days)?))
 }
 
 /// For the commands that ask for the number of a player or a tribe.

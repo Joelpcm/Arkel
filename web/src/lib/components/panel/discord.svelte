@@ -21,7 +21,8 @@
 		'event',
 		'join',
 		'leave',
-		'chat'
+		'chat',
+		'weekly'
 	];
 
 	type Discord = PanelSettings['discord'];
@@ -40,9 +41,9 @@
 			danger: true
 		});
 		if (!yes) return;
-		const { events, language } = saved;
-		if (await attempt(() => api.put('/settings/discord', { events, language, webhook: '' })))
-			onremoved();
+		const { events, language, timezone } = saved;
+		const body = { events, language, timezone, webhook: '' };
+		if (await attempt(() => api.put('/settings/discord', body))) onremoved();
 	}
 
 	function toggle(kind: NoticeKind, on: boolean) {

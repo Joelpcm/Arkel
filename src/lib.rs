@@ -40,6 +40,7 @@ pub mod replies;
 pub mod rules;
 pub mod servers;
 pub mod status;
+pub mod summary;
 pub mod tasks;
 pub mod templates;
 pub mod tribes;

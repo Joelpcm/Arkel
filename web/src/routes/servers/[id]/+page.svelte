@@ -15,6 +15,7 @@
 	import Events from '$lib/components/server/events.svelte';
 	import Greeting from '$lib/components/server/greeting.svelte';
 	import Replies from '$lib/components/server/replies.svelte';
+	import PlaySummary from '$lib/components/server/play-summary.svelte';
 	import Header from '$lib/components/server/header.svelte';
 	import Mods from '$lib/components/server/mods.svelte';
 	import People from '$lib/components/server/people.svelte';
@@ -130,9 +131,12 @@
 							<Replies {server} />
 						</div>{:else if tab === 'console'}<Console
 							{server}
-						/>{:else if tab === 'backups'}<Backups {server} />{:else if tab === 'players'}<People
-							{server}
-						/>{:else if tab === 'tribes'}<Tribes {server} />{:else if tab === 'census'}<Census
+						/>{:else if tab === 'backups'}<Backups {server} />{:else if tab === 'players'}<div
+							class="space-y-6"
+						>
+							<PlaySummary {server} />
+							<People {server} />
+						</div>{:else if tab === 'tribes'}<Tribes {server} />{:else if tab === 'census'}<Census
 							{server}
 						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
 							class="space-y-6"
