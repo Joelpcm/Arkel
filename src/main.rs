@@ -1,5 +1,5 @@
 use arkel::{
-    api, app, auth, backup, config::Config, copies, crypto, db::Db, engine::Podman, events, mods, monitor, news,
+    api, app, auth, backup, config::Config, copies, crypto, db::Db, engine::Podman, events, lock, mods, monitor, news,
     notify, panel_backup, panel_update, tasks, update,
 };
 use std::{net::SocketAddr, sync::Arc};
@@ -30,6 +30,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let config = Config::from_env()?;
     let listen = config.listen;
+    // Before anything else touches the folder.
+    let _lock = lock::take(&config.data_dir, &listen.to_string()).map_err(|error| error.message)?;
     let app = app::build(config.clone(), Arc::new(Podman::connect(&config)?))?;
     backup::recover(&app);
     panel_update::started(&app).map_err(|error| error.to_string())?;

@@ -2,6 +2,16 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.3
+
+### Español
+
+- Un segundo panel sobre la misma carpeta de datos no arranca y dice cuál la está usando: los dos harían las tareas programadas y cada uno tomaría lo que hace el otro por una caída.
+
+### English
+
+- A second panel on the same data folder does not start and says which one is using it: both would run the scheduled tasks, and each would take what the other does for a crash.
+
 ## 0.2.2
 
 ### Español

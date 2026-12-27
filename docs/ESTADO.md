@@ -40,6 +40,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 31. Actualizar Arkel con un botón | Terminada |
 | 32. Versión 0.2.1: aviso temprano de la carpeta de datos | Terminada |
 | 33. Versión 0.2.2: la página Versión se entera sola | Terminada |
+| 34. Versión 0.2.3: un solo panel por carpeta | Terminada |
 
 ## Sin verificar
 
@@ -293,6 +294,12 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 ## Decisiones de la fase 33
 
 - Con la página Versión abierta de antes, el usuario no vio la 0.2.1: solo pedía las novedades al abrirse. La barra lateral sí se enteraba, por los datos en directo (el panel mira `news.md` cada minuto). Ahora la página vuelve a pedirlas cuando cambia la versión que anuncian esos datos. Probado con el navegador: sin recargar, la vio en 26 s.
+
+## Decisiones de la fase 34
+
+- El 27 de diciembre dos paneles de prueba olvidados seguían en marcha; uno usaba la carpeta de la instalación del usuario. Hacían sus tareas programadas: a las 3:37 y 6:37 el reinicio lo hizo el de prueba, y el de verdad lo tomó por una caída.
+- Ahora el panel toma `arkel.lock` con `flock` antes de tocar la carpeta. El sistema lo suelta cuando el proceso acaba, aunque lo maten, así que nunca hay que borrarlo a mano. El archivo dice qué proceso y en qué dirección, para el mensaje del segundo. Vale entre contenedores sobre la misma carpeta.
+- Las órdenes sueltas (`health`, `news`, `reset-password`) no lo toman: se usan con el panel en marcha.
 
 ## Más adelante
 
