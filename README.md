@@ -3,51 +3,51 @@
 
   # Arkel
 
-  **Panel web autoalojado para tus servidores de ARK: Survival Ascended**
+  **A self-hosted web panel for your ARK: Survival Ascended servers**
 
-  [English](README.en.md)
+  [Español](README.es.md)
 </div>
 
 ---
 
-Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el navegador. Eliges mapa, nombre y cómo quieres jugar; el panel descarga el juego, lo configura, asigna los puertos y lo arranca. No hay que editar archivos ni usar la terminal.
+Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser. You choose the map, the name and how you want to play; the panel downloads the game, configures it, assigns the ports and starts it. No files to edit, no terminal.
 
-## Qué hace
+## What it does
 
-- **Un servidor por mapa**, cada uno en su contenedor de Podman sin root. La instalación del juego (14 GB) se comparte entre todos.
-- **Asistente de creación** con puntos de partida (oficial, solo o con amigos…) y 185 ajustes explicados. También se puede editar el INI a mano.
-- **Editores como los del Ark Server Manager**: engramas, criaturas, zonas de aparición, objetos y recetas, cajas de botín, niveles y puntos por nivel. Se elige de listas sacadas del juego instalado y de tus mods, sin escribir clases a mano.
-- **Historial de la configuración**, con vuelta atrás, y **plantillas** para llevar tu botín, tus niveles o tus criaturas a otro servidor.
-- **Página para tus amigos**: un enlace, sin cuenta, con el mapa, quién juega y el próximo reinicio.
-- **Jugadores**: historial, tiempo jugado, vetos, lista blanca y administradores.
-- **Chat del juego**: lee lo que escriben los jugadores y contéstales desde la web. **Bienvenida y normas** automáticas a quien entra.
-- **Consola en vivo** y órdenes habituales a un clic.
-- **Apagado seguro**: no para un mapa hasta que el juego confirma que ha guardado.
-- **Copias** a mano, cada cierto tiempo y antes de cada cambio delicado (actualizar ARK, poner o quitar mods), con restauración en un clic, entera o de un solo jugador o tribu. Importa partidas de otro servidor o de un jugador.
-- **Copias en otro sitio**: otro disco, un NAS, Nextcloud (WebDAV) o una nube compatible con S3. El propio panel también se copia, cifrado.
-- **Actualizaciones** de ARK a mano o automáticas, con cuenta atrás en el chat, copia previa y rearranque. Las del propio panel, con un botón y vuelta atrás si algo falla.
-- **Censo del mapa**: cuántas criaturas hay de cada especie, dónde están, qué nivel tienen y si alguna ha desaparecido, leído del guardado.
-- **Registro de tribus**: domas, muertes, destrozos y miembros de cada una.
-- **Eventos** que se ponen y se quitan solos: multiplicadores y los de temporada del juego (Navidad, Halloween…), y tareas programadas: copias, reinicios, mensajes, renovar dinos salvajes.
-- **Mods** de CurseForge y mapas de mods: buscar, ordenar y actualizar.
-- **Clústeres** para viajar entre mapas, con mensajes, copias y ajustes para todos a la vez.
-- **Duplicar un servidor**, con o sin su mundo.
-- **Vigilancia**: levanta los mapas que se caen y avisa en Discord. También avisa antes de que se llene el disco y dice qué ocupa, y cuando hay una versión nueva de Arkel.
-- **Usuarios y roles**, para todo el panel o para un solo servidor, con verificación en dos pasos y registro de actividad.
-- En español e inglés, y pensado también para el móvil.
+- **One server per map**, each in its own rootless Podman container. The game installation (14 GB) is shared by all of them.
+- **Creation wizard** with starting points (official, solo or with friends…) and 185 explained settings. You can also edit the INI files by hand.
+- **Editors like the ones in Ark Server Manager**: engrams, creatures, spawn areas, items and recipes, loot crates, levels and points per level. You pick from lists taken from the installed game and your mods, without typing classes.
+- **Settings history**, with a way back, and **templates** to take your loot, levels or creatures to another server.
+- **A page for your friends**: a link, with no account, with the map, who is playing and the next restart.
+- **Players**: history, time played, bans, whitelist and admins.
+- **In-game chat**: read what the players write and answer them from the web. Automatic **welcome and rules** for whoever comes in.
+- **Live console** and the usual commands one click away.
+- **Safe shutdown**: a map is not stopped until the game confirms that it has saved.
+- **Backups** by hand, scheduled and before every delicate change (updating ARK, adding or removing mods), restored with one click, whole or just one player or tribe. Import saves from another server or from single player.
+- **Backups elsewhere**: another disk, a NAS, Nextcloud (WebDAV) or any S3-compatible cloud. The panel itself is backed up too, encrypted.
+- **Updates** of ARK by hand or automatic, with a countdown in the chat, a backup first and a restart. Those of the panel itself, with a button and a way back if something fails.
+- **Census of the map**: how many creatures there are of each species, where they are, their levels and whether any has disappeared, read from the saved world.
+- **Tribe log**: tames, deaths, destruction and members of each one.
+- **Events** that come and go by themselves: multipliers and the seasonal ones of the game (Christmas, Halloween…), and scheduled tasks: backups, restarts, messages, wild dino renewal.
+- **Mods** from CurseForge and modded maps: search, sort and update.
+- **Clusters** to travel between maps, with messages, backups and settings for all of them at once.
+- **Duplicate a server**, with or without its world.
+- **Watchdog**: brings crashed maps back and tells you on Discord. It also warns before the disk fills up and shows what takes it, and when there is a new version of Arkel.
+- **Users and roles**, for the whole panel or for a single server, with two-step verification and an activity log.
+- In Spanish and English, and made for phones too.
 
-## Requisitos
+## Requirements
 
 | | |
 | --- | --- |
-| Sistema | Linux x86-64 con systemd. Probado en Debian 13 |
-| Podman | 4.9 o posterior (probado con 5.4), sin root |
-| Memoria | Unos 11 GB por mapa sin jugadores; mejor 16 GB o más |
-| Disco | 25 GB libres para empezar, más mundos y copias |
+| System | x86-64 Linux with systemd. Tested on Debian 13 |
+| Podman | 4.9 or later (tested with 5.4), rootless |
+| Memory | About 11 GB per map without players; 16 GB or more is better |
+| Disk | 25 GB free to start, plus worlds and backups |
 
-## Instalar
+## Install
 
-Con un usuario normal, no root:
+As a normal user, not root:
 
 ```bash
 sudo apt install git podman uidmap passt netavark aardvark-dns dbus-user-session
@@ -56,41 +56,41 @@ cd Arkel
 ./install.sh
 ```
 
-Instala la última versión publicada en [Releases](https://github.com/Joelpcm/Arkel/releases), no lo que esté a medias en el repositorio. Al acabar muestra la dirección del panel y un código para crear el primer usuario. Las versiones nuevas se ponen desde el propio panel, con un botón.
+It installs the latest version published in [Releases](https://github.com/Joelpcm/Arkel/releases), not unfinished work in the repository. It ends by showing the address of the panel and a code to create the first user. New versions are installed from the panel itself, with a button. Run `./install.sh --help` for the options.
 
-La guía completa, con los pasos para Proxmox, está en [docs/INSTALL.md](docs/INSTALL.md). El uso diario y los problemas frecuentes, en [docs/GUIA.md](docs/GUIA.md).
+The full guide, with the steps for Proxmox, is in [docs/INSTALL.md](docs/INSTALL.md), and daily use and common problems in [docs/GUIA.md](docs/GUIA.md). Both are in Spanish for now.
 
-## Seguridad
+## Security
 
-- Nada se ejecuta como root, y el juego corre con un usuario distinto del que controla Podman.
-- El panel solo crea contenedores con su propia imagen y carpetas que calcula él; ninguna ruta llega desde la web.
-- RCON no se publica: solo lo usa el panel por una red interna.
-- Sin contraseñas por defecto. Los intentos de entrar están limitados.
-- No abras el puerto del panel a internet sin HTTPS: usa una VPN o un proxy inverso ([cómo](docs/INSTALL.md#acceso-desde-fuera)).
+- Nothing runs as root, and the game runs as a different user from the one that controls Podman.
+- The panel only creates containers from its own image, with folders it works out itself; no path ever comes from the web.
+- RCON is never published: only the panel uses it, over an internal network.
+- No default passwords. Sign-in attempts are limited.
+- Do not open the panel's port to the internet without HTTPS: use a VPN or a reverse proxy ([how](docs/INSTALL.md#acceso-desde-fuera), in Spanish).
 
-## Desarrollo
+## Development
 
-Rust (Axum, Tokio, SQLite) y Svelte 5. El binario lleva la interfaz dentro.
+Rust (Axum, Tokio, SQLite) and Svelte 5. The binary carries the interface inside.
 
 ```bash
 (cd web && npm ci && npm run build)
 cargo run
-scripts/check.sh   # lo mismo que comprueba la CI
+scripts/check.sh   # the same checks as CI
 ```
 
-El diseño está en [docs/DISENO.md](docs/DISENO.md).
+The design is in [docs/DISENO.md](docs/DISENO.md), in Spanish.
 
-### Publicar una versión
+### Publishing a version
 
-Las instalaciones solo reciben versiones publicadas, así que lo que se sube a `main` no le llega a nadie hasta que se publica:
+Installations only get published versions, so what is pushed to `main` reaches nobody until it is published:
 
-1. En `main`, sube la versión en `Cargo.toml` (y `Cargo.lock`) y escribe qué trae en `CHANGELOG.md`, bajo `## 1.2.3`.
-2. En GitHub: *Actions → Publicar versión → Run workflow*, sobre `main`.
+1. On `main`, raise the version in `Cargo.toml` (and `Cargo.lock`) and write what it brings in `CHANGELOG.md`, under `## 1.2.3`.
+2. On GitHub: *Actions → Publicar versión → Run workflow*, on `main`.
 
-Pasa las mismas comprobaciones que la CI y, si todo va bien, crea la release `v1.2.3` con las notas del CHANGELOG. Se niega si esa versión ya está publicada o si el CHANGELOG no dice nada de ella. Los paneles la ven en un día como mucho, o al pulsar *Buscar ahora*.
+It runs the same checks as CI and, if all goes well, creates the release `v1.2.3` with the notes from the CHANGELOG. It refuses a version that is already published or that the CHANGELOG says nothing about. Panels see it within a day, or at once with *Look now* (Settings → Version).
 
-## Licencia
+## License
 
-Arkel es **source-available** bajo la [PolyForm Noncommercial License 1.0.0](LICENSE): puedes usarlo, estudiarlo y modificarlo para cualquier fin no comercial. El código de terceros conserva su licencia, en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Arkel is **source-available** under the [PolyForm Noncommercial License 1.0.0](LICENSE): you can use, study and modify it for any noncommercial purpose. Third-party code keeps its own license, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-No tiene relación con Studio Wildcard, Snail Games ni Valve. ARK: Survival Ascended es de sus dueños.
+Not affiliated with Studio Wildcard, Snail Games or Valve. ARK: Survival Ascended belongs to its owners.
