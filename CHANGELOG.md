@@ -2,6 +2,18 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.3.2
+
+### Español
+
+- Puntos por nivel recomendados: el perfil «Recomendado» ya no sube solo el peso, también algo la salud, el aguante, el oxígeno, la comida, el agua y la fortaleza del jugador, y el aguante y la comida de los dinos domados.
+- Botón «Poner los recomendados» en la tabla de puntos por nivel, al crear un servidor y en su configuración, para rellenarla sin cambiar nada más. El daño y la velocidad se quedan como en el juego.
+
+### English
+
+- Recommended points per level: the “Recommended” profile no longer raises only the weight, but also a bit the health, stamina, oxygen, food, water and fortitude of the player, and the stamina and food of tamed dinos.
+- A “Use the recommended ones” button in the table of points per level, when creating a server and in its settings, to fill it in without changing anything else. Damage and speed stay as in the game.
+
 ## 0.3.1
 
 ### Español
