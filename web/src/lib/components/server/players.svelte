@@ -1,5 +1,18 @@
 <script lang="ts">
-	import { Ban, EllipsisVertical, Megaphone, UserX, Users } from '@lucide/svelte';
+	import {
+		Ban,
+		EllipsisVertical,
+		Eraser,
+		Gift,
+		Megaphone,
+		MessageSquare,
+		PencilLine,
+		Skull,
+		Sparkles,
+		TrendingUp,
+		UserX,
+		Users
+	} from '@lucide/svelte';
 	import { api } from '$lib/api/client';
 	import type { Player, Server } from '$lib/api/types';
 	import { can } from '$lib/auth.svelte';
@@ -11,11 +24,27 @@
 	import { confirm } from '$lib/confirm.svelte';
 	import { t } from '$lib/i18n';
 	import { attempt } from '$lib/live.svelte';
+	import { toast } from 'svelte-sonner';
+	import CommandDialog from './command-dialog.svelte';
 	import ListDialog from './list-dialog.svelte';
 
 	let { server }: { server: Server } = $props();
 	let message = $state('');
 	let banning = $state<Player | null>(null);
+	let doing = $state<{ name: string; player: string } | null>(null);
+
+	/** What can be done to a player online, with the command that does it. */
+	const ACTIONS = [
+		{ name: 'ServerChatTo', icon: MessageSquare },
+		{ name: 'GiveItemToPlayer', icon: Gift },
+		{ name: 'GiveExpToPlayer', icon: TrendingUp },
+		{ name: 'RenamePlayerId', icon: PencilLine },
+		{ name: 'GiveCreativeModeToPlayer', icon: Sparkles }
+	] as const;
+	const HARMFUL = [
+		{ name: 'ClearPlayerInventory', icon: Eraser },
+		{ name: 'KillPlayer', icon: Skull }
+	] as const;
 	let commands = $derived(can('console.command', server.id));
 
 	const run = (command: string, done: string) =>
@@ -29,6 +58,15 @@
 			danger: true
 		});
 		if (yes) await run(`KickPlayer ${player.id}`, t('players.done'));
+	}
+
+	async function perform(line: string) {
+		await attempt(async () => {
+			const { answer } = await api.post<{ answer: string }>(`/servers/${server.id}/command`, {
+				command: line
+			});
+			toast.success(answer || t('players.done'));
+		});
 	}
 
 	async function announce(event: SubmitEvent) {
@@ -65,6 +103,18 @@
 							{/snippet}
 						</Menu.Trigger>
 						<Menu.Content align="end">
+							{#each ACTIONS as action (action.name)}
+								<Menu.Item onclick={() => (doing = { name: action.name, player: player.id })}>
+									<action.icon />{t(`players.do.${action.name}`)}
+								</Menu.Item>
+							{/each}
+							<Menu.Separator />
+							{#each HARMFUL as action (action.name)}
+								<Menu.Item onclick={() => (doing = { name: action.name, player: player.id })}>
+									<action.icon />{t(`players.do.${action.name}`)}
+								</Menu.Item>
+							{/each}
+							<Menu.Separator />
 							<Menu.Item onclick={() => kick(player)}>
 								<UserX />{t('players.kick')}
 							</Menu.Item>
@@ -100,4 +150,8 @@
 		change={{ list: 'banned', on: true, player: banning }}
 		onclose={() => (banning = null)}
 	/>
+{/if}
+
+{#if doing}
+	<CommandDialog {server} start={doing} onrun={perform} onclose={() => (doing = null)} />
 {/if}

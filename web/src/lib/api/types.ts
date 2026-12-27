@@ -428,10 +428,29 @@ export interface GameClass {
 	group?: string;
 	/** Name that creatures of the same family share. */
 	tag?: string;
+	/** Of an item, what the commands that give it ask for. */
+	blueprint?: string;
 }
 export type GameClasses = Partial<
 	Record<'engrams' | 'items' | 'creatures' | 'crates' | 'areas', GameClass[]>
 >;
+
+/** A player the game has saved, or the panel has seen. */
+export interface Member {
+	/** EOS id. */
+	id: string;
+	/** Of the character. */
+	name: string | null;
+	/** The id the game shows, which some commands ask for. Missing until the game saves them. */
+	number: number | null;
+	tribe: number | null;
+	/** In the game's list of players. */
+	player: string | null;
+}
+export interface Roster {
+	players: Member[];
+	tribes: { id: number; name: string | null }[];
+}
 
 /** Something said in the chat of the game. */
 export interface ChatMessage {

@@ -74,3 +74,51 @@ async fn players_are_remembered() {
     let later = again().await;
     assert!(later["played"].as_i64().unwrap() < 200 && later["visits"] == 2, "{later}");
 }
+
+#[tokio::test]
+async fn the_roster_gives_the_numbers_of_the_saved_characters() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let id = create(&client, json!({ "name": "A", "map": "TheIsland", "max_players": 5 })).await;
+    let roster = format!("/servers/{id}/roster");
+    assert_eq!(client.get(&roster).await.1, json!({ "players": [], "tribes": [] }), "nobody has played");
+
+    let word = |text: &str| [&(text.len() as u32 + 1).to_le_bytes(), text.as_bytes(), &[0][..]].concat();
+    let property = |name: &str, kind: &str, value: &[u8]| {
+        let size = (value.len() as u32).to_le_bytes();
+        [word(name), word(kind), size.to_vec(), vec![0; 5], value.to_vec()].concat()
+    };
+    let folder = panel.dir.path().join(format!("servers/{id}/saved/SavedArks/TheIsland_WP"));
+    std::fs::create_dir_all(&folder).unwrap();
+    let bob = [
+        property("PlayerCharacterName", "StrProperty", &word("Bob")),
+        property("PlayerDataID", "UInt64Property", &987_654_321_u64.to_le_bytes()),
+        property("TribeID", "IntProperty", &1_500_000_000_u32.to_le_bytes()),
+    ]
+    .concat();
+    std::fs::write(folder.join(format!("{BOB}.arkprofile")), bob).unwrap();
+    std::fs::write(folder.join(format!("{EVE}.arkprofile")), b"not saved yet").unwrap();
+    std::fs::write(folder.join("1500000000.arktribe"), property("TribeName", "StrProperty", &word("Los Nus"))).unwrap();
+    std::fs::write(folder.join("evil.arkprofile"), b"x").unwrap();
+    std::os::unix::fs::symlink(panel.dir.path().join("arkel.db"), folder.join("7.arktribe")).unwrap();
+    // Seen by the panel, but not saved by the game yet.
+    let ana = "0002000000000000000000000000000a";
+    panel
+        .app
+        .db
+        .with(|c| {
+            c.execute(
+                "INSERT INTO players (server_id, player_id, name, first_at, last_at, played, visits)
+         VALUES (?1, ?2, 'Ana', 1, 1, 0, 1)",
+                [&id, ana],
+            )
+        })
+        .unwrap();
+    let players = json!([
+        { "id": ana, "name": null, "number": null, "tribe": null, "player": "Ana" },
+        { "id": BOB, "name": "Bob", "number": 987_654_321_u64, "tribe": 1_500_000_000_u64, "player": null },
+        { "id": EVE, "name": null, "number": null, "tribe": null, "player": null }
+    ]);
+    let tribes = json!([{ "id": 1_500_000_000_u64, "name": "Los Nus" }]);
+    assert_eq!(client.get(&roster).await.1, json!({ "players": players, "tribes": tribes }));
+}

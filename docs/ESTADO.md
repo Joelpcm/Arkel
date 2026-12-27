@@ -41,6 +41,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 32. Versión 0.2.1: aviso temprano de la carpeta de datos | Terminada |
 | 33. Versión 0.2.2: la página Versión se entera sola | Terminada |
 | 34. Versión 0.2.3: un solo panel por carpeta | Terminada |
+| 35. Versión 0.2.4: órdenes del juego con listas y acciones por jugador | Terminada |
 
 ## Sin verificar
 
@@ -48,8 +49,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Arranque automático tras reiniciar la máquina.
 - `install.sh` con la red privada `arkel` (por el mismo motivo) y en otra distribución que no sea Debian 13.
 - `deploy/compose.yaml`: se instala y prueba con el Quadlet.
-- Entrada de un jugador real a un servidor.
-- **El servidor no sale en la lista de no oficiales** (27-12-2026, ASA 104.13, versión del cliente igual, sin filtros en el juego). Comprobado: el puerto UDP 7777 se reenvía bien (vuelve por la IP pública); el servidor dice que se anuncia y mantiene conexión con Epic; el nombre con Ñ no era. Sin `-NOSTEAM` se cuelga al arrancar con nuestro Wine; con el Proton completo (`proton run`, `default_pfx` y `steamclient.so` de SteamCMD) Steam arranca bien, pero tampoco salía. Falta: entrar con `open IP:7777` y buscarlo desde fuera de esa red.
+- **El servidor no sale en la lista de no oficiales** (27-12-2026, ASA 104.13, versión del cliente igual, sin filtros en el juego). Comprobado: el puerto UDP 7777 se reenvía bien (vuelve por la IP pública); el servidor dice que se anuncia y mantiene conexión con Epic; el nombre con Ñ no era. Sin `-NOSTEAM` se cuelga al arrancar con nuestro Wine; con el Proton completo (`proton run`, `default_pfx` y `steamclient.so` de SteamCMD) Steam arranca bien, pero tampoco salía. Después se añadió `[Internationalization] Culture=en` a `GameUserSettings.ini` y el usuario entró el 27-12 desde fuera de su red (se movió, escribió en el chat y creó una tribu). Falta saber si lo encontró en la lista o entró con la IP: si fue por la lista, el panel debe escribir `Culture=en` siempre.
 - Actualizar ASA de una compilación a otra: aquí solo está la última. El recorrido entero se probó con el juego simulado, y la consulta a Steam, de verdad.
 - Un aviso en un canal real de Discord (hace falta un webhook): se probó contra un Discord simulado.
 - Un viaje real entre dos mapas de un clúster: necesita dos mapas a la vez (unos 22 GB de memoria; aquí hay 18) y un jugador.
@@ -57,12 +57,12 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 - Actualizar un mod real a una versión nueva y un mapa de mod real (probados con el juego simulado).
 - El anuncio de un evento en el chat con jugadores reales (pasa la prueba automática).
 - Que un jugador real vetado sea rechazado (con ASA real se comprobó que el veto queda guardado).
-- Restaurar un jugador o tribu reales: probado con archivos de prueba. Que lo que lleva encima no vuelva y el nivel sí se deduce de cómo guarda el juego, no se ha visto con un personaje de verdad; tampoco la lectura de su nombre (si falla, sale su identificador).
+- Restaurar un jugador o tribu reales: probado con archivos de prueba. Que lo que lleva encima no vuelva y el nivel sí se deduce de cómo guarda el juego, no se ha visto con un personaje de verdad; el nombre sí se lee bien de un personaje y una tribu reales.
 - El efecto de cada editor dentro del juego. Comprobado: ASA arranca con todas las listas puestas y la sustitución de criaturas funciona. Botín, recetas, pilas, engramas, niveles, topes y fuerza de las criaturas necesitan un jugador.
-- Líneas reales del registro de tribus: hace falta una tribu. El formato y las frases salen del ejecutable de ASA; la prueba es con el juego simulado.
+- Líneas reales del registro de tribus: se vio de verdad la de entrar en una tribu. Las demás (domas, muertes, destrucciones) salen del ejecutable de ASA y se prueban con el juego simulado. Cambiar el nombre de la tribu no deja línea, así que el registro sigue con el nombre viejo.
 - La página pública detrás de un proxy real: se probó cortando en el navegador las rutas que la guía dice que no pasan.
 - Copias en una nube real (Backblaze, R2, Nextcloud…): probadas contra servidores S3 y WebDAV locales de `rclone`.
-- El chat de un jugador real: el panel entiende las dos formas en que lo escribe el juego (log y `GetChat`), sacadas del ejecutable, pero aquí solo se han visto los mensajes del servidor.
+- Las órdenes que piden el número de un jugador (dar objetos o experiencia, cambiar el nombre, matar…) en el juego real: el número se lee bien de un personaje real (coincide con el que da el registro), falta ver que ASA las acepte. La ruta de un objeto de un mod se deduce (`/<carpeta del mod>/…`) sin comprobar; las del juego coinciden con las conocidas.
 - Las criaturas domadas del censo: los campos se conocen por `ark-save-parser` y se probaron escribiéndolos en una copia de un mundo real; aquí no hay ninguna domada de verdad.
 - La bienvenida con un jugador real: con ASA real se comprobó que los mensajes salen en el chat, y la entrada, con el juego simulado.
 - La fluidez con jugadores: solo se ha visto el mapa real vacío, a 30.
@@ -300,6 +300,15 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - El 27 de diciembre dos paneles de prueba olvidados seguían en marcha; uno usaba la carpeta de la instalación del usuario. Hacían sus tareas programadas: a las 3:37 y 6:37 el reinicio lo hizo el de prueba, y el de verdad lo tomó por una caída.
 - Ahora el panel toma `arkel.lock` con `flock` antes de tocar la carpeta. El sistema lo suelta cuando el proceso acaba, aunque lo maten, así que nunca hay que borrarlo a mano. El archivo dice qué proceso y en qué dirección, para el mensaje del segundo. Vale entre contenedores sobre la misma carpeta.
 - Las órdenes sueltas (`health`, `news`, `reset-password`) no lo toman: se usan con el panel en marcha.
+
+## Decisiones de la fase 35
+
+- Muchas órdenes de ASA piden el número que el juego muestra como identificador del jugador, no su identificador de Epic, y `ListPlayers` no lo da. Se lee de su `.arkprofile` (`PlayerDataID`, junto con `TribeID` y el nombre del personaje) y el de las tribus de su `.arktribe`. El juego escribe esos archivos al guardar, así que alguien que acaba de entrar puede no tenerlo: el diálogo lo avisa y ofrece guardar el mundo y volver a mirar.
+- Las propiedades de ASA llevan cuatro bytes más antes del tamaño que las de ASE; el lector acepta los dos y solo da un número si el tamaño que dice el archivo es el esperado. Lo leído se guarda mientras el archivo no cambia.
+- `GET /servers/{id}/roster` junta los personajes guardados y los jugadores que el panel ha visto sin guardar aún; pide `console.command`, como las órdenes.
+- La lista de objetos del juego trae la ruta que piden las órdenes (`/Game/…/X.X`), sacada del mismo índice de los paquetes.
+- Las órdenes se escriben con valores comprobados (identificadores, números en su rango, horas), en una sola línea; los nombres con espacios van entre comillas. Las que no se deshacen piden confirmación.
+- No están `TeleportPlayerIDToPlayerID` ni las que necesitan a un administrador dentro del juego (las de "a mí" o "a lo que miro"): por RCON no funcionan.
 
 ## Más adelante
 
