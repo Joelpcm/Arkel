@@ -2,6 +2,18 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.3.1
+
+### Español
+
+- En algunas máquinas, sobre todo contenedores de Proxmox con Debian, el panel tardaba 90 segundos de más en arrancar al encenderlas: esperaba un aviso de «red lista» que nunca llegaba. Ahora arranca en cuanto hay conexión. Se arregla solo al actualizar.
+- Las notas de cada versión en GitHub cuentan todo lo que cambia desde la versión publicada anterior, con un enlace a los cambios del código.
+
+### English
+
+- On some machines, above all Debian containers in Proxmox, the panel took 90 extra seconds to start when they were turned on: it waited for a “network ready” notice that never came. Now it starts as soon as there is a connection. Updating fixes it.
+- The notes of each version on GitHub tell everything that changes since the version published before, with a link to the changes in the code.
+
 ## 0.3.0
 
 ### Español
