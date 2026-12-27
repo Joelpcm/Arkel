@@ -148,6 +148,7 @@ async fn invalid_servers_are_refused() {
         (json!({ "map": "../../etc" }), "bad_map"),
         (json!({ "max_players": 0 }), "bad_players"),
         (json!({ "memory_mb": 512 }), "bad_memory"),
+        (json!({ "cpu_limit": 20 }), "bad_cpu"),
         (json!({ "game_port": 80 }), "bad_port"),
         (json!({ "admin_password": "a?b=c d\"" }), "bad_password"),
         (json!({ "settings": { "ServerAdminPassword": "x" } }), "unknown_setting"),
@@ -225,4 +226,20 @@ async fn the_socket_sends_a_snapshot_changes_and_the_console() {
         }
     }
     assert!(got.contains("hello"));
+}
+
+#[tokio::test]
+async fn a_map_can_use_only_some_cores() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let mut body = island();
+    body["cpu_limit"] = json!(150);
+    let id = create(&client, body).await;
+    client.post(&format!("/servers/{id}/start"), Value::Null).await;
+    let view = until(&client, &id, |view| view["phase"] == "running").await;
+    assert_eq!(view["cpu_limit"], 150);
+    assert_eq!(panel.engine.containers.lock()[&id].spec.cpu_limit, 150);
+    let changed = client.call(Method::PATCH, &format!("/servers/{id}"), json!({ "cpu_limit": 0 })).await;
+    assert_eq!((&changed.1["cpu_limit"], &changed.1["needs_restart"]), (&json!(0), &json!(true)));
+    assert!(client.get("/game").await.1["cpus"].as_u64().unwrap() >= 1);
 }

@@ -16,6 +16,7 @@
 	import ToggleRow from '$lib/components/toggle-row.svelte';
 	import {
 		backupOptions,
+		cpuOptions,
 		memoryOptions,
 		newBackupTask,
 		playerOptions,
@@ -46,6 +47,7 @@
 	let adminPassword = $state('');
 	let players = $state('20');
 	let memory = $state('0');
+	let cpu = $state('0');
 	let crossplay = $state(true);
 	let autoStart = $state(true);
 	let autoRestart = $state(true);
@@ -103,6 +105,7 @@
 				join_password: joinPassword,
 				admin_password: adminPassword,
 				memory_mb: Number(memory),
+				cpu_limit: Number(cpu),
 				crossplay,
 				auto_start: autoStart,
 				auto_restart: autoRestart,
@@ -304,6 +307,13 @@
 						<Field id="memory" label={t('options.memory')} help={t('options.memory_help')}>
 							<Pick id="memory" bind:value={memory} options={memoryOptions(Number(memory))} />
 						</Field>
+						<Field id="cpu" label={t('options.cpu')} help={t('options.cpu_help')}>
+							<Pick
+								id="cpu"
+								bind:value={cpu}
+								options={cpuOptions(Number(cpu), live.game?.cpus ?? 1)}
+							/>
+						</Field>
 						{#if can('tasks.edit')}
 							<Field id="backups" label={t('backups.auto')} help={t('wizard.backups_help')}>
 								<Pick id="backups" bind:value={backups} options={backupOptions(backups)} />
@@ -329,7 +339,7 @@
 					/>
 				{:else}
 					<dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-						{#each [[t('options.name'), name], [t('server.map'), mapName(map)], [t('options.max_players'), players], ['PvE / PvP', pve ? t('wizard.pve') : t('wizard.pvp')], [t('wizard.preset'), t(`preset.${preset}` as Key)], [t('wizard.settings_count'), changed ? String(changed) : t('wizard.none')], [t('options.join_password'), joinPassword || t('wizard.none')], [t('options.admin_password'), adminPassword || t('wizard.generated')], [t('options.memory'), memoryOptions(Number(memory)).find((option) => option.value === memory)?.label ?? ''], [t('backups.auto'), backupOptions(backups).find((option) => option.value === backups)?.label ?? ''], [t('server.port'), t('wizard.auto')]] as [label, value] (label)}
+						{#each [[t('options.name'), name], [t('server.map'), mapName(map)], [t('options.max_players'), players], ['PvE / PvP', pve ? t('wizard.pve') : t('wizard.pvp')], [t('wizard.preset'), t(`preset.${preset}` as Key)], [t('wizard.settings_count'), changed ? String(changed) : t('wizard.none')], [t('options.join_password'), joinPassword || t('wizard.none')], [t('options.admin_password'), adminPassword || t('wizard.generated')], [t('options.memory'), memoryOptions(Number(memory)).find((option) => option.value === memory)?.label ?? ''], [t('options.cpu'), cpuOptions(Number(cpu), live.game?.cpus ?? 1).find((option) => option.value === cpu)?.label ?? ''], [t('backups.auto'), backupOptions(backups).find((option) => option.value === backups)?.label ?? ''], [t('server.port'), t('wizard.auto')]] as [label, value] (label)}
 							<div class="flex justify-between gap-4 border-b pb-2 text-sm">
 								<dt class="text-muted-foreground">{label}</dt>
 								<dd class="truncate font-medium">{value}</dd>

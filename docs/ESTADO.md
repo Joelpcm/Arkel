@@ -46,6 +46,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 37. Versión 0.2.6: resumen de cómo se ha jugado y aviso semanal | Terminada |
 | 38. Versión 0.2.7: cuidados automáticos (reinicio inteligente y FPS) | Terminada |
 | 39. Versión 0.2.8: anuncios en el chat por turnos | Terminada |
+| 40. Versión 0.2.9: límite de procesador por servidor | Terminada |
 
 ## Sin verificar
 
@@ -349,6 +350,13 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - El botón de probar dice ese mensaje ahora en el juego, sin guardar.
 - Hueco nuevo `{ritmos}`/`{rates}` en bienvenida, respuestas y anuncios: lee los archivos del servidor con los eventos activos y dice XP, recolección (`HarvestAmountMultiplier`), doma y cría (`BabyMatureSpeedMultiplier`).
 - Arreglo: al llegar una vista nueva de un servidor, el panel web cambiaba el objeto entero y los formularios que cargaban sus ajustes al abrirse (bienvenida, respuestas, cuidados, anuncios) se recargaban y perdían lo escrito. Ahora se actualiza campo a campo (`put` en `live.svelte.ts`) y esos formularios dependen solo del id.
+
+## Decisiones de la fase 40
+
+- La verificación de archivos que iba a ser la fase 40 pasa detrás de lo que pidió el usuario el 27-12 (procesador; validación, stats al crear y perfil recomendado).
+- `cpu_limit` en centésimas de núcleo, como se muestra el uso (150 = núcleo y medio); 0 es sin límite; de 50 a 6400. Va a Podman como `NanoCpus`. Comprobado en el CT 800: el usuario `arkel` tiene delegados `cpu memory pids` y el contenedor ve `cpu.max 150000 100000`.
+- Sin límite la huella del contenedor no cambia, así que actualizar no pide reiniciar ningún mapa.
+- El panel cuenta los núcleos con `available_parallelism` (respeta el LXC). El servidor real del usuario llegó al 132 % (un núcleo y un tercio) y de media al 27 %.
 
 ## Más adelante
 
