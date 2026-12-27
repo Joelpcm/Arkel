@@ -31,7 +31,8 @@
 	import * as Menu from '$lib/components/ui/dropdown-menu';
 	import { t, type Key } from '$lib/i18n';
 	import { attempt, live, loadCatalog, mapName } from '$lib/live.svelte';
-	import { presets, type Values } from '$lib/presets';
+	import { invalid } from '$lib/limits';
+	import { presets, RATES, type Values } from '$lib/presets';
 	import { difference, type Rules } from '$lib/rules';
 	import IniFile from './ini-file.svelte';
 	import Options from './options.svelte';
@@ -94,6 +95,8 @@
 		return result;
 	});
 	let ruleChanges = $derived(difference(savedRules, rules));
+	/** Only what is being changed: an old value the game took is left alone. */
+	let wrong = $derived(catalog ? invalid(changes as Values, catalog.settings) : []);
 	let dirty = $derived(
 		saved !== null && Object.keys(changes).length + Object.keys(ruleChanges).length > 0
 	);
@@ -144,9 +147,9 @@
 	}
 
 	function applyPreset(id: string) {
-		if (id === 'official') {
-			// Official means that nothing else is multiplied.
-			for (const key of Object.keys(presets.x2)) delete values[key];
+		if (id !== 'solo') {
+			// Rates replace the ones there were: official means nothing else is multiplied.
+			for (const key of RATES) delete values[key];
 		}
 		Object.assign(values, presets[id]);
 		toast.info(t('config.applied'));
@@ -265,7 +268,12 @@
 				{/key}
 			</Section>
 		{/if}
-		<SaveBar {dirty} onsave={save} ondiscard={discard} />
+		<SaveBar
+			{dirty}
+			blocked={wrong.length ? t('limits.blocked') : ''}
+			onsave={save}
+			ondiscard={discard}
+		/>
 	{:else if view === 'server'}
 		<Options {server} bind:dirty={fileDirty} />
 	{:else if view === 'versions'}

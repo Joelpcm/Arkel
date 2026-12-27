@@ -153,6 +153,8 @@ async fn invalid_servers_are_refused() {
         (json!({ "admin_password": "a?b=c d\"" }), "bad_password"),
         (json!({ "settings": { "ServerAdminPassword": "x" } }), "unknown_setting"),
         (json!({ "settings": { "XPMultiplier": "3\n[X]" } }), "bad_setting"),
+        (json!({ "settings": { "XPMultiplier": "0" } }), "out_of_range"),
+        (json!({ "settings": { "PerLevelStatsMultiplier_DinoWild[0]": "0" } }), "out_of_range"),
     ] {
         let mut body = island();
         body.as_object_mut().unwrap().extend(change.as_object().unwrap().clone());

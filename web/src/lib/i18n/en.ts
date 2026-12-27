@@ -372,6 +372,9 @@ export const en: Record<keyof typeof es, string> = {
 	'preset.times_text': 'Experience, taming, harvesting and breeding at that speed.',
 	'preset.solo': 'Alone or with friends',
 	'preset.solo_text': 'Singleplayer balance and bases that never expire.',
+	'preset.recommended': 'Recommended',
+	'preset.recommended_text':
+		'What unofficial servers usually run: XP and harvesting x3, taming x5, breeding x10, stacks x3 and twice the weight per level.',
 
 	'settings.search': 'Search a setting…',
 	'settings.category': 'Category',
@@ -379,6 +382,15 @@ export const en: Record<keyof typeof es, string> = {
 	'settings.default_on': 'Default (yes)',
 	'settings.default_off': 'Default (no)',
 	'settings.reset': 'Back to the default value',
+	'settings.normal': 'normal',
+	'settings.level': 'Wild dinos up to level {level}',
+	'limits.number': 'Write a number, such as 1.5.',
+	'limits.integer': 'No decimals.',
+	'limits.above': 'It must be more than {limit}.',
+	'limits.min': 'At least {limit}.',
+	'limits.max': 'At most {limit}.',
+	'limits.fix': 'Some values are not accepted by the game: {names}.',
+	'limits.blocked': 'Fix the values in red to save.',
 	'settings.no_results': 'No setting matches.',
 	'category.general': 'General',
 	'category.interface': 'Interface and chat',
@@ -410,6 +422,7 @@ export const en: Record<keyof typeof es, string> = {
 		'Invalid password. Use only letters, digits and - _ . ! # $ % & * + @ (administrator: 8 or more).',
 	'error.unknown_setting': 'There is a setting the panel does not know.',
 	'error.bad_setting': 'There is a setting with an invalid value.',
+	'error.out_of_range': 'There is a setting with a number the game does not accept.',
 	'error.use_stop': 'Use the “Stop” button: it saves the world before closing.',
 	'error.bad_command': 'Write a single command of up to 1000 characters.',
 	'error.changed': 'Somebody else changed the file while you were editing it.',
@@ -1419,7 +1432,7 @@ export const en: Record<keyof typeof es, string> = {
 	'levels.fit': 'Fit to {count} levels',
 	'stats.Base': 'Player: at the start',
 	'stats.zero':
-		'A 0 means "normal". To make a point worth almost nothing, write 0.01. The gray numbers are the game\'s.',
+		'0 does not work: the game takes it as "normal". To make a point worth almost nothing, write 0.01. The gray numbers are the game\'s.',
 	'clamps.title': 'Item caps',
 	'clamps.text':
 		"The most each stat of an item can be, in the game's internal units. Official servers use 19800 for armor and damage.",

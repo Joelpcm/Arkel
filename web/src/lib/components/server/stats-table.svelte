@@ -3,6 +3,7 @@
 	import Number from '$lib/components/rules/number.svelte';
 	import ToggleRow from '$lib/components/toggle-row.svelte';
 	import { t, type Key } from '$lib/i18n';
+	import { explain, limitsOf, problem } from '$lib/limits';
 	import { isTrue } from '$lib/rules';
 	import { type Values } from '$lib/presets';
 
@@ -31,6 +32,14 @@
 	const FIXED = [6, 8, 9, 10, 11];
 	/** Item stats, in the order of the game. */
 	const CLAMPS = 8;
+
+	const wrongOf = (key: string) => problem(values[key] ?? '', limitsOf(key, []));
+	/** The first thing to fix, said once under the table. */
+	let first = $derived(
+		Object.keys(values)
+			.map(wrongOf)
+			.find((wrong) => wrong !== null)
+	);
 </script>
 
 <div class="overflow-x-auto">
@@ -58,6 +67,7 @@
 								min="0"
 								class="h-8 w-full min-w-20"
 								value={values[key] ?? ''}
+								aria-invalid={!!wrongOf(key) || undefined}
 								placeholder={NORMAL[`${group}[${index}]`] ?? '1'}
 								disabled={disabled || (group === 'Base' && FIXED.includes(index))}
 								aria-label="{t(`stat.${index}` as Key)}, {t(`stats.${group}` as Key)}"
@@ -70,6 +80,7 @@
 		</tbody>
 	</table>
 </div>
+{#if first}<p class="mt-3 text-xs text-destructive" role="status">{explain(first)}</p>{/if}
 <p class="mt-3 text-xs text-muted-foreground">{t('stats.zero')}</p>
 
 <div class="mt-8 space-y-3">
@@ -95,6 +106,7 @@
 				max={65535}
 				placeholder={t('clamps.none')}
 				value={values[`ItemStatClamps[${index}]`] ?? ''}
+				invalid={!!wrongOf(`ItemStatClamps[${index}]`)}
 				{disabled}
 				onchange={(value) => onchange(`ItemStatClamps[${index}]`, value)}
 			/>

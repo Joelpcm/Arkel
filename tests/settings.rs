@@ -81,6 +81,9 @@ async fn lists_are_edited_without_touching_the_rest() {
 
     let wrong = client.call(Method::PATCH, &rules, json!({ "ServerAdminPassword": ["x"] })).await;
     assert_eq!(code(&wrong), "unknown_setting");
+    let settings = format!("{base}/settings");
+    let wrong = client.call(Method::PATCH, &settings, json!({ "SupplyCrateLootQualityMultiplier": "6" })).await;
+    assert_eq!(code(&wrong), "out_of_range");
     // Nothing to choose from until the game is installed.
     assert_eq!(client.get(&format!("{base}/classes")).await.1, json!({}));
 }

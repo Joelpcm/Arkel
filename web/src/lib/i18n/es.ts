@@ -372,6 +372,9 @@ export const es = {
 	'preset.times_text': 'Experiencia, doma, recolección y cría a esa velocidad.',
 	'preset.solo': 'Solo o con amigos',
 	'preset.solo_text': 'Equilibrio de un jugador y sin caducidad de bases.',
+	'preset.recommended': 'Recomendado',
+	'preset.recommended_text':
+		'Lo que suelen usar los servidores no oficiales: XP y recolección x3, doma x5, cría x10, pilas x3 y el doble de peso por nivel.',
 
 	'settings.search': 'Buscar un ajuste…',
 	'settings.category': 'Categoría',
@@ -379,6 +382,15 @@ export const es = {
 	'settings.default_on': 'Por defecto (sí)',
 	'settings.default_off': 'Por defecto (no)',
 	'settings.reset': 'Volver al valor por defecto',
+	'settings.normal': 'normal',
+	'settings.level': 'Salvajes hasta el nivel {level}',
+	'limits.number': 'Escribe un número, como 1.5.',
+	'limits.integer': 'Sin decimales.',
+	'limits.above': 'Tiene que ser mayor que {limit}.',
+	'limits.min': 'Como mínimo {limit}.',
+	'limits.max': 'Como máximo {limit}.',
+	'limits.fix': 'Hay valores que el juego no admite: {names}.',
+	'limits.blocked': 'Corrige los valores en rojo para poder guardar.',
 	'settings.no_results': 'Ningún ajuste coincide.',
 	'category.general': 'General',
 	'category.interface': 'Interfaz y chat',
@@ -410,6 +422,7 @@ export const es = {
 		'Contraseña no válida. Usa solo letras, números y - _ . ! # $ % & * + @ (la de administrador, 8 o más).',
 	'error.unknown_setting': 'Hay un ajuste que el panel no conoce.',
 	'error.bad_setting': 'Hay un ajuste con un valor no válido.',
+	'error.out_of_range': 'Hay un ajuste con un número que el juego no admite.',
 	'error.use_stop': 'Usa el botón «Parar»: guarda el mundo antes de cerrar.',
 	'error.bad_command': 'Escribe una sola orden de hasta 1000 caracteres.',
 	'error.changed': 'Otra persona ha cambiado el archivo mientras lo editabas.',
@@ -1421,7 +1434,7 @@ export const es = {
 	'levels.fit': 'Ajustar a {count} niveles',
 	'stats.Base': 'Jugador: al empezar',
 	'stats.zero':
-		'Un 0 se entiende como «normal». Para que un punto no sirva de casi nada, escribe 0.01. Los números en gris son los del juego.',
+		'El 0 no vale: el juego lo toma como «normal». Para que un punto no sirva de casi nada, escribe 0.01. Los números en gris son los del juego.',
 	'clamps.title': 'Tope de los objetos',
 	'clamps.text':
 		'Lo máximo que puede valer cada estadística de un objeto, en las unidades internas del juego. Los servidores oficiales usan 19800 en armadura y en daño.',

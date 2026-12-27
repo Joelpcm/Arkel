@@ -47,6 +47,8 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 38. Versión 0.2.7: cuidados automáticos (reinicio inteligente y FPS) | Terminada |
 | 39. Versión 0.2.8: anuncios en el chat por turnos | Terminada |
 | 40. Versión 0.2.9: límite de procesador por servidor | Terminada |
+| 41. Versión 0.2.10: números comprobados, stats al crear y perfil recomendado | Terminada |
+| 42. Verificar los archivos del juego cada semana o mes y tras cada actualización | Aprobada, pendiente |
 
 ## Sin verificar
 
@@ -357,6 +359,17 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - `cpu_limit` en centésimas de núcleo, como se muestra el uso (150 = núcleo y medio); 0 es sin límite; de 50 a 6400. Va a Podman como `NanoCpus`. Comprobado en el CT 800: el usuario `arkel` tiene delegados `cpu memory pids` y el contenedor ve `cpu.max 150000 100000`.
 - Sin límite la huella del contenedor no cambia, así que actualizar no pide reiniciar ningún mapa.
 - El panel cuenta los núcleos con `available_parallelism` (respeta el LXC). El servidor real del usuario llegó al 132 % (un núcleo y un tercio) y de media al 27 %.
+
+## Decisiones de la fase 41
+
+- Cada número del catálogo lleva sus límites (`min`, `above` para «mayor que», `max`, `integer`). Los que dejan el juego parado o sin sentido a 0 (XP, doma, recolección, velocidades de cría, escalas del día…) van con `above: 0`; el resto, `min: 0`. Multiplicadores y escalas, hasta 10000. Casos de la wiki (ark.wiki.gg, Server configuration): calidad del botín de cajas y de pesca entre 1 y 5; `MaxTributeDinos` al menos 20 y `MaxTributeItems` al menos 50 (por debajo el juego vuelve al valor normal); `TributeCharacterExpirationSeconds` hasta un año; `OverrideOfficialDifficulty` hasta 100; `DifficultyOffset` entre 0 y 1; cuentas y segundos, enteros.
+- Puntos por nivel: más de 0 (el juego toma el 0 como 1, por eso se pide 0.01 para casi anularlo). Topes de objetos: enteros de 0 a 65535.
+- El servidor lo comprueba al guardar (`out_of_range`) y la web antes: mensaje en rojo bajo el campo, barra de guardar bloqueada y el asistente no avanza. En Configuración solo se miran los valores que cambian, para que un valor viejo no impida guardar otro. Se comprobó, solo leyendo, que el mapa real no tiene ninguno fuera de los límites.
+- Los eventos ajustan su resultado al máximo del ajuste (`Limits::fit`) en vez de fallar, para no impedir un arranque.
+- Multiplicadores y escalas se eligen de una lista (0,05 a 50, solo los que admite el ajuste) que acepta cualquier otro número escrito; el nivel de dificultad, de 1 a 10 con el nivel de los salvajes (×30).
+- La tabla de puntos por nivel (jugador, domados, bonus al domar, afinidad y salvajes, más los topes de objetos) está también en el paso de ajustes avanzados del asistente.
+- Perfil «Recomendado» a partir de lo que cuentan guías y jugadores (sportskeeda, nitrado, low.ms, apexminecrafthosting, foros de Steam y la wiki): no hay un consenso claro; los PvE suelen ir entre x2 y x5 con la cría bastante más rápida (x10 a x50) y pilas más grandes, y lo más pedido en estadísticas es más peso por nivel. Queda en XP y recolección x3, doma x5, apareamiento x3, espera entre apareamientos ×0,1, puesta ×0,5, incubación y crecimiento x10, mimos cada ×0,1 (tantos mimos como en oficial), cultivos x3, pilas x3, peso por nivel x2 en jugador y domados, y cuatro comodidades (recoger construcciones siempre, mimos de cualquiera, voladores que agarran en PvE, tónico de olvido sin límite). La vida y el daño de los domados no se tocan: sus valores normales (0,2 y 0,17) ya son bajos a propósito.
+- Elegir un punto de partida con ritmos (oficial, recomendado, xN) quita antes los números de los otros; «Solo o con amigos» se suma a lo que haya.
 
 ## Más adelante
 

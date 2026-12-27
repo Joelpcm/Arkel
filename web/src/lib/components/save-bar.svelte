@@ -8,9 +8,12 @@
 		dirty,
 		onsave,
 		ondiscard,
+		blocked = '',
 		keeps = () => false
 	}: {
 		dirty: boolean;
+		/** Why it cannot be saved yet. */
+		blocked?: string;
 		onsave: () => Promise<unknown>;
 		ondiscard: () => void;
 		/** Whether what is not saved is still there after going to that address. */
@@ -36,10 +39,12 @@
 		role="region"
 		aria-label={t('save.pending')}
 	>
-		<span class="text-sm">{t('save.pending')}</span>
+		<span class="text-sm {blocked ? 'text-destructive' : ''}">{blocked || t('save.pending')}</span>
 		<Button variant="ghost" size="sm" disabled={saving} onclick={ondiscard}>
 			<Undo2 />{t('common.discard')}
 		</Button>
-		<Button size="sm" disabled={saving} onclick={save}><Save />{t('common.save')}</Button>
+		<Button size="sm" disabled={saving || !!blocked} onclick={save}>
+			<Save />{t('common.save')}
+		</Button>
 	</div>
 {/if}
