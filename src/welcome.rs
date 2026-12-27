@@ -5,6 +5,7 @@ use crate::{
     catalog,
     db::now,
     error::{Error, Result},
+    events,
     live::Phase,
     servers::{self, Server},
     status,
@@ -109,8 +110,42 @@ pub(crate) fn fill(app: &App, server: &Server, lines: &[String], player: &str) -
         (["{mapa}", "{map}"], Some(map)),
         (["{conectados}", "{online}"], Some(online.to_string())),
         (["{reinicio}", "{restart}"], restart),
+        (
+            ["{ritmos}", "{rates}"],
+            if RATES.iter().any(|blank| lines.iter().any(|line| line.contains(blank))) {
+                Some(rates(app, server)?)
+            } else {
+                None
+            },
+        ),
     ];
     Ok(lines.iter().filter_map(|line| replace(line, &values)).collect())
+}
+
+const RATES: [&str; 2] = ["{ritmos}", "{rates}"];
+
+/// "XP x2, recolección x3, doma x5, cría x10": what players ask about first,
+/// as the map has it now, events included.
+fn rates(app: &App, server: &Server) -> Result<String> {
+    let mut files = servers::read_files(app, &server.id)?;
+    events::apply(app, &server.id, &mut files)?;
+    let values = files.settings();
+    let english = server.config.language == "en";
+    let names = [
+        ("XPMultiplier", "XP", "XP"),
+        ("HarvestAmountMultiplier", "recolección", "harvest"),
+        ("TamingSpeedMultiplier", "doma", "taming"),
+        ("BabyMatureSpeedMultiplier", "cría", "breeding"),
+    ];
+    let parts: Vec<_> = names
+        .iter()
+        .map(|(key, es, en)| {
+            let value = values.get(*key).and_then(|value| value.parse::<f64>().ok()).unwrap_or(1.0);
+            let text = format!("{value:.2}");
+            format!("{} x{}", if english { en } else { es }, text.trim_end_matches('0').trim_end_matches('.'))
+        })
+        .collect();
+    Ok(parts.join(", "))
 }
 
 /// In one go: what a player is called is never read as something to fill in.

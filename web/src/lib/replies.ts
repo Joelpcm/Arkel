@@ -62,6 +62,10 @@ export const EXAMPLES: { word: string; text: Record<Language, string[]> }[] = [
 		}
 	},
 	{
+		word: 'rates',
+		text: { es: ['Ritmos de {servidor}: {ritmos}.'], en: ['Rates on {server}: {rates}.'] }
+	},
+	{
 		word: 'web',
 		text: { es: ['Nuestra web: https://…'], en: ['Our website: https://…'] }
 	}

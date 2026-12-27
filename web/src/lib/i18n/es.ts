@@ -595,6 +595,42 @@ export const es = {
 	'notice.weekly':
 		'Un resumen de cómo se ha jugado, los lunes a las 10:00 (hora de este navegador)',
 	'error.bad_days': 'Se pueden mirar de 1 a 30 días.',
+	'announce.title': 'Anuncios',
+	'announce.text':
+		'Mensajes que el panel dice en el chat por turnos, uno cada cierto tiempo, mientras haya alguien conectado. Sirven para recordar las normas, el Discord o el próximo reinicio.',
+	'announce.enabled': 'Activar',
+	'announce.enabled_help': 'El panel dice los anuncios por turnos mientras haya alguien conectado.',
+	'announce.big': 'Mostrarlos también en grande',
+	'announce.big_help':
+		'Además de en el chat, salen un momento en el centro de la pantalla. Bien para avisos importantes; con muchos, molesta.',
+	'announce.every': 'Cada',
+	'announce.every_help':
+		'El primero sale ese tiempo después de que entre alguien; después van por orden y vuelven a empezar.',
+	'announce.minutes': '{count} minutos',
+	'announce.hour': '1 hora',
+	'announce.hours': '{count} horas',
+	'announce.messages': 'Mensajes',
+	'announce.message': 'Anuncio {count}',
+	'announce.none': 'Todavía no hay anuncios.',
+	'announce.add': 'Añadir anuncio',
+	'announce.example': 'Añadir un ejemplo',
+	'announce.remove': 'Quitar el anuncio {count}',
+	'announce.try': 'Probar',
+	'announce.try_help': 'Decirlo ahora en el juego, sin guardar',
+	'announce.tried': 'Enviado al chat del juego.',
+	'announce.says': 'En el juego:',
+	'announce.too_long': 'Como mucho {count} letras.',
+	'announce.player': 'Los anuncios son para todos: no pueden llevar {blank}.',
+	'announce.blanks':
+		'Puedes usar {blanks}. Uno con {restart} se salta si no hay ningún reinicio programado.',
+	'audit.server.announcements': 'cambió los anuncios',
+	'audit.on': 'en marcha',
+	'audit.off': 'en pausa',
+	'error.bad_announcements': 'Como mucho 20 anuncios de 200 letras, cada 5 a 240 minutos.',
+	'error.player_blank': 'Los anuncios son para todos: no pueden llevar el nombre del jugador.',
+	'error.empty_announcements': 'Escribe algún anuncio para poder activarlos.',
+	'error.blank_unknown':
+		'Ese anuncio usa el próximo reinicio y no hay ninguno programado: no se diría.',
 	'care.title': 'Cuidados automáticos',
 	'care.text':
 		'El panel reinicia el mapa por su cuenta cuando le hace falta. Si hay gente dentro, la avisa antes como en cualquier reinicio, y en el registro de actividad queda el motivo.',
@@ -1675,7 +1711,8 @@ export const es = {
 	'greeting.title': 'Bienvenida y normas',
 	'greeting.text':
 		'El panel lo escribe en el chat cuando entra un jugador. Lo ven todos los que están conectados.',
-	'greeting.enabled': 'Saludar a quien entra',
+	'greeting.enabled': 'Activar',
+	'greeting.enabled_help': 'El panel saluda en el chat a quien entra.',
 	'greeting.example': 'Empezar con un ejemplo',
 	'greeting.choose': 'Elegir…',
 	'greeting.first': 'La primera vez que viene',
@@ -1694,6 +1731,9 @@ export const es = {
 	'greeting.blank.restart': 'Próximo reinicio',
 	'greeting.blank.restart_help':
 		'Cuánto falta. Si no hay ninguno programado, esa línea no se envía',
+	'greeting.blank.rates': 'Ritmos',
+	'greeting.blank.rates_help':
+		'Experiencia, recolección, doma y cría, como están ahora (eventos incluidos)',
 	'greeting.preview': 'Así sale en el juego',
 	'greeting.same': 'Lo mismo que las demás veces.',
 	'greeting.silent': 'No dice nada.',
@@ -1714,8 +1754,10 @@ export const es = {
 	'error.empty_welcome': 'Escribe algo que decir, o apágalo.',
 	'replies.title': 'Respuestas en el chat',
 	'replies.text':
-		'Cuando un jugador escribe una palabra con «!» delante, el panel le contesta en el chat: así nadie tiene que repetir las normas o el Discord. Puedes usar los mismos datos que en la bienvenida, como {restart} o {player}.',
-	'replies.enabled': 'Contestar en el chat',
+		'Cuando un jugador escribe una palabra con «!» delante, el panel le contesta en el chat: así nadie tiene que repetir las normas o el Discord. Puedes usar los mismos datos que en la bienvenida, como {restart}, {player} o {rates} (los ritmos de experiencia, recolección, doma y cría).',
+	'replies.enabled': 'Activar',
+	'replies.enabled_help':
+		'El panel contesta cuando un jugador escribe en el chat una de estas palabras con «!» delante.',
 	'replies.votes': 'Votar para que se haga de día o de noche',
 	'replies.votes_help':
 		'Con !dia o !noche empieza una votación de 2 minutos; si votan bastantes, cambia la hora del juego. Después hay que esperar 10 minutos para otra.',

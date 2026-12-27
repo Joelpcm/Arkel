@@ -12,14 +12,16 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { confirm } from '$lib/confirm.svelte';
-	import { BLANKS, EXAMPLES, fill, inGame, lines } from '$lib/greetings';
+	import { BLANKS, EXAMPLES, SAMPLE_RATES, fill, inGame, lines } from '$lib/greetings';
 	import { language, t } from '$lib/i18n';
 	import { attempt, live, mapName } from '$lib/live.svelte';
 
 	let { server }: { server: Server } = $props();
+	/** Only this: the rest of the server changes all the time. */
+	let id = $derived(server.id);
 
 	const BOXES = ['first', 'known'] as const;
-	const NAMES = ['player', 'server', 'map', 'online', 'restart'] as const;
+	const NAMES = ['player', 'server', 'map', 'online', 'restart', 'rates'] as const;
 	const DELAYS = [5, 10, 20, 45, 90];
 	const MOST = { lines: 8, letters: 200 };
 
@@ -49,7 +51,8 @@
 		server.name,
 		mapName(server.map),
 		String(Math.max(1, server.players.length)),
-		'3 h 20 min'
+		'3 h 20 min',
+		SAMPLE_RATES[language.current]
 	]);
 
 	const open = ({ enabled, new: first, known, daily, delay }: Greeting): Draft => ({
@@ -66,7 +69,7 @@
 		daily,
 		delay
 	});
-	const path = (id = server.id) => `/servers/${id}/welcome`;
+	const path = (other = id) => `/servers/${other}/welcome`;
 
 	$effect(() => {
 		void attempt(async () => {
@@ -130,7 +133,12 @@
 	<Section icon={DoorOpen} title={t('greeting.title')} text={t('greeting.text')}>
 		<div class="space-y-6">
 			<div class="grid gap-3 lg:grid-cols-2">
-				<ToggleRow label={t('greeting.enabled')} bind:checked={draft.enabled} disabled={off} />
+				<ToggleRow
+					label={t('greeting.enabled')}
+					help={t('greeting.enabled_help')}
+					bind:checked={draft.enabled}
+					disabled={off}
+				/>
 				{#if allowed}
 					<div class="flex items-center justify-between gap-4 rounded-lg border p-4">
 						<span class="text-sm font-medium">{t('greeting.example')}</span>

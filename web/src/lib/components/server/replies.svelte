@@ -17,6 +17,8 @@
 	import { EXAMPLES, MOST, problem, word, type Answer } from '$lib/replies';
 
 	let { server }: { server: Server } = $props();
+	/** Only this: the rest of the server changes all the time. */
+	let id = $derived(server.id);
 
 	const SHARES = [25, 50, 67, 75, 100];
 	/** The time is said where whoever saves it is. */
@@ -51,7 +53,7 @@
 		votes: replies.votes,
 		share: replies.share
 	});
-	const path = () => `/servers/${server.id}/replies`;
+	const path = () => `/servers/${id}/replies`;
 
 	$effect(() => {
 		void attempt(async () => {
@@ -98,12 +100,18 @@
 		title={t('replies.title')}
 		text={t('replies.text', {
 			restart: BLANKS[language.current][4],
-			player: BLANKS[language.current][0]
+			player: BLANKS[language.current][0],
+			rates: BLANKS[language.current][5]
 		})}
 	>
 		<div class="space-y-6">
 			<div class="grid gap-3 lg:grid-cols-2">
-				<ToggleRow label={t('replies.enabled')} bind:checked={draft.enabled} disabled={off} />
+				<ToggleRow
+					label={t('replies.enabled')}
+					help={t('replies.enabled_help')}
+					bind:checked={draft.enabled}
+					disabled={off}
+				/>
 				<ToggleRow
 					label={t('replies.votes')}
 					help={t('replies.votes_help')}

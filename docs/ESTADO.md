@@ -45,6 +45,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 36. Versión 0.2.5: respuestas en el chat y votaciones de día y noche | Terminada |
 | 37. Versión 0.2.6: resumen de cómo se ha jugado y aviso semanal | Terminada |
 | 38. Versión 0.2.7: cuidados automáticos (reinicio inteligente y FPS) | Terminada |
+| 39. Versión 0.2.8: anuncios en el chat por turnos | Terminada |
 
 ## Sin verificar
 
@@ -338,6 +339,16 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - FPS: cuenta si el último dato de `ServerPerf` está por debajo durante los minutos elegidos. Puede solo avisar por Discord o reiniciar.
 - Nunca más de un reinicio automático por hora, aunque se cancele o falle. Por memoria o FPS, el mapa debe llevar una hora abierto; si vuelve a pasar antes de 6 horas de otro reinicio por lo mismo, solo avisa por Discord. Esa memoria se pierde si se reinicia el panel.
 - El reinicio es el de siempre (operación `restart`, con la cuenta atrás «por mantenimiento»), así que no cuenta como caída. Queda en el registro de actividad como «panel» con el motivo, y hay un aviso nuevo de Discord, «care», que en instalaciones nuevas viene puesto.
+
+## Decisiones de la fase 39
+
+- Los anuncios van en la tabla `features` con el nombre `announcements`: hasta 20 mensajes de una línea (200 letras), cada 5 a 240 minutos (en la web, de 10 minutos a 2 horas).
+- Solo salen con el mapa listo y alguien conectado. El primero sale una espera entera después de que entre alguien (así no coincide con la bienvenida); si se queda vacío, se empieza de nuevo. Van por orden y vuelven a empezar.
+- Usan los huecos de la bienvenida menos el jugador, que no tiene sentido para todos (se rechaza). Uno que usa el próximo reinicio sin ninguno programado se salta y sale el siguiente.
+- Se envían con `ServerChat` y, si se pide, también con `Broadcast` (en grande). No se mezclan con una bienvenida que esté saliendo.
+- El botón de probar dice ese mensaje ahora en el juego, sin guardar.
+- Hueco nuevo `{ritmos}`/`{rates}` en bienvenida, respuestas y anuncios: lee los archivos del servidor con los eventos activos y dice XP, recolección (`HarvestAmountMultiplier`), doma y cría (`BabyMatureSpeedMultiplier`).
+- Arreglo: al llegar una vista nueva de un servidor, el panel web cambiaba el objeto entero y los formularios que cargaban sus ajustes al abrirse (bienvenida, respuestas, cuidados, anuncios) se recargaban y perdían lo escrito. Ahora se actualiza campo a campo (`put` en `live.svelte.ts`) y esos formularios dependen solo del id.
 
 ## Más adelante
 

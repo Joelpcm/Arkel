@@ -79,6 +79,8 @@
 				.split(', ')
 				.map((name) => maybe(`care.short.${name}`) ?? name)
 				.join(', ');
+		if (['server.welcome', 'server.replies', 'server.announcements'].includes(entry.action))
+			return maybe(`audit.${entry.detail}`) ?? entry.detail;
 		return entry.detail;
 	};
 </script>

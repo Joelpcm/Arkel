@@ -8,6 +8,7 @@
 	import OperationBar from '$lib/components/operation-bar.svelte';
 	import Page from '$lib/components/page.svelte';
 	import Pick from '$lib/components/pick.svelte';
+	import Announcements from '$lib/components/server/announcements.svelte';
 	import Backups from '$lib/components/server/backups.svelte';
 	import Care from '$lib/components/server/care.svelte';
 	import Census from '$lib/components/server/census.svelte';
@@ -130,6 +131,7 @@
 							<Chat {server} />
 							<Greeting {server} />
 							<Replies {server} />
+							<Announcements {server} />
 						</div>{:else if tab === 'console'}<Console
 							{server}
 						/>{:else if tab === 'backups'}<Backups {server} />{:else if tab === 'players'}<div
