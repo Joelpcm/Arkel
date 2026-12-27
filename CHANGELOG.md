@@ -2,6 +2,18 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.6
+
+### Español
+
+- La pestaña Jugadores tiene un resumen de los últimos 7 o 30 días: cuántos jugadores vinieron y cuántos eran nuevos, el tiempo jugado comparado con los días anteriores, el máximo a la vez y los que más han jugado. Cuenta desde esta versión.
+- Nuevo aviso en Discord, si lo activas: los lunes a las 10:00, ese resumen de todos los servidores.
+
+### English
+
+- The Players tab has a summary of the last 7 or 30 days: how many players came and how many were new, the time played compared with the days before, the most at once and who played the most. It counts from this version on.
+- New Discord notice, if you turn it on: on Mondays at 10:00, that summary for every server.
+
 ## 0.2.5
 
 ### Español

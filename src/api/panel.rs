@@ -85,6 +85,9 @@ async fn set_discord(app: Shared, user: User, Body(new): Body<NewDiscord>) -> Re
     if !matches!(new.settings.language.as_str(), "es" | "en") {
         return Err(Error::invalid("bad_language", "Unknown language"));
     }
+    if new.settings.timezone.parse::<chrono_tz::Tz>().is_err() {
+        return Err(Error::invalid("bad_timezone", "Unknown time zone"));
+    }
     notify::save(&app, &new.settings, new.webhook.as_deref())?;
     audit(&app.db, Some(&user), "settings.discord", None, "");
     Ok(StatusCode::NO_CONTENT)

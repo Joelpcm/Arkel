@@ -2,6 +2,7 @@ mod common;
 
 use common::{code, create, panel, until};
 use reqwest::{Method, StatusCode};
+use rusqlite::params;
 use serde_json::{Value, json};
 
 const BOB: &str = "0002aabbccddeeff0011223344556677";
@@ -121,4 +122,50 @@ async fn the_roster_gives_the_numbers_of_the_saved_characters() {
     ]);
     let tribes = json!([{ "id": 1_500_000_000_u64, "name": "Los Nus" }]);
     assert_eq!(client.get(&roster).await.1, json!({ "players": players, "tribes": tribes }));
+}
+
+#[tokio::test]
+async fn the_summary_tells_how_a_server_was_played() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let id = create(&client, json!({ "name": "Isla *ñ*", "map": "TheIsland", "max_players": 5 })).await;
+    create(&client, json!({ "name": "Vacío", "map": "TheIsland", "max_players": 5 })).await;
+    let now = chrono::Utc::now().timestamp();
+    let (today, day) = (now / 86_400, 86_400);
+
+    // Two looks within the same visit count as time played today.
+    let bob = arkel::rcon::Player { name: "Bob".into(), id: BOB.into() };
+    arkel::players::seen(&panel.app, &id, std::slice::from_ref(&bob)).unwrap();
+    let back = "UPDATE players SET last_at = last_at - 60, first_at = first_at - 2 * 86400";
+    panel.app.db.with(|c| c.execute(back, [])).unwrap();
+    arkel::players::seen(&panel.app, &id, &[bob]).unwrap();
+    let sql = "INSERT INTO players (server_id, player_id, name, first_at, last_at, played, visits)
+               VALUES (?1, ?2, ?3, ?4, ?5, 0, 1)";
+    panel.app.db.with(|c| c.execute(sql, params![id, EVE, "Eve", now - 60 * day, now - day])).unwrap();
+    let old = "0002000000000000000000000000000f";
+    panel.app.db.with(|c| c.execute(sql, params![id, old, "Old", now - 90 * day, now - 20 * day])).unwrap();
+    let play = "INSERT INTO play VALUES (?1, ?2, ?3, ?4)";
+    for (player, when, seconds) in [(BOB, today - 1, 1800), (EVE, today - 2, 600), (BOB, today - 9, 7200)] {
+        panel.app.db.with(|c| c.execute(play, params![id, player, when, seconds])).unwrap();
+    }
+    let usage = "INSERT INTO usage (server_id, at, cpu, memory, players) VALUES (?1, ?2, 1, 1, ?3)";
+    for (at, players) in [(now - 3 * day, 2), (now - day, 2), (now - 600, 1), (now - 10 * day, 5)] {
+        panel.app.db.with(|c| c.execute(usage, params![id, at, players])).unwrap();
+    }
+
+    let (_, week) = client.get(&format!("/servers/{id}/summary")).await;
+    let expected = json!({
+        "days": 7, "players": 2, "new": 1, "seconds": 2460, "seconds_before": 7200, "peak": 2,
+        "peak_at": now - day,
+        "top": [{ "id": BOB, "name": "Bob", "seconds": 1860 }, { "id": EVE, "name": "Eve", "seconds": 600 }]
+    });
+    assert_eq!(week, expected);
+    let (_, month) = client.get(&format!("/servers/{id}/summary?days=30")).await;
+    assert_eq!((&month["players"], &month["seconds"], &month["peak"]), (&json!(3), &json!(9660), &json!(5)));
+    assert_eq!(code(&client.get(&format!("/servers/{id}/summary?days=31")).await), "bad_days");
+
+    let [es, en] = arkel::summary::notice(&panel.app).unwrap();
+    assert!(es.contains("**Isla \\*ñ\\***: 2 jugadores (1 nuevo), 41 min de juego, hasta 2 a la vez. Más activos: Bob (31 min), Eve (10 min)."), "{es}");
+    assert!(es.contains("**Vacío**: nadie ha jugado."), "{es}");
+    assert!(en.contains("2 players (1 new), 41 min played, up to 2 at once. Most active: Bob (31 min)"), "{en}");
 }

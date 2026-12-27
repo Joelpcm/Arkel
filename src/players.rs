@@ -9,7 +9,7 @@ use crate::{
     rcon::Player,
     servers::{self, Server},
 };
-use rusqlite::params;
+use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, HashSet},
@@ -22,6 +22,7 @@ use std::{
 pub const GAME_FILES: [&str; 2] = ["BanList.txt", "PlayersJoinNoCheckList.txt"];
 /// Seen again within this time, it is the same visit.
 const SAME_VISIT: i64 = 180;
+pub const DAY: i64 = 86_400;
 /// The game writes its files right after answering.
 const WRITTEN: Duration = Duration::from_secs(2);
 
@@ -239,16 +240,33 @@ pub fn seen(app: &App, server: &str, players: &[Player]) -> Result<()> {
     let at = now();
     app.db.with(|c| {
         for player in players {
+            let last: Option<i64> = c
+                .query_row(
+                    "SELECT last_at FROM players WHERE server_id = ?1 AND player_id = ?2",
+                    params![server, player.id],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            // Time between two looks of the same visit.
+            let same = last.is_some_and(|last| at - last <= SAME_VISIT);
+            let played = last.filter(|_| same).map_or(0, |last| (at - last).max(0));
             c.execute(
                 "INSERT INTO players (server_id, player_id, name, first_at, last_at, played, visits)
                  VALUES (?1, ?2, ?3, ?4, ?4, 0, 1)
                  ON CONFLICT(server_id, player_id) DO UPDATE SET
                     name = excluded.name,
-                    played = played + CASE WHEN ?4 - last_at <= ?5 THEN ?4 - last_at ELSE 0 END,
-                    visits = visits + CASE WHEN ?4 - last_at <= ?5 THEN 0 ELSE 1 END,
+                    played = played + ?5,
+                    visits = visits + ?6,
                     last_at = ?4",
-                params![server, player.id, player.name, at, SAME_VISIT],
+                params![server, player.id, player.name, at, played, i64::from(!same)],
             )?;
+            if played > 0 {
+                c.execute(
+                    "INSERT INTO play (server_id, player_id, day, seconds) VALUES (?1, ?2, ?3, ?4)
+                     ON CONFLICT(server_id, player_id, day) DO UPDATE SET seconds = seconds + ?4",
+                    params![server, player.id, at / DAY, played],
+                )?;
+            }
         }
         Ok(())
     })

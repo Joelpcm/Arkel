@@ -43,6 +43,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 34. Versión 0.2.3: un solo panel por carpeta | Terminada |
 | 35. Versión 0.2.4: órdenes del juego con listas y acciones por jugador | Terminada |
 | 36. Versión 0.2.5: respuestas en el chat y votaciones de día y noche | Terminada |
+| 37. Versión 0.2.6: resumen de cómo se ha jugado y aviso semanal | Terminada |
 
 ## Sin verificar
 
@@ -321,6 +322,12 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - Votación: 2 minutos, la parte de los conectados que se elija (la mitad por defecto, al menos un voto) y 10 minutos hasta la siguiente. Día es `SetTimeOfDay 08:00` y noche, `22:00`. Con un solo jugador gana enseguida.
 - `!hora` usa la zona horaria del navegador de quien guardó los ajustes, como las tareas.
 - Los ajustes de lo que cada servidor hace solo se guardan en una tabla `features` (JSON por nombre) que servirá también para lo que venga; se copian con las tareas al copiar un servidor.
+
+## Decisiones de la fase 37
+
+- Hasta ahora solo se guardaba el tiempo total de cada jugador. Desde esta versión, la tabla `play` guarda los segundos de cada jugador por día (UTC), con el mismo criterio de antes: el tiempo entre dos vistas de la misma visita. Se guarda un año largo (400 días).
+- El resumen cuenta días enteros de UTC, hoy incluido. Jugadores son los que han entrado en ese tiempo (aunque fuera un momento) y nuevos, los que entraron por primera vez. El máximo a la vez sale del uso por minutos, que se guarda 30 días.
+- El aviso semanal sale los lunes desde las 10:00 de donde está quien guardó los avisos (la zona del navegador se guarda al guardar) y solo una vez por semana. Si el panel estaba apagado todo el lunes, esa semana no hay aviso. Es un aviso más de los que se eligen; en instalaciones nuevas viene puesto.
 
 ## Más adelante
 

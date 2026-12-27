@@ -310,7 +310,7 @@ export interface GameEvent extends NewGameEvent {
 }
 
 export type NoticeKind =
-	'down' | 'update' | 'failed' | 'disk' | 'event' | 'join' | 'leave' | 'chat';
+	'down' | 'update' | 'failed' | 'disk' | 'event' | 'join' | 'leave' | 'chat' | 'weekly';
 
 /** What takes the disk, in bytes. */
 export interface DiskUsage {
@@ -329,7 +329,7 @@ export interface PanelSettings {
 		hour: number | null;
 		timezone: string;
 	};
-	discord: { configured: boolean; events: NoticeKind[]; language: 'es' | 'en' };
+	discord: { configured: boolean; events: NoticeKind[]; language: 'es' | 'en'; timezone: string };
 	disk: { warn_gb: number };
 	/** Whether there is a CurseForge key. */
 	curseforge: boolean;
@@ -554,6 +554,22 @@ export interface Creature {
 }
 
 /** What the panel says when a player comes in. */
+/** How a server was played over the last days. */
+export interface PlaySummary {
+	days: number;
+	/** Different players who came. */
+	players: number;
+	/** Of them, those who came for the first time. */
+	new: number;
+	seconds: number;
+	/** The same number of days just before. */
+	seconds_before: number;
+	/** Most at the same time, and when it was last so. */
+	peak: number;
+	peak_at: number | null;
+	top: { id: string; name: string; seconds: number }[];
+}
+
 /** What the panel answers when a player writes `!word` in the chat. */
 export interface Replies {
 	enabled: boolean;

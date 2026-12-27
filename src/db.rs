@@ -260,6 +260,16 @@ const MIGRATIONS: &[&str] = &[
         PRIMARY KEY (server_id, name)
     );
     ",
+    // Seconds each player played each day (UTC), for the summaries.
+    "
+    CREATE TABLE play (
+        server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        player_id TEXT NOT NULL,
+        day       INTEGER NOT NULL,
+        seconds   INTEGER NOT NULL,
+        PRIMARY KEY (server_id, player_id, day)
+    ) WITHOUT ROWID;
+    ",
 ];
 
 #[derive(Clone)]

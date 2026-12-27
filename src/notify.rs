@@ -36,19 +36,29 @@ pub enum Kind {
     Leave,
     /// A player writes in the chat.
     Chat,
+    /// How the servers were played, every Monday.
+    Weekly,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Settings {
     pub events: Vec<Kind>,
     pub language: String,
+    /// Where the owner is, for what is sent at a time of day.
+    #[serde(default = "utc")]
+    pub timezone: String,
+}
+
+fn utc() -> String {
+    "UTC".into()
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            events: vec![Kind::Down, Kind::Update, Kind::Failed, Kind::Disk, Kind::Event, Kind::Join],
+            events: vec![Kind::Down, Kind::Update, Kind::Failed, Kind::Disk, Kind::Event, Kind::Join, Kind::Weekly],
             language: "es".into(),
+            timezone: utc(),
         }
     }
 }
@@ -121,7 +131,7 @@ fn send(app: &App, kind: Kind, es: String, en: String) {
 }
 
 /// Names come from players: no Markdown and no mentions.
-fn plain(text: &str) -> String {
+pub(crate) fn plain(text: &str) -> String {
     let mut clean = String::new();
     for c in text.chars().filter(|c| !c.is_control()).take(100) {
         if c.is_ascii_punctuation() {
@@ -248,6 +258,10 @@ pub fn player(app: &App, server: &str, who: &str, joined: bool) {
 pub fn said(app: &App, server: &str, who: &str, text: &str) {
     let text = format!("💬 **{}** ({}): {}", plain(who), name(app, server), plain(text));
     send(app, Kind::Chat, text.clone(), text);
+}
+
+pub fn weekly(app: &App, es: String, en: String) {
+    send(app, Kind::Weekly, es, en);
 }
 
 fn body(text: &str) -> Value {
