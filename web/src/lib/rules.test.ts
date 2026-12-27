@@ -56,6 +56,10 @@ describe('experience', () => {
 		expect(levels).toHaveLength(50);
 		expect(levels.every((points, index) => index === 0 || points > levels[index - 1])).toBe(true);
 		expect(rules.curve(105, 5, 1_000_000, 2).at(-1)).toBe(1_000_000);
+		// What a character has at level 100 in the game.
+		const total = Array.from({ length: 100 }, (_, level) => rules.engramPoints(level + 1));
+		expect(total.reduce((sum, points) => sum + points, 0)).toBe(3144);
+		expect(rules.engramPoints(400)).toBe(100);
 	});
 });
 

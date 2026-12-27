@@ -219,6 +219,26 @@ export function curve(levels: number, first: number, last: number, bend: number)
 	});
 }
 
+/** The last level that gets each number of engram points in the game. */
+const ENGRAM_POINTS = [
+	[1, 0],
+	[9, 8],
+	[19, 12],
+	[29, 16],
+	[39, 20],
+	[49, 24],
+	[59, 28],
+	[72, 40],
+	[86, 50],
+	[98, 60],
+	[116, 70],
+	[140, 80],
+	[155, 90]
+];
+/** Engram points the game gives for reaching a level. */
+export const engramPoints = (level: number): number =>
+	ENGRAM_POINTS.find(([last]) => level <= last)?.[1] ?? 100;
+
 /** A copy of a list with one of its things changed, or removed with `null`. */
 export const replaceAt = (nodes: Node[], index: number, node: Node | null): Node[] =>
 	nodes.flatMap((old, at) => (at !== index ? [old] : node === null ? [] : [node]));
