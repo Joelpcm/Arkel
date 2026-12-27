@@ -11,6 +11,7 @@ use crate::{
     live::Live,
     notify,
     ops::Operations,
+    people,
 };
 use parking_lot::Mutex;
 use std::sync::Arc;
@@ -35,6 +36,7 @@ pub struct Inner {
     pub copying: tokio::sync::Notify,
     pub notices: notify::Queue,
     pub classes: classes::Cache,
+    pub roster: people::Cache,
     pub census: census::Cache,
     /// Only one welcome at a time in the chat.
     pub greeting: tokio::sync::Mutex<()>,
@@ -63,6 +65,7 @@ pub fn build(config: Config, engine: Arc<dyn Engine>) -> Result<App> {
         copying: Default::default(),
         notices: Default::default(),
         classes: Default::default(),
+        roster: Default::default(),
         census: Default::default(),
         greeting: Default::default(),
     }))

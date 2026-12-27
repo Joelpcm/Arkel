@@ -6,6 +6,7 @@ use crate::{
     auth::{User, audit},
     census::{self, Detail, Summary},
     error::Result,
+    people::{self, Roster},
     players::{self, List, Players},
     servers,
     tribes::{self, Log, Search},
@@ -21,6 +22,7 @@ pub fn routes() -> Router<App> {
     Router::new()
         .route("/servers/{id}/players", get(show))
         .route("/servers/{id}/players/{player}", put(change))
+        .route("/servers/{id}/roster", get(roster))
         .route("/servers/{id}/tribe-log", get(tribe_log))
         .route("/servers/{id}/census", get(census))
         .route("/servers/{id}/census/{class}", get(species))
@@ -29,6 +31,13 @@ pub fn routes() -> Router<App> {
 async fn show(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Players>> {
     authorize(&app, &user, "servers.view", &id)?;
     Ok(Json(players::all(&app, &id)?))
+}
+
+/// For the commands that ask for the number of a player or a tribe.
+async fn roster(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Roster>> {
+    authorize(&app, &user, "console.command", &id)?;
+    let owned = app.0.clone();
+    Ok(Json(tokio::task::spawn_blocking(move || people::roster(&owned, &id)).await??))
 }
 
 /// The console shows the same lines.

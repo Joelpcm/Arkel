@@ -2,6 +2,22 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.4
+
+### Español
+
+- La consola tiene un buscador de órdenes del juego por grupos (chat, jugadores, tribus, mundo, información) con 30 órdenes; cada una pide lo que necesita con listas: jugadores, tribus, objetos y criaturas, sin copiar identificadores.
+- Nuevas órdenes: mensaje privado, dar objetos y experiencia, cambiar el nombre de un personaje o una tribu, modo creativo, vaciar el inventario, matar a un personaje, borrar lo de una tribu, velocidad del juego y borrar una especie.
+- Las que no se pueden deshacer piden confirmación, y se ve la orden exacta antes de enviarla; también se puede dejar en la consola para cambiarla.
+- El menú de cada jugador conectado tiene esas acciones directamente.
+
+### English
+
+- The console has a finder of game commands by group (chat, players, tribes, world, information) with 30 commands; each asks for what it needs with lists: players, tribes, items and creatures, without copying ids.
+- New commands: private message, give items and experience, rename a character or a tribe, creative mode, empty an inventory, kill a character, remove what a tribe has, game speed and remove a species.
+- Those that cannot be undone ask first, and the exact command shows before it is sent; it can also be left in the console to change it.
+- The menu of each player online has those actions right there.
+
 ## 0.2.3
 
 ### Español

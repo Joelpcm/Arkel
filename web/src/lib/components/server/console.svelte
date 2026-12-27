@@ -15,11 +15,11 @@
 	import Pick from '$lib/components/pick.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import * as Menu from '$lib/components/ui/dropdown-menu';
 	import { Input } from '$lib/components/ui/input';
-	import { COMMANDS, isNoise, readLine, type Command, type Level } from '$lib/commands';
+	import { isNoise, readLine, type Level } from '$lib/commands';
 	import { t } from '$lib/i18n';
 	import { attempt, consoleLines, echo, running, watchConsole } from '$lib/live.svelte';
+	import CommandDialog from './command-dialog.svelte';
 
 	let { server }: { server: Server } = $props();
 
@@ -41,6 +41,7 @@
 	let show = $state('useful');
 	let text = $state('');
 	let sending = $state(false);
+	let choosing = $state(false);
 	let history: string[] = [];
 	let position = 0;
 
@@ -108,10 +109,9 @@
 		text = history[position] ?? '';
 	}
 
-	function choose(command: Command, player?: string) {
-		if (!command.argument) return void run(command.name);
-		text = `${command.name} ${player ?? ''}`;
-		// The menu gives the focus back to its button when it closes.
+	function write(line: string) {
+		text = line;
+		// The dialog gives the focus back to its button when it closes.
 		setTimeout(() => field?.focus(), 50);
 	}
 </script>
@@ -196,45 +196,9 @@
 
 	{#if commands}
 		<form onsubmit={submit} class="flex items-center gap-2 border-t p-3">
-			<Menu.Root>
-				<Menu.Trigger>
-					{#snippet child({ props })}
-						<Button variant="outline" {...props} type="button" disabled={!ready}>
-							<ListPlus /><span class="hidden sm:inline">{t('console.commands')}</span>
-						</Button>
-					{/snippet}
-				</Menu.Trigger>
-				<Menu.Content align="start" side="top" class="max-h-96 w-80 overflow-y-auto">
-					{#each COMMANDS as command (command.name)}
-						{#if command.argument === 'player' && server.players.length}
-							<Menu.Sub>
-								<Menu.SubTrigger>
-									<span>
-										<span class="block font-mono text-xs">{command.name}</span>
-										<span class="block text-xs text-muted-foreground">
-											{t(`command.${command.name}` as 'command.KickPlayer')}
-										</span>
-									</span>
-								</Menu.SubTrigger>
-								<Menu.SubContent>
-									{#each server.players as player (player.id)}
-										<Menu.Item onclick={() => choose(command, player.id)}>{player.name}</Menu.Item>
-									{/each}
-								</Menu.SubContent>
-							</Menu.Sub>
-						{:else}
-							<Menu.Item onclick={() => choose(command)}>
-								<span>
-									<span class="block font-mono text-xs">{command.name}</span>
-									<span class="block text-xs text-muted-foreground">
-										{t(`command.${command.name}` as 'command.KickPlayer')}
-									</span>
-								</span>
-							</Menu.Item>
-						{/if}
-					{/each}
-				</Menu.Content>
-			</Menu.Root>
+			<Button variant="outline" type="button" disabled={!ready} onclick={() => (choosing = true)}>
+				<ListPlus /><span class="hidden sm:inline">{t('console.commands')}</span>
+			</Button>
 			<Input
 				bind:ref={field}
 				bind:value={text}
@@ -253,3 +217,7 @@
 		</form>
 	{/if}
 </Card.Root>
+
+{#if choosing}
+	<CommandDialog {server} onrun={run} onwrite={write} onclose={() => (choosing = false)} />
+{/if}

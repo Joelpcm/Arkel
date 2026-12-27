@@ -170,6 +170,9 @@ pub struct Class {
     /// Name that creatures of the same family share.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag: Option<&'static str>,
+    /// Of an item, what the commands that give it ask for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blueprint: Option<String>,
 }
 
 pub type Classes = BTreeMap<Kind, Vec<Class>>;
@@ -269,6 +272,18 @@ fn origin(path: &str) -> Option<String> {
     })
 }
 
+/// `/Game/PrimalEarth/X/PrimalItem_A.PrimalItem_A`: the game's own things are
+/// under `/Game`, and those of a mod under its name.
+fn blueprint(path: &str, stem: &str) -> Option<String> {
+    let (before, inside) = path.split_once("/Content/")?;
+    let root = match before.rsplit_once('/') {
+        Some((parent, name)) if parent.ends_with("Mods") => name,
+        _ => "Game",
+    };
+    let folder = inside.strip_suffix(".uasset")?;
+    Some(format!("/{root}/{folder}.{stem}"))
+}
+
 /// Names of an item or its engram, which end the same.
 fn item(end: &str) -> (String, Option<String>) {
     if let Some((name, es)) = ITEMS.get(end) {
@@ -314,7 +329,7 @@ fn describe(path: &str) -> Option<(Kind, Class)> {
         return None;
     }
     let class = |name: String, es, group, tag| {
-        Some(Class { class: format!("{stem}_C"), name, es, from: origin(path)?, group, tag })
+        Some(Class { class: format!("{stem}_C"), name, es, from: origin(path)?, group, tag, blueprint: None })
     };
     if let Some(end) = stem.strip_prefix("EngramEntry_") {
         let (name, es) = item(end);
@@ -334,7 +349,8 @@ fn describe(path: &str) -> Option<(Kind, Class)> {
             Some(group) if name.starts_with(|letter: char| letter.is_ascii_digit()) => format!("{group} {name}"),
             _ => name,
         };
-        return Some((Kind::Items, class(name, es, group, None)?));
+        let made = Class { blueprint: blueprint(path, stem), ..class(name, es, group, None)? };
+        return Some((Kind::Items, made));
     }
     if stem.contains("DinoSpawnEntries") {
         let name = words(&stem.replace("DinoSpawnEntries", "_"));
@@ -516,5 +532,15 @@ mod tests {
         let class =
             describe("../../../ShooterGame/Mods/SuperSpyglass/Content/A/PrimalItemWeapon_Glass.uasset").unwrap();
         assert_eq!(class.1.from, "Super Spyglass");
+        assert_eq!(
+            class.1.blueprint.as_deref(),
+            Some("/SuperSpyglass/A/PrimalItemWeapon_Glass.PrimalItemWeapon_Glass")
+        );
+        let bow = describe(&format!("{base}PrimalEarth/CoreBlueprints/Weapons/PrimalItem_WeaponBow.uasset")).unwrap();
+        assert_eq!(
+            bow.1.blueprint.as_deref(),
+            Some("/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItem_WeaponBow.PrimalItem_WeaponBow")
+        );
+        assert_eq!(describe(&format!("{base}X/EngramEntry_Saddle_Rex.uasset")).unwrap().1.blueprint, None);
     }
 }
