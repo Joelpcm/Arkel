@@ -581,6 +581,16 @@ export interface Replies {
 	timezone: string;
 }
 
+/** Messages said in turn in the chat while somebody is playing. */
+export interface Announcements {
+	enabled: boolean;
+	/** Minutes between two. */
+	every: number;
+	messages: string[];
+	/** Also in the middle of the screen. */
+	big: boolean;
+}
+
 /** What the panel does on its own to keep a map healthy. */
 export interface Care {
 	/** Restart when nobody is in and it has been open `idle_hours`. */

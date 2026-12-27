@@ -2,6 +2,24 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.8
+
+### Español
+
+- Anuncios (pestaña Chat): mensajes que el panel dice por turnos en el chat cada cierto tiempo, de 10 minutos a 2 horas, mientras haya alguien conectado. Sirven para recordar las normas, el Discord o el próximo reinicio, y pueden llevar el servidor, el mapa, los conectados y el próximo reinicio.
+- Se pueden mostrar también en grande en el centro de la pantalla, y probar cada uno en el juego antes de guardarlos. Hay ejemplos para empezar.
+- Nuevo dato para la bienvenida, las respuestas y los anuncios: {ritmos}, que dice la experiencia, recolección, doma y cría del servidor tal como están (eventos incluidos). Hay un ejemplo de respuesta !rates que lo usa.
+- Arreglado: la bienvenida, las respuestas del chat y otras secciones volvían a lo guardado al poco de cambiarlas mientras el servidor estaba en marcha, como si se cancelaran solas.
+- El interruptor de la bienvenida, las respuestas y los anuncios se llama ahora «Activar», con una explicación de lo que hace.
+
+### English
+
+- Announcements (Chat tab): messages the panel says in turn in the chat every so often, from 10 minutes to 2 hours, while somebody is online. They are useful to remind of the rules, the Discord or the next restart, and can include the server, the map, who is online and the next restart.
+- They can also show big in the middle of the screen, and each one can be tried in the game before saving. There are examples to start with.
+- New detail for the welcome, the answers and the announcements: {rates}, which says the experience, harvest, taming and breeding of the server as they are (events included). There is an example answer !rates that uses it.
+- Fixed: the welcome, the chat answers and other sections went back to what was saved soon after changing them while the server was running, as if they cancelled themselves.
+- The switch of the welcome, the answers and the announcements is now called “Enable”, with an explanation of what it does.
+
 ## 0.2.7
 
 ### Español

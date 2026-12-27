@@ -59,8 +59,15 @@ let pending: Line[] = [];
 
 function put<T extends { id: string }>(list: T[], item: T) {
 	const index = list.findIndex((other) => other.id === item.id);
-	if (index < 0) list.push(item);
-	else list[index] = item;
+	if (index < 0) {
+		list.push(item);
+		return;
+	}
+	// In place, field by field: whatever reads only what did not change is
+	// left alone, such as a form that loaded the settings of this server.
+	const old = list[index] as Record<string, unknown>;
+	for (const key of Object.keys(old)) if (!(key in item)) delete old[key];
+	Object.assign(old, item);
 }
 
 /** What went wrong in an operation, in the user's language. */

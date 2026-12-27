@@ -11,12 +11,13 @@
 	import { hours } from '$lib/summary';
 
 	let { server }: { server: Server } = $props();
+	let id = $derived(server.id);
 
 	let days = $state('7');
 	let summary = $state<PlaySummary | null>(null);
 
 	$effect(() => {
-		const path = `/servers/${server.id}/summary?days=${days}`;
+		const path = `/servers/${id}/summary?days=${days}`;
 		void attempt(async () => (summary = await api.get<PlaySummary>(path)));
 	});
 

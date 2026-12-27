@@ -13,9 +13,15 @@ export const inGame = (text: string) =>
 
 /** What the panel fills in, as each language writes it. Same order in both. */
 export const BLANKS = {
-	es: ['{jugador}', '{servidor}', '{mapa}', '{conectados}', '{reinicio}'],
-	en: ['{player}', '{server}', '{map}', '{online}', '{restart}']
+	es: ['{jugador}', '{servidor}', '{mapa}', '{conectados}', '{reinicio}', '{ritmos}'],
+	en: ['{player}', '{server}', '{map}', '{online}', '{restart}', '{rates}']
 } as const satisfies Record<Language, readonly string[]>;
+
+/** An example of what `{rates}` says, for the previews. */
+export const SAMPLE_RATES: Record<Language, string> = {
+	es: 'XP x2, recolección x3, doma x5, cría x10',
+	en: 'XP x2, harvest x3, taming x5, breeding x10'
+};
 
 /** Put the values in, whatever language the blanks are in. */
 export function fill(line: string, values: string[]): string {

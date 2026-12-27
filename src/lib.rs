@@ -1,5 +1,6 @@
 //! Arkel: web panel for ARK: Survival Ascended servers.
 
+pub mod announce;
 pub mod api;
 pub mod app;
 pub mod auth;

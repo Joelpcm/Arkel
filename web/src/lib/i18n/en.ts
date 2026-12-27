@@ -595,6 +595,42 @@ export const en: Record<keyof typeof es, string> = {
 	'summary.empty': 'Nobody played in the last {count} days.',
 	'notice.weekly': 'A summary of how it was played, on Mondays at 10:00 (time of this browser)',
 	'error.bad_days': 'From 1 to 30 days can be looked at.',
+	'announce.title': 'Announcements',
+	'announce.text':
+		'Messages the panel says in the chat in turn, one every so often, while somebody is online. They are useful to remind of the rules, the Discord or the next restart.',
+	'announce.enabled': 'Enable',
+	'announce.enabled_help': 'The panel says the announcements in turn while somebody is online.',
+	'announce.big': 'Also show them big',
+	'announce.big_help':
+		'Besides the chat, they show for a moment in the middle of the screen. Good for important notices; with many, it bothers.',
+	'announce.every': 'Every',
+	'announce.every_help':
+		'The first one comes that long after somebody comes in; then they go in order and start again.',
+	'announce.minutes': '{count} minutes',
+	'announce.hour': '1 hour',
+	'announce.hours': '{count} hours',
+	'announce.messages': 'Messages',
+	'announce.message': 'Announcement {count}',
+	'announce.none': 'There are no announcements yet.',
+	'announce.add': 'Add announcement',
+	'announce.example': 'Add an example',
+	'announce.remove': 'Remove announcement {count}',
+	'announce.try': 'Try',
+	'announce.try_help': 'Say it now in the game, without saving',
+	'announce.tried': 'Sent to the chat of the game.',
+	'announce.says': 'In the game:',
+	'announce.too_long': 'At most {count} letters.',
+	'announce.player': 'Announcements are for everybody: they cannot have {blank}.',
+	'announce.blanks':
+		'You can use {blanks}. One with {restart} is skipped if no restart is scheduled.',
+	'audit.server.announcements': 'changed the announcements',
+	'audit.on': 'on',
+	'audit.off': 'off',
+	'error.bad_announcements': 'At most 20 announcements of 200 letters, every 5 to 240 minutes.',
+	'error.player_blank': 'Announcements are for everybody: they cannot have the name of the player.',
+	'error.empty_announcements': 'Write some announcement to turn them on.',
+	'error.blank_unknown':
+		'That announcement uses the next restart and none is scheduled: it would not be said.',
 	'care.title': 'Automatic care',
 	'care.text':
 		'The panel restarts the map on its own when it needs it. If people are in, they are warned first as in any restart, and the reason is kept in the activity log.',
@@ -1670,7 +1706,8 @@ export const en: Record<keyof typeof es, string> = {
 	'greeting.title': 'Welcome and rules',
 	'greeting.text':
 		'The panel writes it in the chat when a player comes in. Everybody online can see it.',
-	'greeting.enabled': 'Greet whoever comes in',
+	'greeting.enabled': 'Enable',
+	'greeting.enabled_help': 'The panel greets whoever comes in, in the chat.',
 	'greeting.example': 'Start with an example',
 	'greeting.choose': 'Choose…',
 	'greeting.first': 'The first time they come',
@@ -1689,6 +1726,9 @@ export const en: Record<keyof typeof es, string> = {
 	'greeting.blank.restart': 'Next restart',
 	'greeting.blank.restart_help':
 		'How long until then. If there is none planned, that line is not sent',
+	'greeting.blank.rates': 'Rates',
+	'greeting.blank.rates_help':
+		'Experience, harvest, taming and breeding, as they are now (events included)',
 	'greeting.preview': 'This is how it looks in the game',
 	'greeting.same': 'The same as all the other times.',
 	'greeting.silent': 'It says nothing.',
@@ -1709,8 +1749,10 @@ export const en: Record<keyof typeof es, string> = {
 	'error.empty_welcome': 'Write something to say, or turn it off.',
 	'replies.title': 'Answers in the chat',
 	'replies.text':
-		'When a player writes a word with “!” before it, the panel answers in the chat: nobody has to repeat the rules or the Discord. You can use the same details as in the welcome, such as {restart} or {player}.',
-	'replies.enabled': 'Answer in the chat',
+		'When a player writes a word with “!” before it, the panel answers in the chat: nobody has to repeat the rules or the Discord. You can use the same details as in the welcome, such as {restart}, {player} or {rates} (the experience, harvest, taming and breeding rates).',
+	'replies.enabled': 'Enable',
+	'replies.enabled_help':
+		'The panel answers when a player writes one of these words in the chat with “!” before it.',
 	'replies.votes': 'Vote to make it day or night',
 	'replies.votes_help':
 		'With !day or !night a 2-minute vote begins; if enough people vote, the time of the game changes. Then the next one waits 10 minutes.',

@@ -16,6 +16,8 @@
 	import { attempt } from '$lib/live.svelte';
 
 	let { server }: { server: Server } = $props();
+	/** Only this: the rest of the server changes all the time. */
+	let id = $derived(server.id);
 
 	const HOURS = [6, 12, 24, 48, 72];
 	const GIGABYTES = [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 64];
@@ -42,7 +44,7 @@
 				)
 	);
 	let up = $derived(server.ready_at === null ? null : clock.now - server.ready_at);
-	const path = () => `/servers/${server.id}/care`;
+	const path = () => `/servers/${id}/care`;
 
 	/** The usual choices, and the saved one if it is another. */
 	const choices = (list: number[], value: number, label: (count: number) => string) =>

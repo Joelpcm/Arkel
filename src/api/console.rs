@@ -2,6 +2,7 @@
 
 use super::{Body, Shared, servers::authorize};
 use crate::{
+    announce,
     app::App,
     auth::{User, audit},
     chat,
@@ -26,6 +27,7 @@ pub fn routes() -> Router<App> {
         .route("/servers/{id}/chat", get(read_chat).post(say))
         .route("/servers/{id}/welcome", get(read_welcome).put(save_welcome).post(try_welcome))
         .route("/servers/{id}/replies", get(read_replies).put(save_replies))
+        .route("/servers/{id}/announcements", get(read_announcements).put(save_announcements).post(try_announcement))
         .route("/servers/{id}/save", post(save))
         .route("/servers/{id}/wipe-dinos", post(wipe_dinos))
         .route("/servers/{id}/log", get(log))
@@ -112,6 +114,41 @@ async fn save_replies(
     let saved = replies::save(&app, &id, body)?;
     audit(&app.db, Some(&user), "server.replies", Some(&id), if saved.enabled { "on" } else { "off" });
     Ok(Json(saved))
+}
+
+async fn read_announcements(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<announce::Settings>> {
+    authorize(&app, &user, "console.view", &id)?;
+    Ok(Json(announce::read(&app, &id)?))
+}
+
+async fn save_announcements(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Body(body): Body<announce::Settings>,
+) -> Result<Json<announce::Settings>> {
+    authorize(&app, &user, "console.command", &id)?;
+    let saved = announce::save(&app, &id, body)?;
+    audit(&app.db, Some(&user), "server.announcements", Some(&id), if saved.enabled { "on" } else { "off" });
+    Ok(Json(saved))
+}
+
+#[derive(Deserialize)]
+struct Trial {
+    text: String,
+    #[serde(default)]
+    big: bool,
+}
+
+async fn try_announcement(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Body(body): Body<Trial>,
+) -> Result<StatusCode> {
+    let server = authorize(&app, &user, "console.command", &id)?;
+    announce::test(&app, &server, &body.text, body.big).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn save(app: Shared, user: User, Path(id): Path<String>) -> Result<(StatusCode, Json<ops::Operation>)> {
