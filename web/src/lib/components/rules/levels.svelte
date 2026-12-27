@@ -15,6 +15,8 @@
 	const POINTS = 'OverridePlayerLevelEngramPoints';
 	const MOST = 2000;
 	const PAGE = 100;
+	/** The last ones, that the game keeps for ascending, notes and runes. */
+	const KEPT = 100;
 	const WHO = ['player', 'dino'] as const;
 	const LIMIT = {
 		player: 'OverrideMaxExperiencePointsPlayer',
@@ -151,6 +153,11 @@
 				disabled={disabled || (index === 1 && !ramps[0])}
 				bind:checked={() => levels.length > 0, (on) => (on ? generate(index) : remove(index))}
 			/>
+			{#if index === 0 && levels.length > KEPT}
+				<p class="text-sm">
+					{t('levels.reach', { count: levels.length, level: levels.length - KEPT, kept: KEPT })}
+				</p>
+			{/if}
 			{#if levels.length > 0}
 				<div class="flex flex-wrap items-end gap-3 rounded-lg border bg-muted/20 p-4">
 					<Number

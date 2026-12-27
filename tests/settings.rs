@@ -120,6 +120,14 @@ async fn a_change_can_be_undone() {
     assert_eq!(client.get(&format!("{base}/rules")).await.1, json!({}));
     assert_eq!(client.get(&base).await.1["name"], "B");
     assert_eq!(client.get(&format!("{base}/passwords")).await.1["admin"], "otherpassword");
+    // Empty asks for a new one; a short one is still a mistake.
+    let set = async |admin: &str| {
+        client.call(Method::PUT, &format!("{base}/passwords"), json!({ "admin": admin, "join": "" })).await.0
+    };
+    assert_eq!(set("short").await, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(set("").await, StatusCode::NO_CONTENT);
+    let made_up = client.get(&format!("{base}/passwords")).await.1["admin"].as_str().unwrap().to_owned();
+    assert_eq!(made_up.len(), 20);
     // Going back can be undone too.
     let all = versions().await;
     assert_eq!((all.as_array().unwrap().len(), all[0]["changes"].as_array().unwrap().len()), (3, 2));

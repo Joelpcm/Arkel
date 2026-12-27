@@ -2,6 +2,20 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.3.3
+
+### Español
+
+- Al abrir la lista de un ajuste numérico, la página ya no salta hacia arriba: la lista sale junto a su ajuste.
+- En las opciones de un servidor, guardar vacía la contraseña de administrador crea una segura, como al crear el servidor. Antes daba un error.
+- El editor de niveles dice hasta qué nivel se llega jugando y cuántos se guardan para la ascensión, las notas y las runas.
+
+### English
+
+- Opening the list of a number setting no longer makes the page jump to the top: the list shows beside its setting.
+- In the options of a server, saving the administrator password empty makes up a safe one, as when creating the server. It used to be an error.
+- The levels editor says which level playing takes you to, and how many are kept for ascending, notes and runes.
+
 ## 0.3.2
 
 ### Español

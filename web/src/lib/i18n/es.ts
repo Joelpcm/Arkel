@@ -331,7 +331,7 @@ export const es = {
 	'options.join_password_help': 'Vacía: puede entrar cualquiera.',
 	'options.admin_password': 'Contraseña de administrador',
 	'options.admin_password_help':
-		'Dentro del juego, abre la consola y escribe «enablecheats» y esta contraseña.',
+		'Dentro del juego, abre la consola y escribe «enablecheats» y esta contraseña. Déjala vacía y el panel creará una segura.',
 	'options.show': 'Mostrar contraseñas',
 
 	'arg.ForceRespawnDinos': 'Renovar los dinos salvajes en cada arranque',
@@ -1429,6 +1429,8 @@ export const es = {
 	'levels.dino_help': 'Los niveles que puede ganar una criatura después de domarla.',
 	'levels.players_first':
 		'El juego lee primero la tabla de los jugadores. Actívala para poder cambiar esta.',
+	'levels.reach':
+		'Con {count} niveles se llega al {level} jugando. Los otros {kept} se ganan con la ascensión, las notas y las runas.',
 	'levels.count': 'Niveles',
 	'levels.first': 'XP del primero',
 	'levels.last': 'XP total del último',
