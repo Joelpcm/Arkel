@@ -1,7 +1,8 @@
 #!/bin/bash
 # Installs Arkel for the user that runs it, without root:
 #
-#   ./install.sh                     install, or update after `git pull`
+#   ./install.sh                     install the newest version, or update to it
+#   ./install.sh --this-version      install the files of this folder as they are
 #   ./install.sh --port 9000         another port for the panel (8080)
 #   ./install.sh --data /mnt/ark     another folder for everything (~/arkel-data)
 #   ./install.sh --backups /mnt/nas  another disk or NAS, to keep backups there too
@@ -16,7 +17,9 @@ cd "$(dirname "$(readlink -f "$0")")"
 units="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
 unit="$units/arkel.container"
 user_units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
-port='' data='' backups='' network='' proxy='' uninstall=''
+port='' data='' backups='' network='' proxy='' uninstall='' here=''
+# To run the installer of another version with the same options.
+options=("$@")
 
 if [ -t 2 ]; then blue=$'\033[1;36m' red=$'\033[1;31m' plain=$'\033[0m'; else blue='' red='' plain=''; fi
 say() { echo "$blue==>$plain $*"; }
@@ -36,7 +39,8 @@ while [ $# -gt 0 ]; do
     --behind-proxy) proxy=true; shift ;;
     --no-proxy) proxy=false; shift ;;
     --uninstall) uninstall=1; shift ;;
-    -h | --help) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit ;;
+    --this-version) here=1; shift ;;
+    -h | --help) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit ;;
     *) fail "unknown option: $1 (see --help)" ;;
   esac
 done
@@ -70,6 +74,32 @@ fi
 
 if [ -z "${ARKEL_UPDATE_STATE:-}" ] && [ "$(systemctl --user is-active arkel-update.service)" = activating ]; then
   fail "the panel is updating itself right now. See:  journalctl --user -u arkel-update"
+fi
+
+# ----------------------------------------------------------------- Version
+# The newest published version, not whatever the folder has: the repository
+# may hold work that is not finished.
+if [ -z "$here" ] && [ -z "${ARKEL_ON_RELEASE:-}" ] && git remote get-url origin > /dev/null 2>&1; then
+  # shellcheck source=scripts/releases.sh
+  . scripts/releases.sh
+  export GIT_TERMINAL_PROMPT=0
+  tag=$(latest_release) || fail "could not reach the repository of Arkel to find its newest version.
+  Check the internet connection, or install what this folder has with --this-version."
+  mine=$(folder_version)
+  if [ -z "$tag" ]; then
+    say "No version has been published yet: installing what this folder has ($mine)"
+  # Going back only before the first install: the data of a newer panel may
+  # not suit an older one.
+  elif newer "${tag#v}" "$mine" || { [ ! -f "$unit" ] && newer "$mine" "${tag#v}"; }; then
+    say "Getting Arkel ${tag#v}"
+    code=0
+    use_release "$tag" || code=$?
+    case "$code" in
+      0) ARKEL_ON_RELEASE=1 exec ./install.sh "${options[@]}" ;;
+      10) fail "could not download Arkel ${tag#v}. Check the internet connection." ;;
+      *) fail "this folder has changes of its own, so the new version is not put on top of them. See:  git status" ;;
+    esac
+  fi
 fi
 
 # ------------------------------------------------------------ Requirements

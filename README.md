@@ -56,7 +56,7 @@ cd Arkel
 ./install.sh
 ```
 
-Al acabar muestra la dirección del panel y un código para crear el primer usuario. Las versiones nuevas se ponen desde el propio panel, con un botón.
+Instala la última versión publicada en [Releases](https://github.com/Joelpcm/Arkel/releases), no lo que esté a medias en el repositorio. Al acabar muestra la dirección del panel y un código para crear el primer usuario. Las versiones nuevas se ponen desde el propio panel, con un botón.
 
 La guía completa, con los pasos para Proxmox, está en [docs/INSTALL.md](docs/INSTALL.md). El uso diario y los problemas frecuentes, en [docs/GUIA.md](docs/GUIA.md).
 
@@ -78,7 +78,16 @@ cargo run
 scripts/check.sh   # lo mismo que comprueba la CI
 ```
 
-El diseño está en [docs/DISENO.md](docs/DISENO.md) y lo que falta por verificar, en [docs/ESTADO.md](docs/ESTADO.md).
+El diseño está en [docs/DISENO.md](docs/DISENO.md).
+
+### Publicar una versión
+
+Las instalaciones solo reciben versiones publicadas, así que lo que se sube a `main` no le llega a nadie hasta que se publica:
+
+1. En `main`, sube la versión en `Cargo.toml` (y `Cargo.lock`) y escribe qué trae en `CHANGELOG.md`, bajo `## 1.2.3`.
+2. En GitHub: *Actions → Publicar versión → Run workflow*, sobre `main`.
+
+Pasa las mismas comprobaciones que la CI y, si todo va bien, crea la release `v1.2.3` con las notas del CHANGELOG. Se niega si esa versión ya está publicada o si el CHANGELOG no dice nada de ella. Los paneles la ven en un día como mucho, o al pulsar *Buscar ahora*.
 
 ## Licencia
 

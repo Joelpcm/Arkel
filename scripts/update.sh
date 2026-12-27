@@ -3,7 +3,7 @@
 # or install it. arkel-update.path starts it when DATA/update/request appears.
 #
 # The request is one word and nothing in it is run: what gets installed is
-# always the latest version of the repository this folder comes from.
+# always the newest release of the repository this folder comes from.
 set -euo pipefail
 
 step() { echo "step $1" >> "$ARKEL_UPDATE_STATE"; }
@@ -13,10 +13,25 @@ clean() { sed -E 's|//[^/@ ]*@|//|g'; }
 
 install() {
   step download
-  timeout 600 git fetch --quiet origin HEAD 2>&1 | clean || failed offline
-  git merge --ff-only --quiet FETCH_HEAD 2>&1 | clean || failed local_changes
-  local code=0
-  ./install.sh || code=$?
+  # shellcheck source=scripts/releases.sh
+  . scripts/releases.sh
+  local tag code=0 errors
+  errors=$(mktemp)
+  if ! tag=$(latest_release 2> "$errors"); then code=10
+  elif [ -z "$tag" ]; then code=12
+  elif ! newer "${tag#v}" "$(folder_version)"; then code=13
+  else use_release "$tag" 2>> "$errors" || code=$?
+  fi
+  clean < "$errors"
+  rm -f "$errors"
+  case "$code" in
+    0) ;;
+    10) failed offline ;;
+    12) failed no_release ;;
+    13) failed up_to_date ;;
+    *) failed local_changes ;;
+  esac
+  ARKEL_ON_RELEASE=1 ./install.sh || code=$?
   case "$code" in
     0) ;;
     3) failed start ;;
