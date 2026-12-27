@@ -6,7 +6,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import type { Editor } from '$lib/classes';
 	import { language, t } from '$lib/i18n';
-	import { curve, readRamp, writeRamp } from '$lib/rules';
+	import { curve, engramPoints, readRamp, writeRamp } from '$lib/rules';
 	import Number from './number.svelte';
 
 	let { rules, disabled, onrules, onchange }: Editor = $props();
@@ -15,8 +15,6 @@
 	const POINTS = 'OverridePlayerLevelEngramPoints';
 	const MOST = 2000;
 	const PAGE = 100;
-	/** The last ones, that the game keeps for ascending, notes and runes. */
-	const KEPT = 100;
 	const WHO = ['player', 'dino'] as const;
 	const LIMIT = {
 		player: 'OverrideMaxExperiencePointsPlayer',
@@ -58,10 +56,9 @@
 	let same = $state('');
 	/** One number for each level. */
 	function fit(count: number) {
-		const last = points.at(-1) ?? '10';
 		onrules(
 			POINTS,
-			Array.from({ length: count }, (_, level) => points[level] ?? last)
+			Array.from({ length: count }, (_, level) => points[level] ?? String(engramPoints(level + 1)))
 		);
 	}
 	const count = (value: number) => value.toLocaleString(language.current);
@@ -153,9 +150,9 @@
 				disabled={disabled || (index === 1 && !ramps[0])}
 				bind:checked={() => levels.length > 0, (on) => (on ? generate(index) : remove(index))}
 			/>
-			{#if index === 0 && levels.length > KEPT}
-				<p class="text-sm">
-					{t('levels.reach', { count: levels.length, level: levels.length - KEPT, kept: KEPT })}
+			{#if index === 0 && levels.length > 0}
+				<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+					{t('levels.cap')}
 				</p>
 			{/if}
 			{#if levels.length > 0}

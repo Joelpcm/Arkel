@@ -1429,8 +1429,8 @@ export const es = {
 	'levels.dino_help': 'Los niveles que puede ganar una criatura después de domarla.',
 	'levels.players_first':
 		'El juego lee primero la tabla de los jugadores. Actívala para poder cambiar esta.',
-	'levels.reach':
-		'Con {count} niveles se llega al {level} jugando. Los otros {kept} se ganan con la ascensión, las notas y las runas.',
+	'levels.cap':
+		'Survival Ascended tiene un nivel máximo propio que esta tabla no puede subir: los jugadores hablan de 195, y cambia con los mapas que saca el juego. Por debajo de él, la tabla decide cuánta experiencia pide cada nivel. Haz una copia antes y compruébalo dentro del juego.',
 	'levels.count': 'Niveles',
 	'levels.first': 'XP del primero',
 	'levels.last': 'XP total del último',
@@ -1449,7 +1449,8 @@ export const es = {
 	'levels.points': 'Puntos de engrama',
 	'levels.points_of': 'Puntos de engrama del nivel {level}',
 	'levels.own_points': 'Puntos de engrama propios',
-	'levels.own_points_help': 'Los que recibe un jugador al subir a cada nivel.',
+	'levels.own_points_help':
+		'Los que recibe un jugador al subir a cada nivel. Se rellena con los del juego.',
 	'levels.same': 'Los mismos en todos',
 	'levels.fill': 'Rellenar',
 	'levels.fit': 'Ajustar a {count} niveles',

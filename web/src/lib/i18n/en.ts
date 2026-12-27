@@ -1426,8 +1426,8 @@ export const en: Record<keyof typeof es, string> = {
 	'levels.dino': 'Own levels for tamed creatures',
 	'levels.dino_help': 'The levels a creature can gain after being tamed.',
 	'levels.players_first': "The game reads the players' table first. Turn it on to change this one.",
-	'levels.reach':
-		'With {count} levels, playing takes you to {level}. The other {kept} come from ascending, notes and runes.',
+	'levels.cap':
+		'Survival Ascended has a maximum level of its own that this table cannot raise: players talk about 195, and it changes with the maps the game gets. Below it, the table decides how much experience each level takes. Make a backup first and check it in the game.',
 	'levels.count': 'Levels',
 	'levels.first': 'XP of the first',
 	'levels.last': 'Total XP of the last',
@@ -1446,7 +1446,8 @@ export const en: Record<keyof typeof es, string> = {
 	'levels.points': 'Engram points',
 	'levels.points_of': 'Engram points of level {level}',
 	'levels.own_points': 'Own engram points',
-	'levels.own_points_help': 'The ones a player gets when reaching each level.',
+	'levels.own_points_help':
+		'The ones a player gets when reaching each level. It starts with the ones of the game.',
 	'levels.same': 'The same in all',
 	'levels.fill': 'Fill',
 	'levels.fit': 'Fit to {count} levels',

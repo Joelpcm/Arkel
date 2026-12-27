@@ -19,7 +19,7 @@ Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`
 
 En *Configuración* hay un editor para cada cosa. Las listas salen del juego instalado y de los mods del servidor, así que hace falta haber descargado el juego. **Vacío** significa «como en el juego»: el panel no puede enseñar los valores de ARK porque van comprimidos en sus archivos.
 
-- **Niveles**: cuántos hay, cuánta experiencia pide cada uno y los puntos de engrama. Puedes rellenar la tabla de golpe y retocarla. Los últimos 100 niveles se reservan para la ascensión, las notas y las runas.
+- **Niveles**: cuántos hay, cuánta experiencia pide cada uno y los puntos de engrama. Puedes rellenar la tabla de golpe y retocarla. Los últimos 100 niveles se reservan para la ascensión, las notas y las runas. Survival Ascended tiene además un nivel máximo propio (los jugadores hablan de 195, y cambia con los mapas que salen) que la tabla no puede subir.
 - **Engramas**: permitirlos o no, nivel, puntos y si se aprenden gratis.
 - **Criaturas**: si aparecen, cuál las sustituye, cuántas hay, si se doman y su fuerza. **Zonas**: qué sale en cada sitio.
 - **Objetos**: cuánto se recoge, cuántos caben en un montón y su receta.
