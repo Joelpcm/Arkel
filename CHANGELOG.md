@@ -2,6 +2,16 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.2
+
+### Español
+
+- La página Versión se entera sola de que hay una nueva, sin tener que recargarla.
+
+### English
+
+- The Version page finds out on its own that there is a new one, without reloading it.
+
 ## 0.2.1
 
 ### Español

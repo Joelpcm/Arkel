@@ -39,6 +39,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 30. Copias que se hacen solas | Terminada |
 | 31. Actualizar Arkel con un botón | Terminada |
 | 32. Versión 0.2.1: aviso temprano de la carpeta de datos | Terminada |
+| 33. Versión 0.2.2: la página Versión se entera sola | Terminada |
 
 ## Sin verificar
 
@@ -287,6 +288,10 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - Desde el 27 de diciembre de 2026 el usuario prueba con una instalación normal en CT 800: clon de GitHub con una clave de solo lectura del usuario `arkel`, en el puerto 8080, sobre la carpeta de datos del mapa real.
 - Al instalarla, `install.sh` paró al final: la raíz de esa carpeta era de otro usuario por unas pruebas a mano. Ahora lo comprueba antes de construir nada, con la carpeta y lo que el panel escribe en ella. La orden que propone no lleva `-R`: los archivos del juego son del usuario de su contenedor.
 - Es la 0.2.1, la primera versión que se instala con el botón contra GitHub.
+
+## Decisiones de la fase 33
+
+- Con la página Versión abierta de antes, el usuario no vio la 0.2.1: solo pedía las novedades al abrirse. La barra lateral sí se enteraba, por los datos en directo (el panel mira `news.md` cada minuto). Ahora la página vuelve a pedirlas cuando cambia la versión que anuncian esos datos. Probado con el navegador: sin recargar, la vio en 26 s.
 
 ## Más adelante
 
