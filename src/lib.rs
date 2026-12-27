@@ -14,6 +14,7 @@ pub mod classes;
 pub mod clusters;
 pub mod config;
 pub mod copies;
+pub mod cores;
 pub mod crypto;
 pub mod db;
 pub mod disk;

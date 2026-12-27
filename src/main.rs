@@ -1,6 +1,6 @@
 use arkel::{
-    announce, api, app, auth, backup, care, config::Config, copies, crypto, db::Db, engine::Podman, events, lock, mods,
-    monitor, news, notify, panel_backup, panel_update, summary, tasks, update,
+    announce, api, app, auth, backup, care, config::Config, copies, cores, crypto, db::Db, engine::Podman, events,
+    lock, mods, monitor, news, notify, panel_backup, panel_update, summary, tasks, update,
 };
 use std::{net::SocketAddr, sync::Arc};
 use tracing_subscriber::EnvFilter;
@@ -45,6 +45,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(summary::run(app.clone()));
     tokio::spawn(care::run(app.clone()));
     tokio::spawn(announce::run(app.clone()));
+    tokio::spawn(cores::run(app.clone()));
     if let Some(code) = app.setup_code.lock().as_deref() {
         tracing::info!("first start: open the panel and use this setup code: {code}");
     }

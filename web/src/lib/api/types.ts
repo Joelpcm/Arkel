@@ -86,6 +86,12 @@ export interface Game {
 	panel: string | null;
 }
 
+/** How busy each core of the machine was, in percent. */
+export interface CoreSample {
+	at: number;
+	cores: number[];
+}
+
 export interface PanelVersion {
 	version: string;
 	es: string[];

@@ -6,9 +6,10 @@
 	import Usage from './usage.svelte';
 	import Players from './players.svelte';
 	import { cores } from './choices';
+	import { room, share as cpuShare } from '$lib/cores';
 	import { clock } from '$lib/clock.svelte';
 	import { ago, bytes, date, duration, percent } from '$lib/format';
-	import { t } from '$lib/i18n';
+	import { language, t } from '$lib/i18n';
 	import { clusterName, live, mapName } from '$lib/live.svelte';
 
 	let { server }: { server: Server } = $props();
@@ -17,8 +18,8 @@
 		server.memory === null ? 0 : (100 * server.memory) / (limit || live.game?.memory_total || 1)
 	);
 	/** Of what it may use: its limit, or every core. */
-	let room = $derived(server.cpu_limit || (live.game?.cpus ?? 1) * 100);
-	let busy = $derived(server.cpu === null ? 0 : (100 * server.cpu) / room);
+	let cpus = $derived(live.game?.cpus ?? 1);
+	let busy = $derived(server.cpu === null ? 0 : cpuShare(server.cpu, server.cpu_limit, cpus));
 	let smooth = $derived(
 		server.fps === null ? null : server.fps >= 25 ? 'good' : server.fps >= 15 ? 'fair' : 'bad'
 	) as 'good' | 'fair' | 'bad' | null;
@@ -56,11 +57,13 @@
 		<StatCard
 			icon={Cpu}
 			label={t('server.cpu')}
-			value={server.cpu === null ? '—' : percent(server.cpu)}
+			value={server.cpu === null ? '—' : percent(busy)}
 			meter={busy}
-			detail={t(server.cpu_limit ? 'server.cpu_limit' : 'server.cpu_free', {
-				count: cores(room),
-				percent: percent(room)
+			detail={t(server.cpu_limit ? 'server.cpu_used_limit' : 'server.cpu_used', {
+				used: ((server.cpu ?? 0) / 100).toLocaleString(language.current, {
+					maximumFractionDigits: 1
+				}),
+				room: cores(room(server.cpu_limit, cpus))
 			})}
 			tone={busy > 90 ? 'red' : busy > 75 ? 'amber' : 'teal'}
 		/>

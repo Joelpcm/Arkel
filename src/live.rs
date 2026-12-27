@@ -137,19 +137,33 @@ pub enum Event {
     Operation(Operation),
     Game(Game),
     Clusters(Vec<crate::clusters::Cluster>),
-    Log { server: String, line: Line },
-    Chat { server: String, message: crate::chat::Message },
+    Log {
+        server: String,
+        line: Line,
+    },
+    Chat {
+        server: String,
+        message: crate::chat::Message,
+    },
+    /// How busy each core of the machine was in the last seconds.
+    Cores(crate::cores::Sample),
 }
 
 pub struct Live {
     servers: Mutex<HashMap<String, Runtime>>,
+    cores: Mutex<VecDeque<crate::cores::Sample>>,
     events: broadcast::Sender<Arc<Event>>,
     wake: Notify,
 }
 
 impl Default for Live {
     fn default() -> Self {
-        Self { servers: Mutex::default(), events: broadcast::channel(2048).0, wake: Notify::new() }
+        Self {
+            servers: Mutex::default(),
+            cores: Mutex::default(),
+            events: broadcast::channel(2048).0,
+            wake: Notify::new(),
+        }
     }
 }
 
@@ -160,6 +174,17 @@ impl Live {
     pub fn forget(&self, id: &str) {
         self.servers.lock().remove(id);
         self.send(Event::Removed(id.to_owned()));
+    }
+    /// The last minutes of the cores of the machine.
+    pub fn cores(&self) -> Vec<crate::cores::Sample> {
+        self.cores.lock().iter().cloned().collect()
+    }
+    pub fn push_cores(&self, sample: crate::cores::Sample) {
+        let mut cores = self.cores.lock();
+        cores.push_back(sample);
+        while cores.len() > crate::cores::KEEP {
+            cores.pop_front();
+        }
     }
     pub fn send(&self, event: Event) {
         // Fails only when no browser is connected.

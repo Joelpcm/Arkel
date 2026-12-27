@@ -6,7 +6,8 @@
 	import { Button } from '$lib/components/ui/button';
 	import { bytes, date, percent } from '$lib/format';
 	import { t } from '$lib/i18n';
-	import { attempt } from '$lib/live.svelte';
+	import { share } from '$lib/cores';
+	import { attempt, live } from '$lib/live.svelte';
 	import UsageChart from './usage-chart.svelte';
 
 	let { server }: { server: Server } = $props();
@@ -43,9 +44,11 @@
 
 	const players = (value: number) => String(value);
 	const times = (value: number) => t('fps.value', { value });
+	/** Of what the map may use, as in its card. */
+	const cpu = (p: Usage) => share(p.cpu, server.cpu_limit, live.game?.cpus ?? 1);
 	const charts = [
 		{ key: 'server.memory', read: (p: Usage) => p.memory, format: bytes, unit: GIB },
-		{ key: 'server.cpu', read: (p: Usage) => p.cpu, format: percent },
+		{ key: 'server.cpu', read: cpu, format: percent },
 		{ key: 'server.players', read: (p: Usage) => p.players, format: players, whole: true },
 		{
 			key: 'server.fps',

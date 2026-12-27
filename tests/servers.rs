@@ -213,7 +213,10 @@ async fn the_socket_sends_a_snapshot_changes_and_the_console() {
             break value["data"].clone();
         }
     };
-    assert_eq!(next("snapshot").await["servers"], json!([]));
+    let snapshot = next("snapshot").await;
+    assert_eq!(snapshot["servers"], json!([]));
+    // The cores of the machine come every few seconds; none yet.
+    assert_eq!(snapshot["cores"], json!([]));
     let id = started(&panel, &client).await;
     assert_eq!(next("server").await["id"], json!(id));
     assert_eq!(next("operation").await["kind"], "start");

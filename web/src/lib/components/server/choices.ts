@@ -1,6 +1,7 @@
 import type { Option } from '$lib/components/pick.svelte';
 import { language, t } from '$lib/i18n';
 import { clockTime, dayName, fromCron } from '$lib/schedule';
+import { cpuSteps } from '$lib/cores';
 
 /** The usual values plus the current one, in order. */
 function withCurrent(values: number[], current: number): number[] {
@@ -30,17 +31,7 @@ export function cores(hundredths: number): string {
 
 /** From one core to all of them, in halves while they are few. */
 export const cpuOptions = (current: number, cpus: number): Option[] =>
-	withCurrent(
-		[
-			0,
-			100,
-			150,
-			200,
-			300,
-			...Array.from({ length: cpus }, (_, index) => (index + 1) * 100)
-		].filter((value) => value <= cpus * 100),
-		current
-	).map((value) => ({
+	withCurrent([0, ...cpuSteps(cpus)], current).map((value) => ({
 		value: String(value),
 		label: value === 0 ? t('options.cpu_all', { count: cpus }) : cores(value)
 	}));

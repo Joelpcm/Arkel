@@ -5,7 +5,8 @@
 	import { clock } from '$lib/clock.svelte';
 	import { bytes, percent } from '$lib/format';
 	import { t } from '$lib/i18n';
-	import { mapName, running } from '$lib/live.svelte';
+	import { share } from '$lib/cores';
+	import { live, mapName, running } from '$lib/live.svelte';
 	import MapArt from './map-art.svelte';
 	import OperationBar from './operation-bar.svelte';
 	import PowerButtons from './power-buttons.svelte';
@@ -14,6 +15,9 @@
 
 	let { server }: { server: Server } = $props();
 	let operation = $derived(running(server.id));
+	let cpu = $derived(
+		server.cpu === null ? '—' : percent(share(server.cpu, server.cpu_limit, live.game?.cpus ?? 1))
+	);
 </script>
 
 <Card.Root
@@ -49,7 +53,7 @@
 			<p class="text-xs text-red-600 dark:text-red-400">{failureText(server, clock.now)}</p>
 		{/if}
 		<dl class="mt-auto grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-4 text-sm">
-			{#each [{ icon: Users, label: t('server.players'), value: `${server.players.length} / ${server.max_players}` }, { icon: Wifi, label: t('server.port'), value: String(server.game_port) }, { icon: Cpu, label: t('server.cpu'), value: server.cpu === null ? '—' : percent(server.cpu) }, { icon: MemoryStick, label: t('server.memory'), value: server.memory === null ? '—' : bytes(server.memory) }] as item (item.label)}
+			{#each [{ icon: Users, label: t('server.players'), value: `${server.players.length} / ${server.max_players}` }, { icon: Wifi, label: t('server.port'), value: String(server.game_port) }, { icon: Cpu, label: t('server.cpu'), value: cpu }, { icon: MemoryStick, label: t('server.memory'), value: server.memory === null ? '—' : bytes(server.memory) }] as item (item.label)}
 				<div class="flex items-center gap-2" title={item.label}>
 					<item.icon class="h-4 w-4 shrink-0 text-muted-foreground" />
 					<dt class="sr-only">{item.label}</dt>

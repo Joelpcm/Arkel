@@ -1,7 +1,17 @@
 import { signedIn, type User } from '$lib/auth.svelte';
 import { toast } from 'svelte-sonner';
 import { api } from '$lib/api/client';
-import type { Catalog, ChatMessage, Cluster, Game, Line, Operation, Server } from '$lib/api/types';
+import type {
+	Catalog,
+	ChatMessage,
+	Cluster,
+	CoreSample,
+	Game,
+	Line,
+	Operation,
+	Server
+} from '$lib/api/types';
+import { KEEP } from '$lib/cores';
 import { t, maybe } from '$lib/i18n';
 
 const LINES = 3000;
@@ -15,7 +25,17 @@ export const live = $state<{
 	operations: Operation[];
 	game: Game | null;
 	clusters: Cluster[];
-}>({ ready: false, connected: false, servers: [], operations: [], game: null, clusters: [] });
+	/** The last minutes of the cores of the machine. */
+	cores: CoreSample[];
+}>({
+	ready: false,
+	connected: false,
+	servers: [],
+	operations: [],
+	game: null,
+	clusters: [],
+	cores: []
+});
 
 /** Lines of the console being watched. */
 export const consoleLines = $state<{ server: string | null; lines: Line[] }>({
@@ -40,7 +60,9 @@ export function readChat(server: string, tell: (message: ChatMessage) => void) {
 type Message =
 	| {
 			type: 'snapshot';
-			data: Pick<typeof live, 'servers' | 'operations' | 'game' | 'clusters'> & { user: User };
+			data: Pick<typeof live, 'servers' | 'operations' | 'game' | 'clusters' | 'cores'> & {
+				user: User;
+			};
 	  }
 	| { type: 'server'; data: Server }
 	| { type: 'removed'; data: string }
@@ -49,7 +71,8 @@ type Message =
 	| { type: 'clusters'; data: Cluster[] }
 	| { type: 'console'; data: { server: string; lines: Line[] } }
 	| { type: 'log'; data: { server: string; line: Line } }
-	| { type: 'chat'; data: { server: string; message: ChatMessage } };
+	| { type: 'chat'; data: { server: string; message: ChatMessage } }
+	| { type: 'cores'; data: CoreSample };
 
 let socket: WebSocket | null = null;
 let wanted = false;
@@ -127,6 +150,9 @@ function receive(message: Message) {
 			break;
 		case 'clusters':
 			live.clusters = message.data;
+			break;
+		case 'cores':
+			live.cores = [...live.cores, message.data].slice(-KEEP);
 			break;
 		case 'console':
 			pending = [];

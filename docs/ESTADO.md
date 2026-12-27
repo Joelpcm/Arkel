@@ -49,6 +49,7 @@ Para retomar: lee este archivo, `docs/DISENO.md` y el último plan de `docs/plan
 | 40. Versión 0.2.9: límite de procesador por servidor | Terminada |
 | 41. Versión 0.2.10: números comprobados, stats al crear y perfil recomendado | Terminada |
 | 42. Versión 0.2.11: verificar los archivos del juego cada semana o mes y al actualizar | Terminada |
+| 43. Versión 0.2.12: límites de medio núcleo y núcleos de la máquina en el Panel | Terminada |
 
 ## Sin verificar
 
@@ -379,6 +380,13 @@ Probado con una instalación de verdad en CT 800 (`install.sh`, un repositorio d
 - `game.verified_at` se apunta al terminar bien una instalación con `validate` o una descarga desde cero.
 - Solo se avisa por Discord si se tuvo que volver a descargar algo con la misma versión (una línea de SteamCMD «downloading» con total mayor que 0) o si falla; que todo esté bien no merece un aviso cada semana.
 - El botón «Verificar los archivos» del panel usa lo mismo y ya no pide parar los servidores; con mapas en marcha pregunta cuántos minutos avisar.
+
+## Decisiones de la fase 43
+
+- Límites de procesador de 0,5 en 0,5 núcleos hasta 8, después de 1 en 1 hasta 16 y luego de 4 en 4, para que la lista no sea eterna en máquinas grandes.
+- Con cgroups v2 (Podman sin root) el kernel solo da el tiempo de procesador total de cada contenedor, no por núcleo: el reparto por núcleos solo existe para la máquina entera. Por eso cada mapa muestra un único porcentaje, ahora sobre lo que puede usar (100 % = su límite o todos los núcleos) con «1,3 de 4 núcleos» debajo; Podman sigue dando la cifra sobre un núcleo y la web la convierte.
+- `src/cores.rs` lee `/proc/stat` cada 5 segundos y guarda 5 minutos en memoria (`Live::cores`), que llegan en el estado inicial del websocket y luego como eventos `cores`. Dentro de un contenedor `/proc/stat` lista todos los núcleos del anfitrión (en el CT 800, 12), así que solo cuentan los de `Cpus_allowed_list` de `/proc/self/status` (3, 5, 7 y 9); si ninguno coincide, como cuando `lxcfs` los numera desde 0, se usan todos. Comprobado dentro de un contenedor de Podman en el CT 800. La cifra es lo ocupado que está cada núcleo, también por otras máquinas de Proxmox que lo compartan.
+- La web enseña como mucho 16 gráficas pequeñas (misma escala de 0 a 100 en todas); con más núcleos los junta en grupos de vecinos con su media. Hasta 4 van de 2 en 2 en la columna del Panel; más, de 4 en 4.
 
 ## Más adelante
 
