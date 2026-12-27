@@ -23,6 +23,7 @@ pub mod game;
 pub mod history;
 pub mod ini;
 pub mod live;
+pub mod lock;
 pub mod mods;
 pub mod monitor;
 pub mod news;
