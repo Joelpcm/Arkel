@@ -47,6 +47,8 @@ pub struct ServerSpec {
     pub mounts: Vec<Mount>,
     pub game_port: u16,
     pub memory_mb: u32,
+    /// Hundredths of a core; 0 means no limit.
+    pub cpu_limit: u32,
     /// Identifies the configuration, to know when a restart is needed.
     pub fingerprint: String,
 }
@@ -292,6 +294,9 @@ impl Engine for Podman {
             host.memory = Some(bytes);
             // Swapping makes a map unplayable; better to fail clearly.
             host.memory_swap = Some(bytes);
+        }
+        if spec.cpu_limit > 0 {
+            host.nano_cpus = Some(i64::from(spec.cpu_limit) * 10_000_000);
         }
         let mut body = ContainerCreateBody {
             image: Some(self.config.image.clone()),

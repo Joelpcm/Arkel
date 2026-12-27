@@ -24,6 +24,8 @@ export interface Server {
 	game_port: number;
 	rcon_port: number;
 	memory_mb: number;
+	/** Hundredths of a core, as the use is shown; 0 means no limit. */
+	cpu_limit: number;
 	battleye: boolean;
 	crossplay: boolean;
 	auto_start: boolean;
@@ -76,6 +78,8 @@ export interface Game {
 	disk: 'fine' | 'low' | 'critical';
 	memory_total: number;
 	memory_free: number;
+	/** Cores the maps can use. */
+	cpus: number;
 	/** A newer version of Arkel itself. */
 	panel: string | null;
 }

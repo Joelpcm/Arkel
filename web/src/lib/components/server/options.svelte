@@ -14,8 +14,8 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { t } from '$lib/i18n';
-	import { attempt, loadCatalog } from '$lib/live.svelte';
-	import { memoryOptions, playerOptions, START_ARGS } from './choices';
+	import { attempt, live, loadCatalog } from '$lib/live.svelte';
+	import { cpuOptions, memoryOptions, playerOptions, START_ARGS } from './choices';
 
 	let { server, dirty = $bindable(false) }: { server: Server; dirty?: boolean } = $props();
 
@@ -26,6 +26,7 @@
 		max_players: from.max_players,
 		game_port: from.game_port,
 		memory_mb: from.memory_mb,
+		cpu_limit: from.cpu_limit,
 		battleye: from.battleye,
 		crossplay: from.crossplay,
 		auto_start: from.auto_start,
@@ -132,6 +133,14 @@
 					id="memory"
 					bind:value={() => String(form.memory_mb), (value) => (form.memory_mb = Number(value))}
 					options={memoryOptions(form.memory_mb)}
+					disabled={!editable}
+				/>
+			</Field>
+			<Field id="cpu" label={t('options.cpu')} help={t('options.cpu_help')}>
+				<Pick
+					id="cpu"
+					bind:value={() => String(form.cpu_limit), (value) => (form.cpu_limit = Number(value))}
+					options={cpuOptions(form.cpu_limit, live.game?.cpus ?? 1)}
 					disabled={!editable}
 				/>
 			</Field>

@@ -2,6 +2,18 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.2.9
+
+### Español
+
+- Límite de procesador por servidor, al crearlo y en Configuración → Servidor: sin límite o de 1 núcleo a todos los de la máquina. Sirve para dejar sitio a otros mapas; cambiarlo pide reiniciar.
+- La tarjeta del procesador muestra cuánto usa de lo que puede usar (su límite o todos los núcleos). 100 % sigue siendo un núcleo entero, así que con 4 núcleos el tope es 400 %.
+
+### English
+
+- Processor limit for each server, when creating it and in Settings → Server: no limit, or from 1 core to all those of the machine. It leaves room for other maps; changing it needs a restart.
+- The processor card shows how much it uses of what it can use (its limit or every core). 100% is still one full core, so with 4 cores the top is 400%.
+
 ## 0.2.8
 
 ### Español

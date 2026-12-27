@@ -21,6 +21,30 @@ export const memoryOptions = (current: number): Option[] =>
 		})
 	);
 
+/** "2 cores", from hundredths of a core. */
+export function cores(hundredths: number): string {
+	const count = hundredths / 100;
+	if (count === 1) return t('options.core');
+	return t('options.cores', { count: count.toLocaleString(language.current) });
+}
+
+/** From one core to all of them, in halves while they are few. */
+export const cpuOptions = (current: number, cpus: number): Option[] =>
+	withCurrent(
+		[
+			0,
+			100,
+			150,
+			200,
+			300,
+			...Array.from({ length: cpus }, (_, index) => (index + 1) * 100)
+		].filter((value) => value <= cpus * 100),
+		current
+	).map((value) => ({
+		value: String(value),
+		label: value === 0 ? t('options.cpu_all', { count: cpus }) : cores(value)
+	}));
+
 /** Start options that make sense to choose from a list. */
 export const START_ARGS = [
 	'ForceRespawnDinos',

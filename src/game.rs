@@ -30,6 +30,8 @@ pub struct Game {
     pub disk: Level,
     pub memory_total: u64,
     pub memory_free: u64,
+    /// Cores the maps can use.
+    pub cpus: usize,
     /// A newer version of the panel itself.
     pub panel: Option<String>,
 }
@@ -95,6 +97,7 @@ pub async fn status(app: &App) -> Result<Game> {
         disk: disk::level(app, disk_free),
         memory_total,
         memory_free,
+        cpus: std::thread::available_parallelism().map_or(1, std::num::NonZero::get),
         panel: news::latest(app),
     })
 }

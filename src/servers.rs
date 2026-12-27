@@ -43,6 +43,10 @@ pub struct Config {
     /// 0 means no limit.
     #[serde(default)]
     pub memory_mb: u32,
+    /// Hundredths of a core, as the use of the processor is shown: 150 is one
+    /// core and a half. 0 means no limit.
+    #[serde(default)]
+    pub cpu_limit: u32,
     #[serde(default)]
     pub battleye: bool,
     /// Let consoles join, not only PC.
@@ -129,6 +133,8 @@ pub struct New {
     #[serde(default)]
     pub memory_mb: u32,
     #[serde(default)]
+    pub cpu_limit: u32,
+    #[serde(default)]
     pub battleye: bool,
     #[serde(default = "yes")]
     pub crossplay: bool,
@@ -156,6 +162,7 @@ pub struct Change {
     pub max_players: Option<u16>,
     pub game_port: Option<u16>,
     pub memory_mb: Option<u32>,
+    pub cpu_limit: Option<u32>,
     pub battleye: Option<bool>,
     pub crossplay: Option<bool>,
     pub auto_start: Option<bool>,
@@ -224,6 +231,9 @@ impl Config {
         }
         if self.memory_mb != 0 && !(8192..=262_144).contains(&self.memory_mb) {
             return Err(Error::invalid("bad_memory", "A map needs at least 8 GB"));
+        }
+        if self.cpu_limit != 0 && !(50..=6400).contains(&self.cpu_limit) {
+            return Err(Error::invalid("bad_cpu", "Use from half a core to 64 cores"));
         }
         if !matches!(self.language.as_str(), "es" | "en") {
             return Err(Error::invalid("bad_language", "Unknown language"));
@@ -354,6 +364,7 @@ pub fn create(app: &App, new: New) -> Result<Server> {
         game_port,
         rcon_port: free_port(&used, FIRST_RCON_PORT),
         memory_mb: new.memory_mb,
+        cpu_limit: new.cpu_limit,
         battleye: new.battleye,
         crossplay: new.crossplay,
         auto_start: new.auto_start,
@@ -516,6 +527,7 @@ pub fn change(app: &App, id: &str, change: Change) -> Result<Server> {
         max_players,
         game_port,
         memory_mb,
+        cpu_limit,
         battleye,
         crossplay,
         auto_start,
@@ -754,7 +766,12 @@ fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
         mounts,
         game_port: server.config.game_port,
         memory_mb: server.config.memory_mb,
-        fingerprint: crypto::sha256_hex(format!("{everything}{}", server.config.memory_mb)),
+        cpu_limit: server.config.cpu_limit,
+        // Without a limit it stays as before: no running map needs a restart.
+        fingerprint: crypto::sha256_hex(match server.config.cpu_limit {
+            0 => format!("{everything}{}", server.config.memory_mb),
+            cpu => format!("{everything}{} cpu {cpu}", server.config.memory_mb),
+        }),
     })
 }
 
