@@ -1,11 +1,13 @@
 <script lang="ts">
+	import { WandSparkles } from '@lucide/svelte';
+	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import Number from '$lib/components/rules/number.svelte';
 	import ToggleRow from '$lib/components/toggle-row.svelte';
 	import { t, type Key } from '$lib/i18n';
 	import { explain, limitsOf, problem } from '$lib/limits';
 	import { isTrue } from '$lib/rules';
-	import { type Values } from '$lib/presets';
+	import { RECOMMENDED_STATS, type Values } from '$lib/presets';
 
 	let {
 		values,
@@ -33,6 +35,13 @@
 	/** Item stats, in the order of the game. */
 	const CLAMPS = 8;
 
+	let recommended = $derived(
+		Object.entries(RECOMMENDED_STATS).every(([key, value]) => +(values[key] ?? '') === +value)
+	);
+	function recommend() {
+		for (const [key, value] of Object.entries(RECOMMENDED_STATS)) onchange(key, value);
+	}
+
 	const wrongOf = (key: string) => problem(values[key] ?? '', limitsOf(key, []));
 	/** The first thing to fix, said once under the table. */
 	let first = $derived(
@@ -42,6 +51,13 @@
 	);
 </script>
 
+<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+	<Button variant="outline" size="sm" disabled={disabled || recommended} onclick={recommend}>
+		<WandSparkles />
+		{t('stats.recommend')}
+	</Button>
+	<p class="min-w-60 flex-1 text-xs text-muted-foreground">{t('stats.recommend_text')}</p>
+</div>
 <div class="overflow-x-auto">
 	<table class="w-full min-w-3xl text-sm">
 		<thead>

@@ -378,7 +378,7 @@ export const es = {
 	'preset.solo_text': 'Equilibrio de un jugador y sin caducidad de bases.',
 	'preset.recommended': 'Recomendado',
 	'preset.recommended_text':
-		'Lo que suelen usar los servidores no oficiales: XP y recolección x3, doma x5, cría x10, pilas x3 y el doble de peso por nivel.',
+		'Lo que suelen usar los servidores no oficiales: XP y recolección x3, doma x5, cría x10, pilas x3 y más por cada nivel: el doble de peso y algo más de salud, aguante y comida.',
 
 	'settings.search': 'Buscar un ajuste…',
 	'settings.category': 'Categoría',
@@ -1452,6 +1452,9 @@ export const es = {
 	'levels.fill': 'Rellenar',
 	'levels.fit': 'Ajustar a {count} niveles',
 	'stats.Base': 'Jugador: al empezar',
+	'stats.recommend': 'Poner los recomendados',
+	'stats.recommend_text':
+		'Un poco más por cada punto: peso, oxígeno y fortaleza x2; salud, aguante, comida y agua x1,5. En los dinos domados, peso x2, aguante y comida x1,5. El daño y la velocidad no se tocan, para no desequilibrar.',
 	'stats.zero':
 		'El 0 no vale: el juego lo toma como «normal». Para que un punto no sirva de casi nada, escribe 0.01. Los números en gris son los del juego.',
 	'clamps.title': 'Tope de los objetos',
