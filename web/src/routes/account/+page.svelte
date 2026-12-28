@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CircleUser, KeyRound, Languages, MonitorSmartphone } from '@lucide/svelte';
+	import { KeyRound, Languages, MonitorSmartphone } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { Button } from '$lib/components/ui/button';
@@ -57,7 +57,7 @@
 </script>
 
 <Page>
-	<PageHeader icon={CircleUser} title={t('account.title')} subtitle={t('account.subtitle')} />
+	<PageHeader title={t('account.title')} subtitle={t('account.subtitle')} />
 	<div class="grid gap-6 lg:grid-cols-2">
 		<Section icon={Languages} title={t('account.language')} text={t('account.language_help')}>
 			<div class="flex gap-2">

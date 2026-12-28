@@ -20,10 +20,10 @@
 	import { attempt } from '$lib/live.svelte';
 
 	const LOOK = {
-		bad: { icon: CircleX, color: 'text-red-600 dark:text-red-400' },
-		warn: { icon: TriangleAlert, color: 'text-amber-600 dark:text-amber-400' },
-		tip: { icon: Info, color: 'text-sky-600 dark:text-sky-400' },
-		ok: { icon: CircleCheck, color: 'text-green-600 dark:text-green-500' }
+		bad: { icon: CircleX, color: 'text-danger' },
+		warn: { icon: TriangleAlert, color: 'text-warn' },
+		tip: { icon: Info, color: 'text-info' },
+		ok: { icon: CircleCheck, color: 'text-ok' }
 	};
 
 	let checks = $state.raw<Check[] | null>(null);

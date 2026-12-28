@@ -14,6 +14,7 @@
 		Moon,
 		Network,
 		Plus,
+		Search,
 		Server,
 		Settings,
 		Sun,
@@ -30,11 +31,13 @@
 	import Empty from '$lib/components/empty.svelte';
 	import Page from '$lib/components/page.svelte';
 	import NavItem from '$lib/components/nav-item.svelte';
+	import CommandPalette from '$lib/components/command-palette.svelte';
+	import MapArt from '$lib/components/map-art.svelte';
 	import { PHASE_COLOR } from '$lib/components/status';
 	import { can, loadSession, logout, session } from '$lib/auth.svelte';
 	import { connect, disconnect, live } from '$lib/live.svelte';
 	import { bytes } from '$lib/format';
-	import { t } from '$lib/i18n';
+	import { t, type Key } from '$lib/i18n';
 
 	let { children } = $props();
 	/** Pages that need a permission, for whoever follows an old link. */
@@ -48,6 +51,21 @@
 		const needed = NEEDS[page.url.pathname.replace(/\/$/, '')];
 		return !needed || can(needed);
 	});
+
+	let searching = $state(false);
+	let path = $derived(page.url.pathname.replace(/(.)\/$/, '$1'));
+	let current = $derived(live.servers.find((server) => path === `/servers/${server.id}`));
+	const NAMES: Record<string, Key> = {
+		'/': 'nav.dashboard',
+		'/servers': 'nav.servers',
+		'/servers/new': 'nav.new_server',
+		'/clusters': 'nav.clusters',
+		'/users': 'nav.users',
+		'/audit': 'nav.audit',
+		'/settings': 'nav.settings',
+		'/account': 'account.title'
+	};
+	let where = $derived(NAMES[path] ? t(NAMES[path]) : 'Arkel');
 
 	let phase = $state<'loading' | 'ready' | 'failed'>('loading');
 	let message = $state('');
@@ -93,24 +111,27 @@
 	</div>
 {:else if phase === 'failed'}
 	<div class="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-		<TriangleAlert class="h-10 w-10 text-amber-500" />
+		<TriangleAlert class="h-10 w-10 text-warn" />
 		<p class="max-w-md">{message}</p>
 		<Button onclick={start}>{t('common.retry')}</Button>
 	</div>
 {:else if open || page.url.pathname === '/login'}
 	{@render children()}
 {:else if session.user}
+	<CommandPalette bind:open={searching} />
 	<Sidebar.Provider>
 		<Sidebar.Root collapsible="icon">
-			<Sidebar.Header class="my-2">
-				<a href="/" class="m-auto flex items-center gap-2">
+			<Sidebar.Header>
+				<a
+					href="/"
+					class="flex h-10 items-center gap-2 rounded-md px-1.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+				>
 					<img src="/icon.svg" alt="" class="h-7 w-7" />
-					<span class="text-lg font-bold group-data-[collapsible=icon]:hidden">Arkel</span>
+					<span class="wide text-lg font-semibold group-data-[collapsible=icon]:hidden">Arkel</span>
 				</a>
 			</Sidebar.Header>
 			<Sidebar.Content>
 				<Sidebar.Group>
-					<Sidebar.GroupLabel>{t('nav.main')}</Sidebar.GroupLabel>
 					<Sidebar.GroupContent>
 						<Sidebar.Menu>
 							<NavItem href="/" icon={House} label={t('nav.dashboard')} exact />
@@ -141,15 +162,22 @@
 				</Sidebar.Group>
 				{#if live.servers.length > 0}
 					<Sidebar.Group class="group-data-[collapsible=icon]:hidden">
-						<Sidebar.GroupLabel>{t('nav.quick')}</Sidebar.GroupLabel>
+						<Sidebar.GroupLabel>{t('nav.maps')}</Sidebar.GroupLabel>
 						<Sidebar.GroupContent>
 							<Sidebar.Menu>
 								{#each live.servers as server (server.id)}
-									<NavItem
-										href="/servers/{server.id}"
-										dot={PHASE_COLOR[server.phase].dot}
-										label={server.name}
-									/>
+									<NavItem href="/servers/{server.id}" label={server.name}>
+										<span class="relative -my-1 h-6 w-9 shrink-0">
+											<span class="block h-full overflow-hidden rounded-sm">
+												<MapArt map={server.map} />
+											</span>
+											<span
+												class="absolute -right-1 -bottom-1 h-2.5 w-2.5 rounded-full border-2 border-sidebar {PHASE_COLOR[
+													server.phase
+												].dot}"
+											></span>
+										</span>
+									</NavItem>
 								{/each}
 							</Sidebar.Menu>
 						</Sidebar.GroupContent>
@@ -174,49 +202,65 @@
 						</Sidebar.MenuButton>
 					</Sidebar.MenuItem>
 				</Sidebar.Menu>
-				<Separator />
-				<div class="flex items-center gap-2 group-data-[collapsible=icon]:flex-col">
-					<span
-						class="flex-1 pl-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden"
-					>
-						{#if can('settings.manage')}
-							<a class="hover:underline" href="/settings?view=version" title={t('version.nav')}>
-								{session.version}
-							</a>
-						{:else}
+				<p class="px-2 pb-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+					{#if can('settings.manage')}
+						<a class="hover:underline" href="/settings?view=version" title={t('version.nav')}>
 							{session.version}
-						{/if}
-					</span>
-					<Button
-						variant="ghost"
-						size="icon"
-						class="h-7 w-7"
-						onclick={toggleMode}
-						aria-label={t('nav.theme')}
-						title={t('nav.theme')}
-					>
-						{#if mode.current === 'light'}<Moon />{:else}<Sun />{/if}
-					</Button>
-					<Sidebar.Trigger aria-label={t('nav.menu')} />
-				</div>
+						</a>
+					{:else}
+						{session.version}
+					{/if}
+				</p>
 			</Sidebar.Footer>
 		</Sidebar.Root>
 		<Sidebar.Inset class="flex min-h-screen min-w-0 flex-col">
-			<div class="flex items-center gap-2 border-b p-2 md:hidden">
+			<div
+				class="sticky top-0 z-20 flex h-13 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur-sm sm:px-4"
+			>
 				<Sidebar.Trigger aria-label={t('nav.menu')} />
-				<img src="/icon.svg" alt="" class="h-5 w-5" />
-				<span class="font-semibold">Arkel</span>
+				<nav class="flex min-w-0 flex-1 items-center gap-2 text-sm" aria-label={t('nav.where')}>
+					{#if current}
+						<a class="text-muted-foreground hover:text-foreground" href="/servers">
+							{t('nav.servers')}
+						</a>
+						<span class="text-muted-foreground" aria-hidden="true">/</span>
+						<span class="truncate font-medium">{current.name}</span>
+					{:else}
+						<span class="truncate font-medium">{where}</span>
+					{/if}
+				</nav>
+				<Button
+					variant="outline"
+					class="h-9 justify-start gap-2 px-2.5 font-normal text-muted-foreground sm:w-56"
+					onclick={() => (searching = true)}
+					aria-label={t('search.open')}
+				>
+					<Search />
+					<span class="hidden sm:inline">{t('search.open')}</span>
+					<kbd class="ml-auto hidden rounded border bg-muted px-1.5 font-sans text-xs sm:inline">
+						Ctrl K
+					</kbd>
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon"
+					onclick={toggleMode}
+					aria-label={t('nav.theme')}
+					title={t('nav.theme')}
+				>
+					{#if mode.current === 'light'}<Moon />{:else}<Sun />{/if}
+				</Button>
 			</div>
 			{#if live.ready && !live.connected}
 				<p
-					class="flex items-center justify-center gap-2 bg-amber-500/15 p-2 text-sm text-amber-700 dark:text-amber-400"
+					class="flex items-center justify-center gap-2 bg-warn/15 p-2 text-sm text-warn"
 					role="status"
 				>
 					<WifiOff class="h-4 w-4" />{t('live.lost')}
 				</p>
 			{:else if live.game && !live.game.engine}
 				<p
-					class="flex items-center justify-center gap-2 bg-red-500/15 p-2 text-sm text-red-700 dark:text-red-400"
+					class="flex items-center justify-center gap-2 bg-danger/15 p-2 text-sm text-danger"
 					role="alert"
 				>
 					<TriangleAlert class="h-4 w-4 shrink-0" />{t('live.no_engine')}
@@ -225,8 +269,8 @@
 				<p
 					class="flex flex-wrap items-center justify-center gap-x-2 p-2 text-sm {live.game.disk ===
 					'critical'
-						? 'bg-red-500/15 text-red-700 dark:text-red-400'
-						: 'bg-amber-500/15 text-amber-700 dark:text-amber-400'}"
+						? 'bg-danger/15 text-danger'
+						: 'bg-warn/15 text-warn'}"
 					role="status"
 				>
 					<HardDrive class="h-4 w-4 shrink-0" />

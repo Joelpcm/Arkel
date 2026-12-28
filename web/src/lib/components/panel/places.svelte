@@ -69,13 +69,13 @@
 						</p>
 						<p
 							class="text-xs {place.enabled && place.last_error
-								? 'text-red-600 dark:text-red-400'
+								? 'text-danger'
 								: 'text-muted-foreground'}"
 						>
 							{status(place)}
 						</p>
 						{#if place.place.kind === 'folder' && storage.folder.same_disk}
-							<p class="text-xs text-amber-600 dark:text-amber-500">{t('places.same_disk')}</p>
+							<p class="text-xs text-warn">{t('places.same_disk')}</p>
 						{/if}
 					</div>
 					<div class="ml-auto flex gap-1">

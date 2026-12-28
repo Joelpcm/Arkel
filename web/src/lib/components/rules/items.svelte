@@ -181,7 +181,7 @@
 								</Button>
 							</li>
 						{:else}
-							<li class="text-xs text-amber-600 dark:text-amber-400">{t('items.free')}</li>
+							<li class="text-xs text-warn">{t('items.free')}</li>
 						{/each}
 					</ul>
 				{:else}

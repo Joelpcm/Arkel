@@ -132,7 +132,7 @@
 				</p>
 
 				{#if census.gone.length > 0}
-					<div class="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+					<div class="space-y-3 rounded-xl border border-warn/40 bg-warn/10 p-4">
 						<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 							<div class="min-w-0 flex-1 basis-64">
 								<p class="text-sm font-medium">{t('census.gone')}</p>
@@ -231,7 +231,7 @@
 											aria-hidden="true"
 										>
 											<span
-												class="block h-full rounded-full bg-teal-600"
+												class="block h-full rounded-full bg-primary"
 												style="width: {(one.wild / most) * 100}%"
 											></span>
 										</span>

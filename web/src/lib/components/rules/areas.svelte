@@ -183,7 +183,7 @@
 			/>
 			{#if replaced}
 				{#if items(areaOf('replace', name), GROUPS).length === 0}
-					<p class="text-xs text-amber-600 dark:text-amber-400">{t('areas.empty')}</p>
+					<p class="text-xs text-warn">{t('areas.empty')}</p>
 				{/if}
 				{@render groups('replace', name)}
 			{:else}

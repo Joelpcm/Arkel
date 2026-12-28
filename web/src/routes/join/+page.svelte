@@ -3,12 +3,12 @@
 	import { onMount } from 'svelte';
 	import { CircleAlert, LoaderCircle } from '@lucide/svelte';
 	import * as Alert from '$lib/components/ui/alert';
-	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
+	import Gate from '$lib/components/gate.svelte';
 	import Field from '$lib/components/field.svelte';
 	import { api } from '$lib/api/client';
-	import { language, setLanguage, t } from '$lib/i18n';
+	import { language, t } from '$lib/i18n';
 
 	let token = '';
 	let by = $state<string | null>(null);
@@ -44,76 +44,54 @@
 	}
 </script>
 
-<div class="flex min-h-screen items-center justify-center bg-background p-4">
-	<Card.Root class="w-full max-w-md">
-		<Card.Header class="space-y-1 text-center">
-			<div class="mb-2 flex items-center justify-center gap-2">
-				<img src="/icon.svg" alt="" class="h-9 w-9" />
-				<h1 class="text-2xl font-bold">Arkel</h1>
-			</div>
-			{#if by !== null}
-				<Card.Description>{t('join.title', { name: by })}</Card.Description>
-			{/if}
-		</Card.Header>
-		<Card.Content class="space-y-4">
-			{#if error}
-				<Alert.Root variant="destructive">
-					<CircleAlert /><Alert.Description>{error}</Alert.Description>
-				</Alert.Root>
-			{/if}
-			{#if by !== null}
-				<form onsubmit={submit} class="space-y-4">
-					<Field id="username" label={t('users.name')} help={t('users.name_help')}>
-						<Input
-							id="username"
-							bind:value={username}
-							required
-							minlength={3}
-							maxlength={32}
-							autocomplete="username"
-							autocapitalize="none"
-						/>
-					</Field>
-					<Field id="password" label={t('login.password')} help={t('setup.password_help')}>
-						<Input
-							id="password"
-							type="password"
-							bind:value={password}
-							required
-							minlength={10}
-							maxlength={256}
-							autocomplete="new-password"
-						/>
-					</Field>
-					<Field id="confirm" label={t('setup.confirm')}>
-						<Input
-							id="confirm"
-							type="password"
-							bind:value={confirm}
-							required
-							autocomplete="new-password"
-						/>
-					</Field>
-					<Button type="submit" class="w-full" disabled={busy}>
-						{#if busy}<LoaderCircle class="animate-spin" />{/if}
-						{t('join.make')}
-					</Button>
-				</form>
-			{:else if !busy}
-				<p class="text-center text-sm text-muted-foreground">{t('join.ask')}</p>
-				<Button variant="outline" class="w-full" href="/login">{t('join.login')}</Button>
-			{/if}
-			<div class="flex justify-center gap-4 pt-2 text-xs">
-				{#each [['es', 'Español'], ['en', 'English']] as const as [value, name] (value)}
-					<button
-						type="button"
-						class={language.current === value ? 'font-semibold' : 'text-muted-foreground'}
-						onclick={() => setLanguage(value)}
-					>
-						{name}
-					</button>
-				{/each}
-			</div>
-		</Card.Content>
-	</Card.Root>
-</div>
+<Gate title={by === null ? t('join.heading') : t('join.title', { name: by })}>
+	<div class="space-y-4">
+		{#if error}
+			<Alert.Root variant="destructive">
+				<CircleAlert /><Alert.Description>{error}</Alert.Description>
+			</Alert.Root>
+		{/if}
+		{#if by !== null}
+			<form onsubmit={submit} class="space-y-4">
+				<Field id="username" label={t('users.name')} help={t('users.name_help')}>
+					<Input
+						id="username"
+						bind:value={username}
+						required
+						minlength={3}
+						maxlength={32}
+						autocomplete="username"
+						autocapitalize="none"
+					/>
+				</Field>
+				<Field id="password" label={t('login.password')} help={t('setup.password_help')}>
+					<Input
+						id="password"
+						type="password"
+						bind:value={password}
+						required
+						minlength={10}
+						maxlength={256}
+						autocomplete="new-password"
+					/>
+				</Field>
+				<Field id="confirm" label={t('setup.confirm')}>
+					<Input
+						id="confirm"
+						type="password"
+						bind:value={confirm}
+						required
+						autocomplete="new-password"
+					/>
+				</Field>
+				<Button type="submit" class="w-full" disabled={busy}>
+					{#if busy}<LoaderCircle class="animate-spin" />{/if}
+					{t('join.make')}
+				</Button>
+			</form>
+		{:else if !busy}
+			<p class="text-sm text-muted-foreground">{t('join.ask')}</p>
+			<Button variant="outline" class="w-full" href="/login">{t('join.login')}</Button>
+		{/if}
+	</div>
+</Gate>

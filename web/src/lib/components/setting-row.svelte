@@ -69,7 +69,7 @@
 	<div class="min-w-0 flex-1">
 		<label for="set-{setting.key}" class="text-sm font-medium">
 			{label}{#if isChanged(value, setting.default)}<span
-					class="ml-2 inline-block h-2 w-2 rounded-full bg-teal-500 align-middle"
+					class="ml-2 inline-block h-2 w-2 rounded-full bg-primary align-middle"
 					title={t('settings.changed')}
 				></span><span class="sr-only">({t('settings.changed')})</span>{/if}
 		</label>

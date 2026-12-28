@@ -144,10 +144,10 @@
 		onclick={choose}
 		aria-pressed={selected}
 		class="flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors {selected
-			? 'border-teal-500 bg-teal-500/10'
-			: 'hover:border-teal-500/40'}"
+			? 'border-primary bg-primary/10'
+			: 'hover:border-primary/40'}"
 	>
-		{#if Icon}<Icon class="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />{/if}
+		{#if Icon}<Icon class="mt-0.5 h-5 w-5 shrink-0 text-primary" />{/if}
 		<span class="min-w-0">
 			<span class="block font-semibold">{title}</span>
 			{#if text}<span class="block text-xs text-muted-foreground">{text}</span>{/if}
@@ -156,7 +156,7 @@
 {/snippet}
 
 <Page>
-	<PageHeader icon={Plus} title={t('wizard.title')} subtitle={t('wizard.subtitle')} />
+	<PageHeader title={t('wizard.title')} subtitle={t('wizard.subtitle')} />
 
 	<ol bind:this={steps} class="flex flex-wrap gap-x-2 gap-y-3">
 		{#each STEPS as id, index (id)}
@@ -173,7 +173,7 @@
 					<span
 						class="flex h-7 w-7 items-center justify-center rounded-full border text-xs {index <=
 						step
-							? 'border-teal-500 bg-teal-500/15 text-teal-700 dark:text-teal-300'
+							? 'border-primary bg-primary/15 text-primary'
 							: ''}"
 					>
 						{#if index < step}<Check class="h-3.5 w-3.5" />{:else}{index + 1}{/if}
@@ -186,7 +186,7 @@
 	</ol>
 
 	<form onsubmit={next} class="max-w-5xl">
-		<Card.Root class="shadow-lg">
+		<Card.Root>
 			<Card.Content class="space-y-6">
 				{#if step === 0}
 					<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -196,8 +196,8 @@
 								aria-pressed={!custom && map === item.id}
 								class="overflow-hidden rounded-xl border-2 text-left transition-colors {!custom &&
 								map === item.id
-									? 'border-teal-500 bg-teal-500/10'
-									: 'hover:border-teal-500/40'}"
+									? 'border-primary bg-primary/10'
+									: 'hover:border-primary/40'}"
 								onclick={() => {
 									custom = false;
 									map = item.id;
@@ -367,12 +367,12 @@
 						{/each}
 					</dl>
 					{#if live.game && !live.game.installed}
-						<p class="rounded-lg border border-teal-500/30 bg-teal-500/5 p-4 text-sm">
+						<p class="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
 							{t('wizard.will_download')}
 						</p>
 					{/if}
 					{#if lowMemory && live.game}
-						<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+						<p class="rounded-lg border border-warn/40 bg-warn/10 p-4 text-sm">
 							{t('wizard.low_memory', { free: bytes(live.game.memory_free) })}
 						</p>
 					{/if}

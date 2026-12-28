@@ -242,9 +242,7 @@
 				</Dialog.Header>
 
 				{#if unsaved}
-					<div
-						class="flex flex-col gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
-					>
+					<div class="flex flex-col gap-3 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
 						<p>{t('commands.no_number')}</p>
 						<Button
 							type="button"

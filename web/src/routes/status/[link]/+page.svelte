@@ -8,7 +8,7 @@
 	import type { ShownServer } from '$lib/api/types';
 	import { clock } from '$lib/clock.svelte';
 	import Empty from '$lib/components/empty.svelte';
-	import MapArt from '$lib/components/map-art.svelte';
+	import Landscape from '$lib/components/landscape.svelte';
 	import StatusBadge from '$lib/components/status-badge.svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
@@ -49,7 +49,7 @@
 <div class="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 p-4 sm:p-8">
 	<header class="flex items-center gap-3">
 		<img src="/icon.svg" alt="" class="h-8 w-8" />
-		<h1 class="flex-1 text-xl font-bold tracking-tight">{t('status.heading')}</h1>
+		<h1 class="wide flex-1 text-xl font-semibold">{t('status.heading')}</h1>
 		<Button
 			variant="ghost"
 			size="sm"
@@ -74,7 +74,7 @@
 		{:else}
 			{#if problem === 'offline'}
 				<p
-					class="mb-4 flex items-center justify-center gap-2 rounded-lg bg-amber-500/15 p-2 text-sm text-amber-700 dark:text-amber-400"
+					class="mb-4 flex items-center justify-center gap-2 rounded-lg bg-warn/15 p-2 text-sm text-warn"
 					role="status"
 				>
 					<WifiOff class="h-4 w-4 shrink-0" />{t('status.offline')}
@@ -85,16 +85,13 @@
 			{/if}
 			<ul class="grid items-start gap-6 {(servers?.length ?? 0) > 1 ? 'md:grid-cols-2' : ''}">
 				{#each servers ?? [] as server, index (index)}
-					<li class="overflow-hidden rounded-2xl border bg-card shadow-lg">
-						<div class="relative h-36 sm:h-44">
-							<MapArt map={server.map} />
-							<div
-								class="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-black/80 via-black/30 to-transparent p-4 text-white"
-							>
-								<h2 class="text-2xl font-bold tracking-tight wrap-break-word">{server.name}</h2>
+					<li class="overflow-hidden rounded-lg border bg-card">
+						<Landscape map={server.map} phase={server.phase} class="flex h-44 sm:h-56">
+							<div class="flex max-w-[78%] flex-col justify-end p-4">
+								<h2 class="wide text-2xl font-semibold wrap-break-word">{server.name}</h2>
 								<p class="text-sm text-white/85">{mapName(server.map)}</p>
 							</div>
-						</div>
+						</Landscape>
 						<div class="space-y-4 p-4">
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								<StatusBadge phase={server.phase} />

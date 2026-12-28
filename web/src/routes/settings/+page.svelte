@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Settings } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -91,7 +90,7 @@
 </script>
 
 <Page>
-	<PageHeader icon={Settings} title={t('panel.title')} subtitle={t('panel.subtitle')} />
+	<PageHeader title={t('panel.title')} subtitle={t('panel.subtitle')} />
 	<SideMenu label={t('panel.title')} {groups} {view} onchange={open}>
 		{#if view === 'places'}
 			<Places />

@@ -2,9 +2,7 @@ import type { es } from './es';
 
 export const en: Record<keyof typeof es, string> = {
 	'app.tagline': 'Your ARK: Survival Ascended servers',
-	'nav.main': 'Navigation',
 	'nav.dashboard': 'Dashboard',
-	'nav.quick': 'Quick access',
 	'nav.logout': 'Sign out',
 	'nav.theme': 'Switch between light and dark',
 	'nav.menu': 'Menu',
@@ -98,19 +96,13 @@ export const en: Record<keyof typeof es, string> = {
 		'The world, characters, configuration and ALL the backups of this server are deleted forever. Download the ones you want to keep first.',
 	'power.deleted': 'Server deleted',
 
-	'dashboard.running': 'Servers running',
-	'dashboard.players': 'Players online',
-	'dashboard.memory': 'Machine memory',
 	'dashboard.memory_detail': '{free} free of {total}',
 	'dashboard.disk': 'Free disk space',
-	'dashboard.disk_detail': 'Where the game and the worlds are',
 	'dashboard.game': 'Game',
 	'dashboard.game_build': 'Build {build}',
 	'dashboard.game_none': 'Not installed',
 	'dashboard.game_auto': 'It is downloaded when the first server starts',
 	'dashboard.activity': 'Recent activity',
-	'dashboard.issues': '{count} with problems',
-	'dashboard.all_well': 'All good',
 
 	'servers.title': 'Servers',
 	'servers.subtitle': 'One server per map',
@@ -132,7 +124,6 @@ export const en: Record<keyof typeof es, string> = {
 	'options.cores': '{count} cores',
 	'server.cpu_used': '{used} of {room}',
 	'server.cpu_used_limit': '{used} of {room} (its limit)',
-	'cores.title': 'Machine processor',
 	'cores.text': 'On average {total} of {count}. Every map shares these cores. Last 5 minutes.',
 	'cores.one': 'Core {number}',
 	'cores.some': 'Cores {from}–{to}',
@@ -1935,6 +1926,7 @@ export const en: Record<keyof typeof es, string> = {
 	'invite.delete': 'Cancel invitation',
 	'invite.delete_title': 'Cancel this invitation?',
 	'invite.delete_text': 'The link will stop working.',
+	'join.heading': 'Invitation',
 	'join.title': '{name} invites you to their panel. Create your account to get in.',
 	'join.make': 'Create account and sign in',
 	'join.ask': 'Ask whoever invited you for another link.',
@@ -2077,5 +2069,23 @@ export const en: Record<keyof typeof es, string> = {
 		'Its fingerprint (SHA-256). If the device shows another one, somebody changed the file.',
 	'secure.domain': 'If you have a domain',
 	'secure.domain_text':
-		'With a certificate of your domain nobody sees the warning, friends included. Leave it in the data folder of Arkel, as tls/own.crt and tls/own.key: it is noticed within a minute, and again each time it is renewed. Another way is to put a program such as Caddy in front.'
+		'With a certificate of your domain nobody sees the warning, friends included. Leave it in the data folder of Arkel, as tls/own.crt and tls/own.key: it is noticed within a minute, and again each time it is renewed. Another way is to put a program such as Caddy in front.',
+
+	'nav.maps': 'Your maps',
+	'nav.where': 'Where you are',
+	'dashboard.machine': 'The machine',
+	'dashboard.one_up': 'Your server is running',
+	'dashboard.one_down': 'Your server is not running',
+	'dashboard.all_up': 'All {count} servers are running',
+	'dashboard.some_up': '{up} of {count} servers are running',
+	'dashboard.none_up': 'None of the {count} servers is running',
+	'dashboard.inside': '{count} players inside right now',
+	'dashboard.inside_one': 'One player inside right now',
+	'dashboard.inside_none': 'Nobody is playing right now',
+	'dashboard.places': 'Room for {count} players',
+	'search.open': 'Search',
+	'search.text': 'A server, a page or a setting',
+	'search.nothing': 'Nothing has that name.',
+	'search.inside': 'Parts of a server',
+	'search.pages': 'Pages'
 };

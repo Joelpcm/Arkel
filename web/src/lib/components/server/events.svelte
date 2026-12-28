@@ -109,11 +109,7 @@
 							{/each}
 						</p>
 						<p class="text-sm text-muted-foreground">{when(event)}</p>
-						<p
-							class="text-xs {event.active
-								? 'text-teal-600 dark:text-teal-400'
-								: 'text-muted-foreground'}"
-						>
+						<p class="text-xs {event.active ? 'text-primary' : 'text-muted-foreground'}">
 							{status(event)}
 						</p>
 						{#if event.ran && event.keep && !event.active && event.mods.length > 0}

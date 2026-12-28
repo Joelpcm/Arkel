@@ -105,7 +105,6 @@
 			</Button>
 		{:else}
 			<Button
-				class="bg-green-600 text-white hover:bg-green-700"
 				{size}
 				disabled={busy}
 				onclick={() => send('start')}

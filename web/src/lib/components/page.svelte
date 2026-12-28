@@ -3,8 +3,6 @@
 	let { children }: { children: Snippet } = $props();
 </script>
 
-<div
-	class="min-h-full flex-1 space-y-6 bg-linear-to-br from-background to-muted/10 p-4 sm:space-y-8 sm:p-8 sm:pt-6"
->
+<div class="mx-auto w-full max-w-[90rem] flex-1 space-y-6 p-4 sm:p-6 lg:px-8">
 	{@render children()}
 </div>

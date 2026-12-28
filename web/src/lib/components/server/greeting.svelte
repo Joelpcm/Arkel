@@ -197,7 +197,7 @@
 						<ul class="space-y-1 rounded-lg bg-muted/40 p-3">
 							{#each lines(draft[box]) as line, index (index)}
 								<li
-									class="w-fit max-w-full rounded-2xl rounded-bl-md bg-teal-600 px-3 py-1.5 text-sm break-words text-white dark:bg-teal-700"
+									class="w-fit max-w-full rounded-2xl rounded-bl-md bg-primary px-3 py-1.5 text-sm break-words text-primary-foreground"
 								>
 									{inGame(fill(line, sample))}
 								</li>

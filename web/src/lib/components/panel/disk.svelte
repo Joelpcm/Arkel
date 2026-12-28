@@ -79,9 +79,7 @@
 					</div>
 					<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
 						<div
-							class="h-full rounded-full {index === rows.length - 1
-								? 'bg-gray-400 dark:bg-gray-500'
-								: 'bg-teal-500'}"
+							class="h-full rounded-full {index === rows.length - 1 ? 'bg-idle' : 'bg-primary'}"
 							style="width: {(100 * row.size) / total}%"
 						></div>
 					</div>

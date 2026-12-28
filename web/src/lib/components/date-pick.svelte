@@ -86,7 +86,7 @@
 									{#each week as day (day.toString())}
 										<Calendar.Cell date={day} month={month.value} class="p-0">
 											<Calendar.Day
-												class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-35 data-outside-month:opacity-35 data-selected:bg-teal-600 data-selected:text-white data-today:font-bold"
+												class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-35 data-outside-month:opacity-35 data-selected:bg-primary data-selected:text-white data-today:font-bold"
 											/>
 										</Calendar.Cell>
 									{/each}

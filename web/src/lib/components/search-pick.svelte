@@ -114,7 +114,7 @@
 							{/if}
 						</span>
 						{#if choice.mark}
-							<span class="shrink-0 text-xs text-green-600 dark:text-green-400">
+							<span class="shrink-0 text-xs text-ok">
 								{choice.mark}
 							</span>
 						{/if}

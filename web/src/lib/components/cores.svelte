@@ -1,7 +1,5 @@
 <!-- One small chart per core of the machine, at most 16: more are put together. -->
 <script lang="ts">
-	import { Cpu } from '@lucide/svelte';
-	import Section from '$lib/components/section.svelte';
 	import { average, groups, KEEP } from '$lib/cores';
 	import { percent } from '$lib/format';
 	import { t } from '$lib/i18n';
@@ -29,11 +27,10 @@
 </script>
 
 {#if shown.length}
-	<Section
-		icon={Cpu}
-		title={t('cores.title')}
-		text={t('cores.text', { total: percent(total), count: coresText(count * 100) })}
-	>
+	<div class="space-y-2">
+		<p class="text-sm text-muted-foreground">
+			{t('cores.text', { total: percent(total), count: coresText(count * 100) })}
+		</p>
 		<ul
 			class="grid gap-2 {shown.length <= 4
 				? 'grid-cols-2 sm:grid-cols-4 xl:grid-cols-2'
@@ -41,7 +38,7 @@
 		>
 			{#each shown as group (group.from)}
 				{@const label = `${name(group.from, group.to)}: ${percent(group.now)}`}
-				<li class="rounded-lg border px-2 pt-1.5 pb-1" title={label} aria-label={label}>
+				<li class="rounded-md bg-muted/60 px-2 pt-1.5 pb-1" title={label} aria-label={label}>
 					<p class="truncate text-[11px] text-muted-foreground">
 						<!-- Groups only fit as numbers; the whole name is in the title. -->
 						{group.from === group.to
@@ -64,11 +61,11 @@
 							vector-effect="non-scaling-stroke"
 						/>
 						{#if group.series.length > 1}
-							<path d={area(group.series)} class="fill-teal-500/15" />
+							<path d={area(group.series)} class="fill-primary/15" />
 							<polyline
 								points={line(group.series)}
 								fill="none"
-								class="stroke-teal-500"
+								class="stroke-primary"
 								stroke-width="1.5"
 								stroke-linejoin="round"
 								vector-effect="non-scaling-stroke"
@@ -78,5 +75,5 @@
 				</li>
 			{/each}
 		</ul>
-	</Section>
+	</div>
 {/if}

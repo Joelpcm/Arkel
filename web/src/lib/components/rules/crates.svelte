@@ -295,7 +295,7 @@
 									</div>
 								</li>
 							{:else}
-								<li class="text-xs text-amber-600 dark:text-amber-400">{t('crates.empty')}</li>
+								<li class="text-xs text-warn">{t('crates.empty')}</li>
 							{/each}
 						</ul>
 						{#if !disabled}

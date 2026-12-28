@@ -1,8 +1,6 @@
 export const es = {
 	'app.tagline': 'Tus servidores de ARK: Survival Ascended',
-	'nav.main': 'Navegación',
 	'nav.dashboard': 'Panel',
-	'nav.quick': 'Acceso rápido',
 	'nav.logout': 'Cerrar sesión',
 	'nav.theme': 'Cambiar entre claro y oscuro',
 	'nav.menu': 'Menú',
@@ -96,19 +94,13 @@ export const es = {
 		'Se borran para siempre el mundo, los personajes, la configuración y TODAS las copias de este servidor. Descarga antes las que quieras conservar.',
 	'power.deleted': 'Servidor borrado',
 
-	'dashboard.running': 'Servidores en marcha',
-	'dashboard.players': 'Jugadores conectados',
-	'dashboard.memory': 'Memoria de la máquina',
 	'dashboard.memory_detail': '{free} libres de {total}',
 	'dashboard.disk': 'Disco libre',
-	'dashboard.disk_detail': 'Donde están el juego y las partidas',
 	'dashboard.game': 'Juego',
 	'dashboard.game_build': 'Compilación {build}',
 	'dashboard.game_none': 'Sin instalar',
 	'dashboard.game_auto': 'Se descarga al arrancar el primer servidor',
 	'dashboard.activity': 'Actividad reciente',
-	'dashboard.issues': '{count} con problemas',
-	'dashboard.all_well': 'Todo en orden',
 
 	'servers.title': 'Servidores',
 	'servers.subtitle': 'Un servidor por mapa',
@@ -130,7 +122,6 @@ export const es = {
 	'options.cores': '{count} núcleos',
 	'server.cpu_used': '{used} de {room}',
 	'server.cpu_used_limit': '{used} de {room} (su límite)',
-	'cores.title': 'Procesador de la máquina',
 	'cores.text':
 		'De media, {total} de {count}. Todos los mapas comparten estos núcleos. Últimos 5 minutos.',
 	'cores.one': 'Núcleo {number}',
@@ -1941,6 +1932,7 @@ export const es = {
 	'invite.delete': 'Anular invitación',
 	'invite.delete_title': '¿Anular esta invitación?',
 	'invite.delete_text': 'El enlace dejará de funcionar.',
+	'join.heading': 'Invitación',
 	'join.title': '{name} te invita a su panel. Crea tu cuenta para entrar.',
 	'join.make': 'Crear cuenta y entrar',
 	'join.ask': 'Pide otro enlace a quien te invitó.',
@@ -2087,5 +2079,23 @@ export const es = {
 		'Su huella (SHA-256). Si el dispositivo muestra otra, alguien ha cambiado el archivo.',
 	'secure.domain': 'Si tienes un dominio',
 	'secure.domain_text':
-		'Con un certificado de tu dominio nadie ve el aviso, tampoco tus amigos. Déjalo en la carpeta de datos de Arkel, como tls/own.crt y tls/own.key: lo nota en menos de un minuto, también cada vez que se renueva. Otra forma es poner delante un programa como Caddy.'
+		'Con un certificado de tu dominio nadie ve el aviso, tampoco tus amigos. Déjalo en la carpeta de datos de Arkel, como tls/own.crt y tls/own.key: lo nota en menos de un minuto, también cada vez que se renueva. Otra forma es poner delante un programa como Caddy.',
+
+	'nav.maps': 'Tus mapas',
+	'nav.where': 'Dónde estás',
+	'dashboard.machine': 'La máquina',
+	'dashboard.one_up': 'Tu servidor está en marcha',
+	'dashboard.one_down': 'Tu servidor no está en marcha',
+	'dashboard.all_up': 'Los {count} servidores están en marcha',
+	'dashboard.some_up': '{up} de {count} servidores en marcha',
+	'dashboard.none_up': 'Ninguno de los {count} servidores está en marcha',
+	'dashboard.inside': '{count} jugadores dentro ahora mismo',
+	'dashboard.inside_one': 'Un jugador dentro ahora mismo',
+	'dashboard.inside_none': 'Ahora mismo no hay nadie jugando',
+	'dashboard.places': 'Caben {count} jugadores',
+	'search.open': 'Buscar',
+	'search.text': 'Un servidor, una página o un ajuste',
+	'search.nothing': 'No hay nada con ese nombre.',
+	'search.inside': 'Partes de un servidor',
+	'search.pages': 'Páginas'
 };

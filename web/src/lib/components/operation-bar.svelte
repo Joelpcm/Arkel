@@ -36,9 +36,9 @@
 		{#if operation.progress !== null}<Progress value={operation.progress} class="h-1.5" />{/if}
 	</div>
 {:else}
-	<div class="rounded-xl border border-teal-500/30 bg-teal-500/5 p-4" role="status">
+	<div class="rounded-xl border border-primary/30 bg-primary/5 p-4" role="status">
 		<div class="flex items-center gap-3">
-			<LoaderCircle class="h-5 w-5 shrink-0 animate-spin text-teal-600 dark:text-teal-400" />
+			<LoaderCircle class="h-5 w-5 shrink-0 animate-spin text-primary" />
 			<div class="min-w-0 flex-1">
 				<p class="font-medium">{title}</p>
 				<p class="text-sm text-muted-foreground">{step}</p>

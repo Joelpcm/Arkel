@@ -17,11 +17,9 @@
 		{#each STEPS as step, index (step)}
 			<li class="flex items-start gap-3 text-sm {index > current ? 'text-muted-foreground' : ''}">
 				{#if index < current}
-					<Check class="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+					<Check class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
 				{:else if index === current}
-					<LoaderCircle
-						class="mt-0.5 h-4 w-4 shrink-0 animate-spin text-teal-600 dark:text-teal-400"
-					/>
+					<LoaderCircle class="mt-0.5 h-4 w-4 shrink-0 animate-spin text-primary" />
 				{:else}
 					<Circle class="mt-0.5 h-4 w-4 shrink-0" />
 				{/if}

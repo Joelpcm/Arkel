@@ -48,7 +48,7 @@
 			{#if others.every((server) => can('mods.edit', server.id))}
 				<ToggleRow label={t('clusters.same_mods')} bind:checked={mods} />
 			{/if}
-			<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+			<p class="rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
 				{t('clusters.same_warning', { names: others.map((server) => server.name).join(', ') })}
 			</p>
 			<Dialog.Footer>

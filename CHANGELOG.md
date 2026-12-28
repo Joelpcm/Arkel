@@ -7,6 +7,8 @@ El panel lee este archivo para avisar de que hay una versión nueva y contar qu�
 ### Español
 
 - El panel va siempre cifrado (HTTPS), también en la red de casa. **La primera vez el navegador avisará** de que no conoce el certificado, porque lo crea Arkel: elige «Avanzado» y continúa. La dirección y el puerto son los mismos. En Ajustes → Conexión segura está cómo quitar el aviso y cómo usar el certificado de un dominio. Si tienes delante un proxy con HTTPS, no cambia nada.
+- Aspecto nuevo en todo el panel, de día y de noche. Cada servidor muestra el paisaje de su mapa con un obelisco cuya luz dice cómo está: turquesa en marcha, ámbar arrancando o parando, rojo si ha fallado y apagado si está parado.
+- Buscador arriba, o con Ctrl+K: escribe parte del nombre de un servidor, una página o un ajuste y ve directo.
 - Diagnóstico (Ajustes → Diagnóstico): mira Podman, el disco, la memoria, internet, el reloj, las copias y si cada mapa sale en la lista de servidores del juego, y dice cómo arreglar lo que falle.
 - Archivo para pedir ayuda, en la misma página: un .zip con los ajustes y los últimos registros, sin contraseñas, claves, direcciones IP de fuera ni números de jugadores.
 - Invitaciones (Usuarios → Invitar): un enlace para que alguien cree su propia cuenta con los permisos que elijas. Vale para una sola cuenta, caduca y se puede anular.
@@ -15,6 +17,8 @@ El panel lee este archivo para avisar de que hay una versión nueva y contar qu�
 ### English
 
 - The panel is always encrypted (HTTPS), also in the home network. **The first time the browser will warn** that it does not know the certificate, as Arkel makes it: choose “Advanced” and go on. The address and the port are the same. Settings → Secure connection has how to remove the warning and how to use the certificate of a domain. With an HTTPS proxy in front, nothing changes.
+- A new look for the whole panel, by day and by night. Each server shows the landscape of its map with an obelisk whose light says how it is: teal running, amber starting or stopping, red if it crashed and dark while stopped.
+- Search at the top, or with Ctrl+K: write part of the name of a server, a page or a setting and go straight there.
 - Check-up (Settings → Check-up): looks at Podman, the disk, the memory, the internet, the clock, the backups and whether each map shows in the game's list of servers, and says how to fix what is wrong.
 - A file to ask for help, on the same page: a .zip with the settings and the last logs, without passwords, keys, outside IP addresses or numbers of players.
 - Invitations (Users → Invite): a link for somebody to create their own account with the permissions you choose. It is good for one account, expires and can be cancelled.

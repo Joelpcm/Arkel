@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import * as Sidebar from '$lib/components/ui/sidebar';
 
@@ -8,18 +8,19 @@
 		icon: Icon,
 		label,
 		badge,
-		dot,
 		exact = false,
-		highlight = false
+		highlight = false,
+		children
 	}: {
 		href: string;
 		icon?: Component;
 		label: string;
 		badge?: number;
-		dot?: string;
 		exact?: boolean;
 		/** Something to look at. */
 		highlight?: boolean;
+		/** In place of the icon. */
+		children?: Snippet;
 	} = $props();
 
 	const menu = Sidebar.useSidebar();
@@ -30,8 +31,8 @@
 	<Sidebar.MenuButton isActive={active}>
 		{#snippet child({ props })}
 			<a {href} {...props} title={label} onclick={() => menu.setOpenMobile(false)}>
-				{#if Icon}<Icon class={highlight ? 'text-teal-600 dark:text-teal-400' : ''} />{/if}
-				{#if dot}<span class="mx-1 h-2 w-2 shrink-0 rounded-full {dot}"></span>{/if}
+				{#if Icon}<Icon class={highlight ? 'text-primary' : ''} />{/if}
+				{@render children?.()}
 				<span class="truncate">{label}</span>
 				{#if badge}
 					<span

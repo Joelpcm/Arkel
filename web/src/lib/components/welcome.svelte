@@ -15,6 +15,7 @@
 	import { can } from '$lib/auth.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
+	import Landscape from './landscape.svelte';
 	import { bytes } from '$lib/format';
 	import { t } from '$lib/i18n';
 	import { attempt, live, running } from '$lib/live.svelte';
@@ -57,9 +58,9 @@
 {#snippet step(Icon: Component, done: boolean, title: string, text: string, children?: Snippet)}
 	<li class="flex gap-4 p-5">
 		<span
-			class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {done
-				? 'bg-green-500/15 text-green-600 dark:text-green-400'
-				: 'bg-teal-500/15 text-teal-600 dark:text-teal-400'}"
+			class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md {done
+				? 'bg-ok/15 text-ok'
+				: 'bg-primary/15 text-primary'}"
 		>
 			{#if done}<Check class="h-5 w-5" />{:else}<Icon
 					class="h-5 w-5 {Icon === LoaderCircle ? 'animate-spin' : ''}"
@@ -80,11 +81,11 @@
 		{#each checks as check (check.text)}
 			<li class="flex gap-2">
 				{#if check.level === 'good'}
-					<Check class="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
+					<Check class="mt-0.5 h-4 w-4 shrink-0 text-ok" />
 				{:else if check.level === 'warn'}
-					<TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+					<TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-warn" />
 				{:else}
-					<X class="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+					<X class="mt-0.5 h-4 w-4 shrink-0 text-danger" />
 				{/if}
 				<span>{check.text}</span>
 			</li>
@@ -108,11 +109,13 @@
 	<Button href="/servers/new"><Plus />{t('servers.create')}</Button>
 {/snippet}
 
-<Card.Root class="overflow-hidden py-0 shadow-md">
-	<div class="border-b bg-linear-to-br from-teal-500/15 to-transparent p-6">
-		<h2 class="text-xl font-semibold">{t('welcome.title')}</h2>
-		<p class="text-sm text-muted-foreground">{t('welcome.text')}</p>
-	</div>
+<Card.Root class="gap-0 overflow-hidden py-0">
+	<Landscape map="TheIsland" phase={shared ? 'starting' : 'stopped'} class="flex h-52 sm:h-64">
+		<div class="flex max-w-[78%] flex-col justify-end p-5 sm:p-6">
+			<h2 class="wide text-2xl font-semibold sm:text-3xl">{t('welcome.title')}</h2>
+			<p class="mt-1 text-sm text-white/85 sm:text-base">{t('welcome.text')}</p>
+		</div>
+	</Landscape>
 	<ol class="divide-y">
 		{@render step(
 			ready ? Check : Gauge,

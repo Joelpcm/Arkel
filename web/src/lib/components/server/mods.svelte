@@ -120,10 +120,7 @@
 							{/if}
 							{#if mod.map}<Badge variant="secondary">{t('mods.is_map')}</Badge>{/if}
 							{#if mod.outdated}
-								<Badge
-									class="bg-amber-500/15 text-amber-700 dark:text-amber-400"
-									title={t('mods.outdated_help')}
-								>
+								<Badge class="bg-warn/15 text-warn" title={t('mods.outdated_help')}>
 									{t('mods.outdated')}
 								</Badge>
 							{:else if !mod.installed}

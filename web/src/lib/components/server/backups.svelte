@@ -122,10 +122,7 @@
 									<Badge variant="outline"><Cloud />{place}</Badge>
 								{/each}
 								{#if !backup.here}
-									<Badge
-										variant="outline"
-										class="border-amber-500/40 text-amber-600 dark:text-amber-500"
-									>
+									<Badge variant="outline" class="border-warn/40 text-warn">
 										{t('backups.not_here')}
 									</Badge>
 								{/if}

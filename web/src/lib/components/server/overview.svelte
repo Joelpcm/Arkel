@@ -34,79 +34,79 @@
 	]);
 </script>
 
-<div class="space-y-6">
-	<div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-		<StatCard
-			icon={Clock}
-			label={t('server.uptime')}
-			value={server.started_at ? duration(clock.now - server.started_at) : '—'}
-			detail={server.started_at === null
-				? undefined
-				: server.ready_at
-					? t('server.up_since', { date: date(server.started_at) })
-					: t('server.not_ready')}
-			tone={server.phase === 'running' ? 'green' : server.started_at ? 'amber' : 'gray'}
-		/>
-		<StatCard
-			icon={Users}
-			label={t('server.players')}
-			value="{server.players.length} / {server.max_players}"
-			meter={(100 * server.players.length) / server.max_players}
-			tone="blue"
-		/>
-		<StatCard
-			icon={Cpu}
-			label={t('server.cpu')}
-			value={server.cpu === null ? '—' : percent(busy)}
-			meter={busy}
-			detail={t(server.cpu_limit ? 'server.cpu_used_limit' : 'server.cpu_used', {
-				used: ((server.cpu ?? 0) / 100).toLocaleString(language.current, {
-					maximumFractionDigits: 1
-				}),
-				room: cores(room(server.cpu_limit, cpus))
-			})}
-			tone={busy > 90 ? 'red' : busy > 75 ? 'amber' : 'teal'}
-		/>
-		<StatCard
-			icon={MemoryStick}
-			label={t('server.memory')}
-			value={server.memory === null ? '—' : bytes(server.memory)}
-			meter={share}
-			detail={limit
-				? t('server.memory_limit', { limit: bytes(limit) })
-				: t('server.memory_no_limit')}
-			tone={share > 90 ? 'red' : share > 75 ? 'amber' : 'teal'}
-		/>
-	</div>
-	<Usage {server} />
-	<div class="grid gap-6 lg:grid-cols-2">
+<div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+	<div class="min-w-0 space-y-6">
 		<Players {server} />
-		<div class="space-y-6">
-			<Section icon={Info} title={t('server.details')}>
-				<dl class="space-y-2 text-sm">
-					{#each details as [label, value] (label)}
-						<div class="flex justify-between gap-4">
-							<dt class="text-muted-foreground">{label}</dt>
-							<dd class="truncate font-medium">{value}</dd>
-						</div>
-					{/each}
-				</dl>
-				{#if smooth}
-					<p
-						class="mt-4 rounded-lg border p-3 text-sm {smooth === 'good'
-							? 'text-muted-foreground'
-							: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400'}"
-					>
-						<span class="font-medium">{t(`fps.${smooth}`)}</span>
-						{t(`fps.${smooth}_text`)}
-					</p>
-				{/if}
-			</Section>
-			<Section icon={Wifi} title={t('server.connect')}>
-				<p class="text-sm text-muted-foreground">
-					{t('server.connect_text', { name: server.name, port: server.game_port })}
-				</p>
-			</Section>
+		<div class="grid grid-cols-2 gap-3 sm:gap-4 2xl:grid-cols-4">
+			<StatCard
+				icon={Clock}
+				label={t('server.uptime')}
+				value={server.started_at ? duration(clock.now - server.started_at) : '—'}
+				detail={server.started_at === null
+					? undefined
+					: server.ready_at
+						? t('server.up_since', { date: date(server.started_at) })
+						: t('server.not_ready')}
+				tone={server.phase === 'running' ? 'green' : server.started_at ? 'amber' : 'gray'}
+			/>
+			<StatCard
+				icon={Users}
+				label={t('server.players')}
+				value="{server.players.length} / {server.max_players}"
+				meter={(100 * server.players.length) / server.max_players}
+				tone="blue"
+			/>
+			<StatCard
+				icon={Cpu}
+				label={t('server.cpu')}
+				value={server.cpu === null ? '—' : percent(busy)}
+				meter={busy}
+				detail={t(server.cpu_limit ? 'server.cpu_used_limit' : 'server.cpu_used', {
+					used: ((server.cpu ?? 0) / 100).toLocaleString(language.current, {
+						maximumFractionDigits: 1
+					}),
+					room: cores(room(server.cpu_limit, cpus))
+				})}
+				tone={busy > 90 ? 'red' : busy > 75 ? 'amber' : 'teal'}
+			/>
+			<StatCard
+				icon={MemoryStick}
+				label={t('server.memory')}
+				value={server.memory === null ? '—' : bytes(server.memory)}
+				meter={share}
+				detail={limit
+					? t('server.memory_limit', { limit: bytes(limit) })
+					: t('server.memory_no_limit')}
+				tone={share > 90 ? 'red' : share > 75 ? 'amber' : 'teal'}
+			/>
 		</div>
+		<Usage {server} />
+	</div>
+	<div class="space-y-6">
+		<Section icon={Wifi} title={t('server.connect')}>
+			<p class="text-sm text-muted-foreground">
+				{t('server.connect_text', { name: server.name, port: server.game_port })}
+			</p>
+		</Section>
+		<Section icon={Info} title={t('server.details')}>
+			<dl class="space-y-2 text-sm">
+				{#each details as [label, value] (label)}
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">{label}</dt>
+						<dd class="truncate font-medium">{value}</dd>
+					</div>
+				{/each}
+			</dl>
+			{#if smooth}
+				<p
+					class="mt-4 rounded-lg border p-3 text-sm {smooth === 'good'
+						? 'text-muted-foreground'
+						: 'border-warn/40 bg-warn/10 text-warn'}"
+				>
+					<span class="font-medium">{t(`fps.${smooth}`)}</span>
+					{t(`fps.${smooth}_text`)}
+				</p>
+			{/if}
+		</Section>
 	</div>
 </div>

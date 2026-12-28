@@ -17,11 +17,11 @@
 	let { server }: { server: Server } = $props();
 
 	const KINDS = {
-		tame: { icon: HeartPulse, color: 'bg-green-500/15 text-green-700 dark:text-green-400' },
-		death: { icon: Skull, color: 'bg-red-500/15 text-red-700 dark:text-red-400' },
-		kill: { icon: Swords, color: 'bg-violet-500/15 text-violet-700 dark:text-violet-400' },
-		destroyed: { icon: Hammer, color: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' },
-		member: { icon: Users, color: 'bg-sky-500/15 text-sky-700 dark:text-sky-400' },
+		tame: { icon: HeartPulse, color: 'bg-ok/15 text-ok' },
+		death: { icon: Skull, color: 'bg-danger/15 text-danger' },
+		kill: { icon: Swords, color: 'bg-info/15 text-info' },
+		destroyed: { icon: Hammer, color: 'bg-warn/15 text-warn' },
+		member: { icon: Users, color: 'bg-info/15 text-info' },
 		other: { icon: ScrollText, color: 'bg-muted text-muted-foreground' }
 	};
 	const NAMES = Object.keys(KINDS) as TribeKind[];

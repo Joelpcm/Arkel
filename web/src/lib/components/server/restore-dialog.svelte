@@ -83,12 +83,12 @@
 			{/if}
 		{/if}
 		{#if server.phase !== 'stopped' && server.phase !== 'crashed'}
-			<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+			<p class="rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
 				{t('backups.restore_running')}
 			</p>
 		{/if}
 		{#if !sameMap}
-			<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+			<p class="rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
 				{t('backups.restore_map', { map: mapName(backup.map), current: mapName(server.map) })}
 			</p>
 		{/if}

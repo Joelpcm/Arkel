@@ -116,7 +116,7 @@
 							{/each}
 							{#each placed.wild as one, index (index)}
 								<circle
-									class="fill-teal-600"
+									class="fill-primary"
 									fill-opacity={placed.wild.length > 300 ? 0.45 : 0.8}
 									cx={one.at![1] * 10}
 									cy={one.at![0] * 10}
@@ -125,7 +125,7 @@
 							{/each}
 							{#each placed.tamed as one, index (index)}
 								<rect
-									class="fill-amber-700 stroke-background dark:fill-amber-600"
+									class="fill-warn stroke-background dark:fill-warn"
 									stroke-width="4"
 									x={one.at![1] * 10 - 13}
 									y={one.at![0] * 10 - 13}
@@ -156,12 +156,12 @@
 							{:else}
 								{#if placed.wild.length > 0}
 									<span class="flex items-center gap-1.5">
-										<span class="h-2.5 w-2.5 rounded-full bg-teal-600"></span>{t('census.wild')}
+										<span class="h-2.5 w-2.5 rounded-full bg-primary"></span>{t('census.wild')}
 									</span>
 								{/if}
 								{#if placed.tamed.length > 0}
 									<span class="flex items-center gap-1.5">
-										<span class="h-2.5 w-2.5 rotate-45 bg-amber-700 dark:bg-amber-600"></span>
+										<span class="h-2.5 w-2.5 rotate-45 bg-warn"></span>
 										{t('census.tamed')}
 									</span>
 								{/if}

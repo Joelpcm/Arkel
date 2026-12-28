@@ -48,6 +48,9 @@
 			{ id: 'tasks', label: t('server.events_tasks'), show: can('tasks.view', id) }
 		].filter((other) => other.show)
 	);
+	/** Tabs with only a line under the chosen one. */
+	const LINE =
+		'h-10 flex-none rounded-none border-0 border-b-2 border-transparent px-3 text-muted-foreground hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent';
 	const open = (value: string) => goto(`?tab=${value}`, { keepFocus: true, noScroll: true });
 	// The chosen tab may be out of sight.
 	$effect(() => {
@@ -63,94 +66,88 @@
 	);
 </script>
 
+{#if server}
+	<Header {server} compact={tab !== 'overview'}>
+		<Pick
+			class="mb-3 w-full md:hidden"
+			label={t('server.section')}
+			bind:value={() => tab, open}
+			options={tabs.map((item) => ({
+				value: item.id,
+				label: item.id === 'chat' && unread[id] ? `${item.label} (${unread[id]})` : item.label
+			}))}
+		/>
+		<Tabs.Root value={tab} onValueChange={open} class="hidden overflow-x-auto md:block">
+			<Tabs.List class="h-auto gap-1 bg-transparent p-0">
+				{#each tabs as item (item.id)}
+					<Tabs.Trigger value={item.id} class={LINE}>
+						{item.label}
+						{#if item.id === 'chat' && unread[id]}
+							<span
+								class="rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums"
+								aria-label={t('chat.unread', { count: unread[id] })}
+							>
+								{unread[id]}
+							</span>
+						{/if}
+					</Tabs.Trigger>
+				{/each}
+			</Tabs.List>
+		</Tabs.Root>
+	</Header>
+{/if}
 <Page>
 	{#if server}
-		<Header {server} compact={tab !== 'overview'} />
-
 		{#if operation}<OperationBar {operation} />{/if}
 		{#if server.failure && !operation}
 			<p
-				class="flex items-center gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm"
+				class="flex items-center gap-3 rounded-lg border border-danger/40 bg-danger/10 p-4 text-sm"
 				role="alert"
 			>
-				<TriangleAlert class="h-5 w-5 shrink-0 text-red-500" />{failureText(server, clock.now)}
+				<TriangleAlert class="h-5 w-5 shrink-0 text-danger" />{failureText(server, clock.now)}
 			</p>
 		{/if}
 		{#if server.needs_restart && !operation}
 			<p
-				class="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+				class="flex items-center gap-3 rounded-lg border border-warn/40 bg-warn/10 p-4 text-sm"
 				role="status"
 			>
-				<RotateCw class="h-5 w-5 shrink-0 text-amber-500" />{t('server.needs_restart_text')}
+				<RotateCw class="h-5 w-5 shrink-0 text-warn" />{t('server.needs_restart_text')}
 			</p>
 		{/if}
 
 		{#if server.events.length > 0}
 			<p
-				class="flex items-center gap-3 rounded-xl border border-teal-500/40 bg-teal-500/10 p-4 text-sm"
+				class="flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm"
 				role="status"
 			>
-				<PartyPopper class="h-5 w-5 shrink-0 text-teal-500" />{t('events.active_now', {
+				<PartyPopper class="h-5 w-5 shrink-0 text-primary" />{t('events.active_now', {
 					names: new Intl.ListFormat(language.current).format(server.events)
 				})}
 			</p>
 		{/if}
 
-		<Tabs.Root value={tab} onValueChange={open}>
-			<Pick
-				class="w-full md:hidden"
-				label={t('server.section')}
-				bind:value={() => tab, open}
-				options={tabs.map((item) => ({
-					value: item.id,
-					label: item.id === 'chat' && unread[id] ? `${item.label} (${unread[id]})` : item.label
-				}))}
-			/>
-			<div class="hidden overflow-x-auto md:block">
-				<Tabs.List>
-					{#each tabs as item (item.id)}
-						<Tabs.Trigger value={item.id}>
-							{item.label}
-							{#if item.id === 'chat' && unread[id]}
-								<span
-									class="rounded-full bg-teal-600 px-1.5 text-xs text-white tabular-nums"
-									aria-label={t('chat.unread', { count: unread[id] })}
-								>
-									{unread[id]}
-								</span>
-							{/if}
-						</Tabs.Trigger>
-					{/each}
-				</Tabs.List>
-			</div>
-			<div class="pt-4">
-				{#key server.id}
-					{#if tab === 'settings'}<Settings {server} />{:else if tab === 'chat'}<div
-							class="space-y-6"
-						>
-							<Chat {server} />
-							<Greeting {server} />
-							<Replies {server} />
-							<Announcements {server} />
-						</div>{:else if tab === 'console'}<Console
-							{server}
-						/>{:else if tab === 'backups'}<Backups {server} />{:else if tab === 'players'}<div
-							class="space-y-6"
-						>
-							<PlaySummary {server} />
-							<People {server} />
-						</div>{:else if tab === 'tribes'}<Tribes {server} />{:else if tab === 'census'}<Census
-							{server}
-						/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
-							class="space-y-6"
-						>
-							<Events {server} />
-							<Tasks {server} />
-							<Care {server} />
-						</div>{:else}<Overview {server} />{/if}
-				{/key}
-			</div>
-		</Tabs.Root>
+		{#key server.id}
+			{#if tab === 'settings'}<Settings {server} />{:else if tab === 'chat'}<div class="space-y-6">
+					<Chat {server} />
+					<Greeting {server} />
+					<Replies {server} />
+					<Announcements {server} />
+				</div>{:else if tab === 'console'}<Console {server} />{:else if tab === 'backups'}<Backups
+					{server}
+				/>{:else if tab === 'players'}<div class="space-y-6">
+					<PlaySummary {server} />
+					<People {server} />
+				</div>{:else if tab === 'tribes'}<Tribes {server} />{:else if tab === 'census'}<Census
+					{server}
+				/>{:else if tab === 'mods'}<Mods {server} />{:else if tab === 'tasks'}<div
+					class="space-y-6"
+				>
+					<Events {server} />
+					<Tasks {server} />
+					<Care {server} />
+				</div>{:else}<Overview {server} />{/if}
+		{/key}
 	{:else if live.ready}
 		<Empty icon={Trees} title={t('error.not_found')} text={t('server.missing')} />
 	{/if}

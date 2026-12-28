@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { ScrollText } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { api } from '$lib/api/client';
 	import type { AuditEntry } from '$lib/api/types';
@@ -86,7 +85,7 @@
 </script>
 
 <Page>
-	<PageHeader icon={ScrollText} title={t('audit.title')} subtitle={t('audit.subtitle')} />
+	<PageHeader title={t('audit.title')} subtitle={t('audit.subtitle')} />
 	<div class="grid gap-3 sm:grid-cols-3">
 		<Pick
 			label={t('audit.person')}
@@ -117,7 +116,7 @@
 		/>
 	</div>
 	{#if entries}
-		<Card.Root class="py-0 shadow-md">
+		<Card.Root class="py-0">
 			<ul class="divide-y">
 				{#each entries as entry (entry.id)}
 					<li class="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-baseline sm:gap-4">

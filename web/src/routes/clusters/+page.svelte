@@ -114,7 +114,7 @@
 </script>
 
 <Page>
-	<PageHeader icon={Network} title={t('clusters.title')} subtitle={t('clusters.subtitle')}>
+	<PageHeader title={t('clusters.title')} subtitle={t('clusters.subtitle')}>
 		{#snippet actions()}
 			{#if can('clusters.edit') && live.clusters.length > 0}
 				<Button onclick={() => (editing = { cluster: null })}><Plus />{t('clusters.new')}</Button>
@@ -170,7 +170,6 @@
 					<div class="flex flex-wrap gap-2">
 						<Button
 							size="sm"
-							class="bg-green-600 text-white hover:bg-green-700"
 							disabled={targets(cluster, 'start').length === 0}
 							onclick={() => start(cluster)}
 						>

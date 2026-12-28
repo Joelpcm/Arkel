@@ -93,7 +93,7 @@
 						</div>
 						<div class="ml-7 h-1.5 rounded-full bg-muted" aria-hidden="true">
 							<div
-								class="h-full rounded-full bg-teal-600"
+								class="h-full rounded-full bg-primary"
 								style="width: {Math.max(2, (active.seconds / most) * 100)}%"
 							></div>
 						</div>

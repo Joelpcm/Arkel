@@ -31,7 +31,7 @@
 	text={says}
 >
 	{#if connection?.problem}
-		<p class="text-sm text-red-600 dark:text-red-400" role="alert">{t('secure.problem')}</p>
+		<p class="text-sm text-danger" role="alert">{t('secure.problem')}</p>
 	{/if}
 </Section>
 

@@ -1,32 +1,12 @@
 import type { Operation, Phase, Server } from '$lib/api/types';
 import { t, type Key } from '$lib/i18n';
 
-export const PHASE_COLOR: Record<Phase, { dot: string; badge: string; line: string }> = {
-	running: {
-		dot: 'bg-green-500',
-		badge: 'bg-green-500/10 text-green-600 dark:text-green-500 border-green-500/30',
-		line: 'via-green-500/50'
-	},
-	starting: {
-		dot: 'bg-amber-500 animate-pulse',
-		badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-500 border-amber-500/30',
-		line: 'via-amber-500/50'
-	},
-	stopping: {
-		dot: 'bg-amber-500 animate-pulse',
-		badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-500 border-amber-500/30',
-		line: 'via-amber-500/50'
-	},
-	crashed: {
-		dot: 'bg-red-500',
-		badge: 'bg-red-500/10 text-red-600 dark:text-red-500 border-red-500/30',
-		line: 'via-red-500/50'
-	},
-	stopped: {
-		dot: 'bg-gray-400',
-		badge: 'bg-muted text-muted-foreground border-border',
-		line: 'via-gray-500/30'
-	}
+export const PHASE_COLOR: Record<Phase, { dot: string; text: string }> = {
+	running: { dot: 'bg-ok', text: 'text-ok' },
+	starting: { dot: 'bg-warn animate-pulse', text: 'text-warn' },
+	stopping: { dot: 'bg-warn animate-pulse', text: 'text-warn' },
+	crashed: { dot: 'bg-danger', text: 'text-danger' },
+	stopped: { dot: 'bg-idle', text: 'text-muted-foreground' }
 };
 
 export const phaseName = (phase: Phase) => t(`phase.${phase}` as Key);

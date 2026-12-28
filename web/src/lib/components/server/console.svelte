@@ -116,7 +116,7 @@
 	}
 </script>
 
-<Card.Root class="gap-0 overflow-hidden py-0 shadow-lg">
+<Card.Root class="gap-0 overflow-hidden py-0">
 	<div class="flex flex-wrap items-center gap-2 border-b p-3">
 		<div class="relative min-w-40 flex-1">
 			<Search class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -164,7 +164,7 @@
 		<div
 			bind:this={box}
 			onscroll={scrolled}
-			class="h-[55vh] min-h-72 overflow-auto bg-zinc-950 p-3 font-mono text-xs leading-5"
+			class="h-[55vh] min-h-72 overflow-auto bg-[#07131a] p-3 font-mono text-xs leading-5"
 			role="log"
 			aria-label={t('server.console')}
 		>

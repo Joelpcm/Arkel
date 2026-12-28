@@ -116,7 +116,7 @@
 		index === 0 || day(messages![index].at) !== day(messages![index - 1].at);
 </script>
 
-<Card.Root class="gap-0 overflow-hidden py-0 shadow-lg">
+<Card.Root class="gap-0 overflow-hidden py-0">
 	<div class="flex flex-wrap items-center gap-2 border-b p-3">
 		<div class="relative min-w-40 flex-1">
 			<Search class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -184,7 +184,7 @@
 							{/if}
 							<p
 								class="mb-1 max-w-[85%] rounded-2xl px-3.5 py-2 text-sm break-words whitespace-pre-wrap sm:max-w-[70%] {mine
-									? 'rounded-br-md bg-teal-600 text-white dark:bg-teal-700'
+									? 'rounded-br-md bg-primary text-primary-foreground'
 									: 'rounded-bl-md bg-muted'}"
 								title={date(message.at)}
 							>

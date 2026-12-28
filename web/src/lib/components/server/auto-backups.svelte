@@ -108,10 +108,8 @@
 			</Field>
 		</div>
 		{#if tasks && active.length === 0}
-			<p
-				class="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
-			>
-				<TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
+			<p class="flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
+				<TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-warn" />
 				{t('backups.auto_off')}
 			</p>
 		{:else if Number.isFinite(next)}

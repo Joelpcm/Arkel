@@ -119,7 +119,7 @@
 		onblur={() => (hover = null)}
 	>
 		{#if width}
-			<svg {width} height={HEIGHT} class="block text-teal-600 dark:text-[#14a89a]">
+			<svg {width} height={HEIGHT} class="block text-primary dark:text-[#14a89a]">
 				{#each marks as mark (mark)}
 					<line
 						x1={LEFT}

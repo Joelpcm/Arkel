@@ -17,10 +17,10 @@
 	} = $props();
 </script>
 
-<Card.Root class="shadow-md">
+<Card.Root class="gap-4 py-5">
 	<Card.Header>
-		<Card.Title class="flex items-center gap-2 text-lg">
-			{#if Icon}<Icon class="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />{/if}
+		<Card.Title class="flex items-center gap-2 text-base">
+			{#if Icon}<Icon class="h-4 w-4 shrink-0 text-primary" />{/if}
 			{title}
 		</Card.Title>
 		{#if text}

@@ -39,5 +39,5 @@
 	title={done ? t('common.copied') : t('common.copy')}
 	aria-label={done ? t('common.copied') : t('common.copy')}
 >
-	{#if done}<Check class="text-green-500" />{:else}<Copy />{/if}
+	{#if done}<Check class="text-ok" />{:else}<Copy />{/if}
 </Button>

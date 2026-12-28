@@ -164,8 +164,8 @@
 						{@const here = online.includes(row.id)}
 						<li class="flex items-center gap-3 py-3">
 							<span
-								class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold uppercase {here
-									? 'ring-2 ring-green-500'
+								class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold {here
+									? 'ring-2 ring-ok'
 									: ''}"
 								aria-hidden="true"
 							>

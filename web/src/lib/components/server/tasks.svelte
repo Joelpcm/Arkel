@@ -100,7 +100,7 @@
 						{#if task.last_status && task.last_at}
 							<p
 								class="text-xs {task.last_status === 'failed'
-									? 'text-red-600 dark:text-red-400'
+									? 'text-danger'
 									: 'text-muted-foreground'}"
 							>
 								{t(`tasks.last.${task.last_status}`, { ago: ago(task.last_at, clock.now) })}

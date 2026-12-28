@@ -84,11 +84,11 @@
 			label={file === 'user' ? 'GameUserSettings.ini' : 'Game.ini'}
 		/>
 		{#if warnings.length}
-			<ul class="space-y-1 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+			<ul class="space-y-1 rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
 				{#each warnings.slice(0, 8) as warning (warning.line)}
 					<li>
 						<button type="button" class="text-left" onclick={() => editor?.goTo(warning.line)}>
-							<TriangleAlert class="mr-1 inline h-4 w-4 text-amber-500" />
+							<TriangleAlert class="mr-1 inline h-4 w-4 text-warn" />
 							<span class="font-medium underline">{t('config.line', { line: warning.line })}</span>
 							{t(`config.warn_${warning.kind}`, { key: warning.key ?? '' })}
 						</button>

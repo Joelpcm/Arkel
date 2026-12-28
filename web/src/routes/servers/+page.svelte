@@ -19,7 +19,7 @@
 </script>
 
 <Page>
-	<PageHeader icon={Server} title={t('servers.title')} subtitle={t('servers.subtitle')}>
+	<PageHeader title={t('servers.title')} subtitle={t('servers.subtitle')}>
 		{#snippet actions()}
 			{#if can('servers.create')}
 				<Button href="/servers/new"><Plus />{t('nav.new_server')}</Button>

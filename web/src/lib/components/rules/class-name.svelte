@@ -9,7 +9,7 @@
 <span class="block min-w-0 text-left">
 	<span class="block text-sm font-medium">
 		{label(item)}{#if changed}<span
-				class="ml-2 inline-block h-2 w-2 rounded-full bg-teal-500 align-middle"
+				class="ml-2 inline-block h-2 w-2 rounded-full bg-primary align-middle"
 				title={t('settings.changed')}
 			></span><span class="sr-only">({t('settings.changed')})</span>{/if}
 	</span>

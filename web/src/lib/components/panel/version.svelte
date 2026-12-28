@@ -85,7 +85,7 @@
 		{#each versions as version (version.version)}
 			<div>
 				<h3 class="text-sm font-semibold tabular-nums">{version.version}</h3>
-				<ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm marker:text-teal-500">
+				<ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm marker:text-primary">
 					{#each language.current === 'es' ? version.es : version.en as change, index (index)}
 						<li>{change}</li>
 					{/each}
@@ -102,9 +102,9 @@
 {/snippet}
 
 {#snippet failed(update: PanelUpdate)}
-	<div class="space-y-3 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm" role="alert">
+	<div class="space-y-3 rounded-lg border border-danger/40 bg-danger/10 p-4 text-sm" role="alert">
 		<p class="flex items-start gap-2">
-			<TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+			<TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-danger" />
 			{maybe(`version.failed.${update.error}`) ?? update.error}
 		</p>
 		{#if update.want === 'install'}
@@ -174,7 +174,7 @@
 			<div class="space-y-6">
 				{#if failure}{@render failed(failure)}{/if}
 				{#if updated && news.update}
-					<p class="rounded-lg border border-teal-500/30 bg-teal-500/5 p-4 text-sm">
+					<p class="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
 						{t('version.updated', { ago: ago(news.update.at, clock.now) })}
 					</p>
 				{/if}

@@ -88,7 +88,7 @@
 </script>
 
 <Page>
-	<PageHeader icon={Users} title={t('users.title')} subtitle={t('users.subtitle')}>
+	<PageHeader title={t('users.title')} subtitle={t('users.subtitle')}>
 		{#snippet actions()}
 			<Button variant="outline" onclick={() => (inviting = true)}><Link />{t('invite.new')}</Button>
 			<Button onclick={() => (account = { value: null })}><UserPlus />{t('users.new')}</Button>

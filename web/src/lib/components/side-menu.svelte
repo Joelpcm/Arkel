@@ -51,7 +51,7 @@
 						{label}
 						{#if changed}
 							<span
-								class="ml-auto h-2 w-2 rounded-full bg-teal-500"
+								class="ml-auto h-2 w-2 rounded-full bg-primary"
 								role="img"
 								aria-label={t('save.pending')}
 								title={t('save.pending')}

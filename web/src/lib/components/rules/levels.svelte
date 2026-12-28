@@ -151,7 +151,7 @@
 				bind:checked={() => levels.length > 0, (on) => (on ? generate(index) : remove(index))}
 			/>
 			{#if index === 0 && levels.length > 0}
-				<p class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+				<p class="rounded-lg border border-warn/40 bg-warn/10 p-4 text-sm">
 					{t('levels.cap')}
 				</p>
 			{/if}
