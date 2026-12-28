@@ -59,6 +59,10 @@ tower-http = { version = "0.7.1", features = ["compression-gzip", "trace"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
+time = "0.3.55"
+anyhow = "1.0.105"
 
 [dev-dependencies]
 

@@ -13,7 +13,7 @@
 		title: string;
 		text?: string;
 		actions?: Snippet;
-		children: Snippet;
+		children?: Snippet;
 	} = $props();
 </script>
 
@@ -31,5 +31,5 @@
 			<Card.Action class="max-sm:row-end-2">{@render actions()}</Card.Action>
 		{/if}
 	</Card.Header>
-	<Card.Content>{@render children()}</Card.Content>
+	{#if children}<Card.Content>{@render children()}</Card.Content>{/if}
 </Card.Root>

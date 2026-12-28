@@ -21,7 +21,10 @@ pub struct Config {
     pub podman_socket: String,
     pub image: String,
     pub network: NetworkMode,
-    /// Set when the panel is served over HTTPS, to mark cookies as `Secure`.
+    /// Encrypt what goes between the browser and the panel.
+    pub https: bool,
+    /// Always mark cookies as `Secure`, behind a proxy that does not say that
+    /// it uses HTTPS.
     pub secure_cookies: bool,
     /// Trust `X-Forwarded-For`, only behind a reverse proxy.
     pub trust_proxy: bool,
@@ -96,6 +99,7 @@ impl Config {
             podman_socket: socket,
             image: var("ARKEL_IMAGE").unwrap_or_else(|| "localhost/arkel-server:latest".into()),
             network,
+            https: var("ARKEL_HTTPS").is_none() || flag("ARKEL_HTTPS"),
             secure_cookies: flag("ARKEL_SECURE_COOKIES"),
             trust_proxy: flag("ARKEL_TRUST_PROXY"),
             game_user: Some(1000),

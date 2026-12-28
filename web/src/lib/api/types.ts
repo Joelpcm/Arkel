@@ -658,3 +658,14 @@ export interface Greeting {
 	/** Seconds since they come in. */
 	delay: number;
 }
+
+/** How the panel is reached. */
+export interface Connection {
+	/** With a certificate of its own, with one it was given, or without. */
+	mode: 'made' | 'given' | 'off';
+	fingerprint: string;
+	/** The given certificate cannot be used. */
+	problem: boolean;
+	/** Through another program, which takes care of HTTPS. */
+	proxied: boolean;
+}

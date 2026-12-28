@@ -46,6 +46,7 @@ El instalador pone la última versión publicada en [Releases](https://github.co
 | `--backups /mnt/nas` | Otro disco o NAS ya montado, para guardar copias también ahí |
 | `--host-network` | Sin red privada, si no puedes tener `/dev/net/tun` |
 | `--behind-proxy` | El panel está detrás de un proxy con HTTPS (`--no-proxy` lo deshace) |
+| `--no-https` | Sin cifrar, solo si ya lo protege otra cosa como una VPN (`--https` lo deshace) |
 | `--uninstall` | Quita el panel; los datos se quedan |
 | `--this-version` | Instala lo que tiene la carpeta, sin buscar la última versión publicada |
 
@@ -57,9 +58,19 @@ Las opciones se recuerdan al actualizar.
 
 Cada servidor usa un puerto **UDP**: 7777 el primero, 7779 el segundo… Está en *Resumen → Cómo entrar*. Para que entre gente de fuera, dirige ese puerto en el router a la máquina. No hace falta abrir nada más.
 
+## Conexión cifrada (HTTPS)
+
+El panel siempre se ve por HTTPS, también en casa: la contraseña y todo lo que haces viajan cifrados. Quien escriba `http://` va solo a `https://`, en el mismo puerto.
+
+**El aviso del navegador.** Arkel crea su propio certificado, que los navegadores no conocen. Cada uno avisa la primera vez: elige *Avanzado* y continúa. Para quitar el aviso, *Ajustes → Conexión segura* tiene un archivo para instalar en tus dispositivos y los pasos de cada uno. Ese archivo solo vale para direcciones de casa, como `192.168.1.5` o `ark.lan`: no sirve para hacerse pasar por otra página.
+
+**Con un certificado de tu dominio** no lo ve nadie. Déjalo en la carpeta `tls` de los datos (`~/arkel-data/tls`), como `own.crt` (el certificado con los que lo acompañan, `fullchain.pem` en Let's Encrypt) y `own.key` (su clave, `privkey.pem`). Arkel lo nota en menos de un minuto, también cuando se renueva.
+
+**Desde la propia máquina**, `http://localhost:8080` sigue funcionando sin cifrar, para programas y túneles SSH.
+
 ## Acceso desde fuera
 
-El panel habla HTTP sin cifrar: úsalo tal cual solo en tu red. Desde fuera, lo más sencillo y seguro es una VPN (WireGuard, Tailscale).
+Desde fuera de tu red, lo más sencillo y seguro es una VPN (WireGuard, Tailscale).
 
 Si prefieres un proxy inverso con HTTPS, por ejemplo Caddy:
 
@@ -75,7 +86,7 @@ El proxy debe conservar la cabecera `Host` (Caddy lo hace; en nginx, `proxy_set_
 ./install.sh --behind-proxy
 ```
 
-Con eso marca las cookies como seguras y se fía de la dirección de cliente que manda el proxy. Úsalo solo si nadie puede llegar al panel sin pasar por él, y ten en cuenta que ya no podrás entrar por HTTP.
+Con eso marca las cookies como seguras y se fía de la dirección de cliente que manda el proxy. Úsalo solo si nadie puede llegar al panel sin pasar por él.
 
 ### Solo la página para amigos
 
@@ -140,6 +151,7 @@ Para el servidor antes desde la web si quieres incluir el mundo tal como está. 
 | `ARKEL_PODMAN_SOCKET` | el del usuario | Socket de Podman |
 | `ARKEL_IMAGE` | `localhost/arkel-server:latest` | Imagen de los mapas |
 | `ARKEL_NETWORK` | `arkel` | Red privada, o `host` |
-| `ARKEL_SECURE_COOKIES` | `false` | `true` detrás de HTTPS |
+| `ARKEL_HTTPS` | `true` | Cifrar la conexión con el navegador |
+| `ARKEL_SECURE_COOKIES` | `false` | `true` detrás de un proxy con HTTPS que no manda `X-Forwarded-Proto` |
 | `ARKEL_TRUST_PROXY` | `false` | Fiarse de `X-Forwarded-For` |
 | `ARKEL_LOG` | `info` | Detalle del registro |

@@ -1,8 +1,14 @@
 use arkel::{
-    announce, api, app, auth, backup, care, config::Config, copies, cores, crypto, db::Db, engine::Podman, events,
-    lock, mods, monitor, news, notify, panel_backup, panel_update, summary, support, tasks, update,
+    announce, api, app, auth, backup, care,
+    config::Config,
+    copies, cores, crypto,
+    db::Db,
+    engine::Podman,
+    events, lock, mods, monitor, news, notify, panel_backup, panel_update, summary, support, tasks,
+    tls::{self, Tls},
+    update,
 };
-use std::{net::SocketAddr, sync::Arc};
+use std::sync::Arc;
 use tracing_subscriber::{EnvFilter, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tokio::main]
@@ -52,10 +58,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracing::info!("first start: open the panel and use this setup code: {code}");
     }
     let listener = tokio::net::TcpListener::bind(listen).await?;
-    tracing::info!("Arkel {} listening on http://{listen}", env!("CARGO_PKG_VERSION"));
-    axum::serve(listener, api::router(app).into_make_service_with_connect_info::<SocketAddr>())
-        .with_graceful_shutdown(shutdown())
-        .await?;
+    let tls = config.https.then(|| Tls::open(&config.data_dir)).transpose()?;
+    let scheme = if tls.is_some() { "https" } else { "http" };
+    tracing::info!("Arkel {} listening on {scheme}://{listen}", env!("CARGO_PKG_VERSION"));
+    let router = api::router(app).merge(tls::routes(tls.clone()));
+    tls::serve(listener, router, tls, config.trust_proxy, shutdown()).await?;
     Ok(())
 }
 

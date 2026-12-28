@@ -2037,8 +2037,7 @@ export const es = {
 	'check.panel.old.fix': 'Se instala con un botón en Ajustes → Versión.',
 	'check.https.fine': 'Has entrado por una conexión cifrada.',
 	'check.https.missing': 'Has entrado por HTTP: la contraseña viaja sin cifrar por la red.',
-	'check.https.missing.fix':
-		'En una red de casa de confianza es un riesgo pequeño. Nunca lo abras así a internet. La guía de instalación, en «Acceso desde fuera», explica cómo ponerle HTTPS.',
+	'check.https.missing.fix': 'Mira Ajustes → Conexión segura: ahí dice por qué y cómo activarlo.',
 
 	'support.title': 'Archivo para pedir ayuda',
 	'support.text':
@@ -2046,5 +2045,47 @@ export const es = {
 	'support.warning':
 		'Se quitan las contraseñas, las claves, las direcciones IP de fuera y los números de los jugadores. Sí lleva el nombre de los servidores y, si salen en la consola, los nombres y el chat de los jugadores: dáselo solo a quien te vaya a ayudar.',
 	'support.download': 'Descargar',
-	'audit.settings.support': 'descargó el archivo para pedir ayuda'
+	'audit.settings.support': 'descargó el archivo para pedir ayuda',
+
+	'panel.secure': 'Conexión segura',
+	'secure.on': 'Esta conexión está cifrada',
+	'secure.not': 'Esta conexión no está cifrada',
+	'secure.made':
+		'Usa un certificado que ha creado Arkel. Los navegadores no lo conocen, así que cada uno avisa la primera vez.',
+	'secure.given': 'Usa el certificado que le has dado a Arkel.',
+	'secure.off':
+		'Está desactivado al instalar. La contraseña viaja por la red tal como se escribe. Se activa con ./install.sh --https',
+	'secure.proxied':
+		'Del cifrado se encarga el programa que hay delante de Arkel, con su propio certificado.',
+	'secure.proxied_open':
+		'Hay un programa delante de Arkel que no usa HTTPS. Actívalo en ese programa.',
+	'secure.problem': 'Los archivos own.crt y own.key no se pueden usar. El registro dice por qué.',
+	'secure.warning': 'Quitar el aviso del navegador',
+	'secure.warning_text':
+		'Instala este archivo una vez en cada dispositivo tuyo. Solo vale para direcciones de casa, nunca para otras páginas.',
+	'secure.download': 'Descargar el certificado',
+	'secure.device': 'Dispositivo',
+	'secure.device.windows': 'Windows',
+	'secure.device.mac': 'Mac',
+	'secure.device.ios': 'iPhone o iPad',
+	'secure.device.android': 'Android',
+	'secure.device.linux': 'Linux',
+	'secure.device.firefox': 'Firefox, en cualquier ordenador',
+	'secure.steps.windows':
+		'Abre el archivo y pulsa Instalar certificado.\nElige Usuario actual y después Colocar todos los certificados en el siguiente almacén.\nPulsa Examinar, elige Entidades de certificación raíz de confianza y termina.\nCierra el navegador y vuelve a abrirlo.',
+	'secure.steps.mac':
+		'Abre el archivo: Acceso a Llaveros pregunta dónde guardarlo. Elige Inicio de sesión.\nBusca Arkel en la lista y ábrelo.\nEn Confiar, elige Confiar siempre.',
+	'secure.steps.ios':
+		'Descárgalo con Safari y permite el perfil.\nEn Ajustes, abre Perfil descargado e instálalo.\nEn Ajustes → General → Información → Ajustes de confianza de los certificados, activa Arkel.',
+	'secure.steps.android':
+		'En los Ajustes del móvil busca Certificado de CA. Suele estar en Seguridad → Cifrado y credenciales → Instalar un certificado.\nAcepta el aviso y elige el archivo descargado.',
+	'secure.steps.linux':
+		'En Chrome, abre chrome://certificate-manager y, en Personalizados → Instalados por ti, impórtalo como certificado de confianza.\nPara todo el sistema, en Debian o Ubuntu, cópialo a /usr/local/share/ca-certificates y ejecuta sudo update-ca-certificates.',
+	'secure.steps.firefox':
+		'En Ajustes → Privacidad y seguridad, pulsa Ver certificados.\nEn Autoridades pulsa Importar, elige el archivo y marca Confiar en esta CA para identificar sitios web.',
+	'secure.fingerprint':
+		'Su huella (SHA-256). Si el dispositivo muestra otra, alguien ha cambiado el archivo.',
+	'secure.domain': 'Si tienes un dominio',
+	'secure.domain_text':
+		'Con un certificado de tu dominio nadie ve el aviso, tampoco tus amigos. Déjalo en la carpeta de datos de Arkel, como tls/own.crt y tls/own.key: lo nota en menos de un minuto, también cada vez que se renueva. Otra forma es poner delante un programa como Caddy.'
 };

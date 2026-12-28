@@ -68,7 +68,8 @@ The full guide, with the steps for Proxmox, is in [docs/INSTALL.md](docs/INSTALL
 - The panel only creates containers from its own image, with folders it works out itself; no path ever comes from the web.
 - RCON is never published: only the panel uses it, over an internal network.
 - No default passwords. Sign-in attempts are limited.
-- Do not open the panel's port to the internet without HTTPS: use a VPN or a reverse proxy ([how](docs/INSTALL.md#acceso-desde-fuera), in Spanish).
+- The panel is always encrypted (HTTPS), also at home. The browser warns the first time, as Arkel makes its own certificate ([remove the warning](docs/INSTALL.md#conexión-cifrada-https), in Spanish).
+- To come in from outside, a VPN or a reverse proxy is better than opening the panel's port ([how](docs/INSTALL.md#acceso-desde-fuera), in Spanish).
 
 ## Development
 

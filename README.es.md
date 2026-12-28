@@ -68,7 +68,8 @@ La guía completa, con los pasos para Proxmox, está en [docs/INSTALL.md](docs/I
 - El panel solo crea contenedores con su propia imagen y carpetas que calcula él; ninguna ruta llega desde la web.
 - RCON no se publica: solo lo usa el panel por una red interna.
 - Sin contraseñas por defecto. Los intentos de entrar están limitados.
-- No abras el puerto del panel a internet sin HTTPS: usa una VPN o un proxy inverso ([cómo](docs/INSTALL.md#acceso-desde-fuera)).
+- El panel va siempre cifrado (HTTPS), también en casa. El navegador avisa la primera vez, porque el certificado lo crea Arkel ([quitar el aviso](docs/INSTALL.md#conexión-cifrada-https)).
+- Para entrar desde fuera, mejor una VPN o un proxy inverso que abrir el puerto del panel ([cómo](docs/INSTALL.md#acceso-desde-fuera)).
 
 ## Desarrollo
 

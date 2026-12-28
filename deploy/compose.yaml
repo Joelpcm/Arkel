@@ -24,6 +24,7 @@ services:
       ARKEL_IMAGE: localhost/arkel-server:latest
       ARKEL_NETWORK: arkel
       # ARKEL_BACKUP_DIR: /backups
+      ARKEL_HTTPS: ${ARKEL_HTTPS:-true}
       ARKEL_SECURE_COOKIES: ${ARKEL_SECURE_COOKIES:-false}
       ARKEL_TRUST_PROXY: ${ARKEL_TRUST_PROXY:-false}
     volumes:

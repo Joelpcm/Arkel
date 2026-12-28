@@ -8,6 +8,7 @@
 #   ./install.sh --backups /mnt/nas  another disk or NAS, to keep backups there too
 #   ./install.sh --host-network      no private network; see docs/INSTALL.md
 #   ./install.sh --behind-proxy      it is served over HTTPS by a reverse proxy
+#   ./install.sh --no-https          without encryption, only behind a VPN or alike
 #   ./install.sh --uninstall         stop and remove it, keeping the data
 #
 # It never uses sudo: when something is missing it says what to run.
@@ -18,7 +19,7 @@ units="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
 unit="$units/arkel.container"
 user_units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 wait_unit="$user_units/podman-user-wait-network-online.service.d"
-port='' data='' backups='' network='' proxy='' uninstall='' here=''
+port='' data='' backups='' network='' proxy='' https='' uninstall='' here=''
 # To run the installer of another version with the same options.
 options=("$@")
 
@@ -39,9 +40,11 @@ while [ $# -gt 0 ]; do
     --private-network) network=arkel; shift ;;
     --behind-proxy) proxy=true; shift ;;
     --no-proxy) proxy=false; shift ;;
+    --https) https=true; shift ;;
+    --no-https) https=false; shift ;;
     --uninstall) uninstall=1; shift ;;
     --this-version) here=1; shift ;;
-    -h | --help) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit ;;
+    -h | --help) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit ;;
     *) fail "unknown option: $1 (see --help)" ;;
   esac
 done
@@ -136,6 +139,7 @@ fi
 network="${network:-$(current 'Environment=ARKEL_NETWORK=(.*)$')}"
 network="${network:-arkel}"
 proxy="${proxy:-$(current 'Environment=ARKEL_TRUST_PROXY=(.*)$')}"
+https="${https:-$(current 'Environment=ARKEL_HTTPS=(.*)$')}"
 
 if [ "$network" = arkel ]; then
   [ -c /dev/net/tun ] || fail "/dev/net/tun is missing, and Podman's private network needs it.
@@ -269,6 +273,9 @@ fi
 if [ "$proxy" = true ]; then
   sed -i '/^Environment=ARKEL_NETWORK=/a Environment=ARKEL_TRUST_PROXY=true\nEnvironment=ARKEL_SECURE_COOKIES=true' "$unit"
 fi
+if [ "$https" = false ]; then
+  sed -i '/^Environment=ARKEL_NETWORK=/a Environment=ARKEL_HTTPS=false' "$unit"
+fi
 if [ -n "$backups" ]; then
   sed -i "/^Environment=ARKEL_NETWORK=/a Volume=$backups:/backups\nEnvironment=ARKEL_BACKUP_DIR=/backups" "$unit"
 fi
@@ -306,7 +313,13 @@ fi
 podman image prune -f --filter label=arkel.source > /dev/null || true
 
 address=$(ip -4 route get 1.1.1.1 2> /dev/null | sed -nE 's/.* src ([0-9.]+).*/\1/p' | head -n 1 || true)
-say "Arkel is running:  http://${address:-localhost}:$port"
+scheme=https
+[ "$https" != false ] || scheme=http
+say "Arkel is running:  $scheme://${address:-localhost}:$port"
+if [ "$scheme" = https ] && [ "$proxy" != true ] && [ ! -f "$data/tls/own.crt" ]; then
+  echo "    The browser warns the first time, as Arkel makes its own certificate: go on"
+  echo "    to the page. Settings > Secure connection explains how to remove the warning."
+fi
 code=$(podman logs --since "$since" arkel 2>&1 | sed -nE 's/.*setup code: ([0-9a-f]+).*/\1/p' | tail -n 1)
 if [ -n "$code" ]; then
   echo "    Setup code, to create the first user:  $code"

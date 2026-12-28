@@ -36,6 +36,7 @@ pub fn config(dir: &TempDir) -> Config {
         podman_socket: "/nonexistent.sock".into(),
         image: "test".into(),
         network: NetworkMode::Host,
+        https: true,
         secure_cookies: false,
         trust_proxy: false,
         game_user: None,

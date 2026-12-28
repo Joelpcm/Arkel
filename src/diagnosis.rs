@@ -291,6 +291,7 @@ pub fn installation(config: &Config) -> Value {
             NetworkMode::Host => "host",
             NetworkMode::Bridge(_) => "private",
         },
+        "https": config.https,
         "secure_cookies": config.secure_cookies,
         "trust_proxy": config.trust_proxy,
         "backup_dir": config.backup_dir.is_some(),

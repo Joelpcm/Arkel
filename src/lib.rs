@@ -49,6 +49,7 @@ pub mod summary;
 pub mod support;
 pub mod tasks;
 pub mod templates;
+pub mod tls;
 pub mod tribes;
 pub mod two_factor;
 pub mod update;

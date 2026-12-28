@@ -2027,8 +2027,7 @@ export const en: Record<keyof typeof es, string> = {
 	'check.https.fine': 'You came in through an encrypted connection.',
 	'check.https.missing':
 		'You came in through HTTP: the password travels the network without encryption.',
-	'check.https.missing.fix':
-		'In a trusted home network it is a small risk. Never open it like that to the internet. The installation guide explains how to add HTTPS, under “Acceso desde fuera”.',
+	'check.https.missing.fix': 'See Settings → Secure connection: it says why and how to turn it on.',
 
 	'support.title': 'File to ask for help',
 	'support.text':
@@ -2036,5 +2035,47 @@ export const en: Record<keyof typeof es, string> = {
 	'support.warning':
 		'Passwords, keys, outside IP addresses and the numbers of the players are taken out. It does have the names of the servers and, if the console shows them, the names and chat of the players: give it only to whoever is going to help you.',
 	'support.download': 'Download',
-	'audit.settings.support': 'downloaded the file to ask for help'
+	'audit.settings.support': 'downloaded the file to ask for help',
+
+	'panel.secure': 'Secure connection',
+	'secure.on': 'This connection is encrypted',
+	'secure.not': 'This connection is not encrypted',
+	'secure.made':
+		'It uses a certificate that Arkel made. Browsers do not know it, so each one warns the first time.',
+	'secure.given': 'It uses the certificate that you gave to Arkel.',
+	'secure.off':
+		'It was turned off when installing. The password goes through the network as it is written. To turn it on: ./install.sh --https',
+	'secure.proxied':
+		'The program in front of Arkel takes care of the encryption, with its own certificate.',
+	'secure.proxied_open':
+		'There is a program in front of Arkel that does not use HTTPS. Turn it on there.',
+	'secure.problem': 'The files own.crt and own.key cannot be used. The log says why.',
+	'secure.warning': 'Remove the warning of the browser',
+	'secure.warning_text':
+		'Install this file once in each device of yours. It is only good for addresses at home, never for other pages.',
+	'secure.download': 'Download the certificate',
+	'secure.device': 'Device',
+	'secure.device.windows': 'Windows',
+	'secure.device.mac': 'Mac',
+	'secure.device.ios': 'iPhone or iPad',
+	'secure.device.android': 'Android',
+	'secure.device.linux': 'Linux',
+	'secure.device.firefox': 'Firefox, in any computer',
+	'secure.steps.windows':
+		'Open the file and press Install Certificate.\nChoose Current User, and then Place all certificates in the following store.\nPress Browse, choose Trusted Root Certification Authorities and finish.\nClose the browser and open it again.',
+	'secure.steps.mac':
+		'Open the file: Keychain Access asks where to keep it. Choose login.\nLook for Arkel in the list and open it.\nIn Trust, choose Always Trust.',
+	'secure.steps.ios':
+		'Download it with Safari, and allow the profile.\nIn Settings, open Profile Downloaded and install it.\nIn Settings → General → About → Certificate Trust Settings, turn Arkel on.',
+	'secure.steps.android':
+		'In the Settings of the phone, look for CA certificate. It is usually in Security → Encryption and credentials → Install a certificate.\nAccept the warning and choose the file that you downloaded.',
+	'secure.steps.linux':
+		'In Chrome, open chrome://certificate-manager and, in Custom → Installed by you, import it as a trusted certificate.\nFor the whole system in Debian or Ubuntu, copy it to /usr/local/share/ca-certificates and run sudo update-ca-certificates.',
+	'secure.steps.firefox':
+		'In Settings → Privacy & Security, press View Certificates.\nIn Authorities press Import, choose the file and mark Trust this CA to identify websites.',
+	'secure.fingerprint':
+		'Its fingerprint (SHA-256). If the device shows another one, somebody changed the file.',
+	'secure.domain': 'If you have a domain',
+	'secure.domain_text':
+		'With a certificate of your domain nobody sees the warning, friends included. Leave it in the data folder of Arkel, as tls/own.crt and tls/own.key: it is noticed within a minute, and again each time it is renewed. Another way is to put a program such as Caddy in front.'
 };
