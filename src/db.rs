@@ -270,6 +270,17 @@ const MIGRATIONS: &[&str] = &[
         PRIMARY KEY (server_id, player_id, day)
     ) WITHOUT ROWID;
     ",
+    // Links to make an account, with the roles it will have in JSON.
+    "
+    CREATE TABLE invitations (
+        id         TEXT PRIMARY KEY,
+        token_hash TEXT NOT NULL UNIQUE,
+        created_by TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        roles      TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL
+    );
+    ",
 ];
 
 #[derive(Clone)]

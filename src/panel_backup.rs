@@ -83,8 +83,11 @@ fn build(app: &App) -> Result<()> {
     let copy = work.path().join("arkel.db");
     app.db.with(|c| c.execute("VACUUM INTO ?1", [copy.to_string_lossy()]))?;
     let database = Connection::open(&copy)?;
-    // Open sessions must not come back, and the charts are not worth the space.
-    database.execute_batch("PRAGMA journal_mode = DELETE; DELETE FROM sessions; DELETE FROM usage; VACUUM;")?;
+    // Open sessions and used invitations must not come back, and the charts
+    // are not worth the space.
+    database.execute_batch(
+        "PRAGMA journal_mode = DELETE; DELETE FROM sessions; DELETE FROM invitations; DELETE FROM usage; VACUUM;",
+    )?;
     drop(database);
 
     let data = &app.config.data_dir;

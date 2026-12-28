@@ -53,7 +53,9 @@
 	let message = $state('');
 
 	/** For anybody with the link, without an account. */
-	let open = $derived(page.url.pathname.startsWith('/status/'));
+	let open = $derived(
+		page.url.pathname.startsWith('/status/') || page.url.pathname.replace(/\/$/, '') === '/join'
+	);
 
 	async function start() {
 		if (open) {

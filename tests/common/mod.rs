@@ -7,7 +7,7 @@ pub mod engine;
 use arkel::{
     api,
     app::{self, App},
-    config::{Config, NetworkMode},
+    config::{Config, NetworkMode, Outside},
     monitor, notify,
 };
 use engine::FakeEngine;
@@ -46,6 +46,10 @@ pub fn config(dir: &TempDir) -> Config {
         updates: true,
         discord: format!("http://127.0.0.1:{}", free_port()),
         curseforge: format!("http://127.0.0.1:{}", free_port()),
+        outside: {
+            let nowhere = || format!("http://127.0.0.1:{}", free_port());
+            Outside { steam: nowhere(), epic: nowhere(), servers: nowhere() }
+        },
     }
 }
 

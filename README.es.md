@@ -34,6 +34,8 @@ Arkel crea y administra servidores de ARK: Survival Ascended (ASA) desde el nave
 - **Duplicar un servidor**, con o sin su mundo.
 - **Vigilancia**: levanta los mapas que se caen y avisa en Discord. También avisa antes de que se llene el disco y dice qué ocupa, y cuando hay una versión nueva de Arkel.
 - **Usuarios y roles**, para todo el panel o para un solo servidor, con verificación en dos pasos y registro de actividad.
+- **Diagnóstico** con cómo arreglar cada cosa, y un archivo sin contraseñas para pedir ayuda.
+- **Invitaciones**: un enlace para que cada uno cree su propia cuenta.
 - En español e inglés, y pensado también para el móvil.
 
 ## Requisitos

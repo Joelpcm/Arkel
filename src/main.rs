@@ -1,9 +1,9 @@
 use arkel::{
     announce, api, app, auth, backup, care, config::Config, copies, cores, crypto, db::Db, engine::Podman, events,
-    lock, mods, monitor, news, notify, panel_backup, panel_update, summary, tasks, update,
+    lock, mods, monitor, news, notify, panel_backup, panel_update, summary, support, tasks, update,
 };
 use std::{net::SocketAddr, sync::Arc};
-use tracing_subscriber::EnvFilter;
+use tracing_subscriber::{EnvFilter, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -24,8 +24,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         news::receive(&Config::from_env()?, std::io::stdin()).map_err(|error| error.to_string())?;
         return Ok(());
     }
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::try_from_env("ARKEL_LOG").unwrap_or_else(|_| "info".into()))
+    tracing_subscriber::registry()
+        .with(EnvFilter::try_from_env("ARKEL_LOG").unwrap_or_else(|_| "info".into()))
+        .with(fmt::layer())
+        .with(fmt::layer().with_ansi(false).with_writer(|| support::Log))
         .init();
 
     let config = Config::from_env()?;

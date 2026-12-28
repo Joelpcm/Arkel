@@ -11,7 +11,7 @@ use argon2::{
 };
 use axum::http::StatusCode;
 use parking_lot::Mutex;
-use rusqlite::{OptionalExtension, params};
+use rusqlite::{OptionalExtension, Transaction, params};
 use serde::Serialize;
 use std::{
     collections::{BTreeSet, HashMap},
@@ -181,28 +181,45 @@ pub fn has_users(db: &Db) -> Result<bool> {
     db.with(|c| c.query_row("SELECT EXISTS (SELECT 1 FROM users)", [], |r| r.get(0)))
 }
 
-/// Insert a user with roles given as (role, server or "" for all).
+pub fn name_taken() -> Error {
+    Error::conflict("username_taken", "That user name already exists")
+}
+
+/// Insert a user with roles given as (role, server or "" for all), as part of
+/// something bigger. False when the name is taken.
+pub fn insert_user(
+    tx: &Transaction,
+    id: &str,
+    username: &str,
+    hash: &str,
+    language: &str,
+    roles: &[(String, String)],
+) -> rusqlite::Result<bool> {
+    let added = tx.execute(
+        "INSERT INTO users (id, username, password_hash, language, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING",
+        params![id, username, hash, language, now()],
+    )?;
+    if added == 1 {
+        for (role, server) in roles {
+            tx.execute(
+                "INSERT INTO role_assignments VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING",
+                params![id, role, server],
+            )?;
+        }
+    }
+    Ok(added == 1)
+}
+
 pub fn create_user(db: &Db, username: &str, hash: &str, language: &str, roles: &[(String, String)]) -> Result<String> {
     let id = crypto::new_id();
     let created = db.with(|c| {
         let tx = c.transaction()?;
-        let added = tx.execute(
-            "INSERT INTO users (id, username, password_hash, language, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING",
-            params![id, username, hash, language, now()],
-        )?;
-        if added == 1 {
-            for (role, server) in roles {
-                tx.execute(
-                    "INSERT INTO role_assignments VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING",
-                    params![id, role, server],
-                )?;
-            }
-        }
+        let added = insert_user(&tx, &id, username, hash, language, roles)?;
         tx.commit()?;
-        Ok(added == 1)
+        Ok(added)
     })?;
-    if created { Ok(id) } else { Err(Error::conflict("username_taken", "That user name already exists")) }
+    if created { Ok(id) } else { Err(name_taken()) }
 }
 
 pub fn open_session(db: &Db, user_id: &str, client: &str) -> Result<String> {

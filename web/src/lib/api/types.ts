@@ -391,6 +391,26 @@ export interface Account {
 	roles: Assignment[];
 }
 
+export interface Invitation {
+	id: string;
+	/** Who made it. */
+	by: string;
+	roles: Assignment[];
+	created_at: number;
+	expires_at: number;
+}
+
+/** One of the things that the check-up looks at. */
+export interface Check {
+	id: string;
+	outcome: 'ok' | 'tip' | 'warn' | 'bad';
+	/** Which of its texts to show. */
+	says: string;
+	/** The map it is about. */
+	server?: string;
+	values: Record<string, string | number>;
+}
+
 export interface Role {
 	id: string;
 	name: string;

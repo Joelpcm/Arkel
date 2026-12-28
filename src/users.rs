@@ -199,7 +199,7 @@ fn covers(app: &App, actor: &User, assignments: &[Assignment]) -> Result<bool> {
     Ok(true)
 }
 
-fn check_roles(app: &App, actor: &User, assignments: &[Assignment]) -> Result<()> {
+pub(crate) fn check_roles(app: &App, actor: &User, assignments: &[Assignment]) -> Result<()> {
     for assignment in assignments {
         if let Some(server) = &assignment.server {
             servers::get(app, server)?;

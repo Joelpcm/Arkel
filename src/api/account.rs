@@ -6,6 +6,7 @@ use crate::{
     auth::{self, ADMIN_ROLE, SESSION_DAYS, Session, User},
     db::now,
     error::{Error, Result},
+    invitations::{self, Answer},
     two_factor::{self, Start, Status},
 };
 use axum::{
@@ -25,6 +26,9 @@ pub fn routes() -> Router<App> {
         .route("/status", get(status))
         .route("/setup", post(setup))
         .route("/auth/login", post(login))
+        // The secret goes in the body, not in the address: those end up in logs.
+        .route("/join/look", post(look_invitation))
+        .route("/join", post(join))
         .route("/auth/logout", post(logout))
         .route("/auth/me", get(me).patch(update_me))
         .route("/auth/two-factor", get(two_factor).post(start_two_factor))
@@ -161,6 +165,28 @@ async fn login(
             Err(Error::new(StatusCode::UNAUTHORIZED, "bad_login", "Wrong user or password"))
         }
     }
+}
+
+#[derive(Deserialize)]
+struct Token {
+    token: String,
+}
+
+async fn look_invitation(app: Shared, Body(Token { token }): Body<Token>) -> Result<Json<Value>> {
+    Ok(Json(json!({ "by": invitations::host(&app, &token)? })))
+}
+
+async fn join(
+    State(app): Shared,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Body(answer): Body<Answer>,
+) -> Result<impl IntoResponse> {
+    check_language(&answer.language)?;
+    let (id, by) = invitations::accept(&app, answer).await?;
+    let user = auth::load_user(&app.db, &id)?.ok_or_else(Error::unauthorized)?;
+    auth::audit(&app.db, Some(&user), "user.join", None, &by);
+    signed_in(&app, &id, &headers, &client_address(&app, &headers, peer))
 }
 
 async fn logout(State(app): Shared, headers: HeaderMap) -> Result<impl IntoResponse> {

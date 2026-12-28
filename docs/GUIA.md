@@ -159,6 +159,16 @@ En *Ajustes → Página para amigos* activas un enlace que se abre sin cuenta. E
 - Quien tenga el enlace puede verla. Si se te escapa, **Cambiar el enlace** deja el viejo sin servicio.
 - Tus amigos tienen que poder llegar al panel. Para no abrirlo entero, el proxy puede dejar pasar [solo esta página](INSTALL.md#solo-la-página-para-amigos).
 
+### Invitar a alguien
+
+En *Usuarios → Invitar* eliges qué podrá hacer y cuándo caduca, y sale un enlace para mandárselo. Quien lo abra elige su nombre y su contraseña, así que tú no tienes que inventarle una. Vale para una sola cuenta. El panel no guarda el enlace: si lo pierdes, anula la invitación y haz otra. Si a quien la hizo se le quitan los permisos, sus enlaces dejan de valer.
+
+## Diagnóstico
+
+*Ajustes → Diagnóstico* mira si Podman contesta, el disco, la memoria, si la máquina llega a Steam, Epic y CurseForge, el reloj, las copias y si los mapas que llevan un cuarto de hora abiertos salen en la lista de servidores no oficiales del juego. Lo que va mal sale arriba, con cómo arreglarlo. Para mirar la lista descarga unos 50 MB cada vez.
+
+Ahí mismo está el **archivo para pedir ayuda**, un `.zip` con los ajustes, el diagnóstico y los últimos registros. Se quitan contraseñas, claves, direcciones IP de fuera y números de jugadores, pero puede llevar nombres y chat de jugadores: dáselo solo a quien te ayude.
+
 ## Disco
 
 Pulsa *Disco libre* en el panel, o ve a *Ajustes → Disco*, para ver qué ocupa cada servidor: su partida, sus mods y sus copias. Ahí eliges con cuánto sitio quieres que te avise (10 GB si no cambias nada): sale una franja arriba en todas las páginas y, si lo tienes activado, un mensaje en Discord. Avisa otra vez cuando casi no queda nada.

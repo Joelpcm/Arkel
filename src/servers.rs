@@ -589,7 +589,7 @@ pub fn write_enforced(app: &App, server: &Server, mut content: Files) -> Result<
     write_files(app, &server.id, &content)
 }
 
-fn hide_secrets(ini: &Ini) -> Ini {
+pub fn hide_secrets(ini: &Ini) -> Ini {
     let mut ini = ini.clone();
     for key in SECRETS {
         if ini.get(SETTINGS, key).is_some_and(|value| !value.is_empty()) {

@@ -228,7 +228,7 @@ pub async fn set_key(app: &App, key: &str) -> Result<()> {
     app.db.set_setting(KEY, Some(&app.vault.seal(key)?))
 }
 
-fn key(app: &App) -> Result<String> {
+pub(crate) fn key(app: &App) -> Result<String> {
     let sealed = app.db.setting(KEY)?;
     app.vault.unseal(&sealed.ok_or_else(|| Error::invalid("no_curseforge_key", "Set the CurseForge key first"))?)
 }

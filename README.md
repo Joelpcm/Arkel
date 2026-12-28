@@ -34,6 +34,8 @@ Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser.
 - **Duplicate a server**, with or without its world.
 - **Watchdog**: brings crashed maps back and tells you on Discord. It also warns before the disk fills up and shows what takes it, and when there is a new version of Arkel.
 - **Users and roles**, for the whole panel or for a single server, with two-step verification and an activity log.
+- **Check-up** that says how to fix each thing, and a file without passwords to ask for help.
+- **Invitations**: a link for each person to create their own account.
 - In Spanish and English, and made for phones too.
 
 ## Requirements

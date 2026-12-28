@@ -5,13 +5,14 @@ use crate::{
     app::App,
     auth::{PERMISSIONS, User, audit},
     error::Result,
+    invitations::{self, Invitation},
     users::{self, Account, Change, Entry, Filter, NewRole, NewUser, Role},
 };
 use axum::{
     Json, Router,
     extract::{Path, Query},
     http::StatusCode,
-    routing::{get, patch, put},
+    routing::{delete, get, patch, put},
 };
 use serde_json::{Value, json};
 
@@ -19,6 +20,8 @@ pub fn routes() -> Router<App> {
     Router::new()
         .route("/users", get(list).post(create))
         .route("/users/{id}", patch(edit).delete(remove))
+        .route("/invitations", get(invitations).post(invite))
+        .route("/invitations/{id}", delete(uninvite))
         .route("/roles", get(roles).post(create_role))
         .route("/roles/{id}", put(edit_role).delete(remove_role))
         .route("/audit", get(log))
@@ -50,6 +53,25 @@ async fn remove(app: Shared, user: User, Path(id): Path<String>) -> Result<Statu
     user.require("users.manage")?;
     let account = users::delete(&app, &user, &id)?;
     audit(&app.db, Some(&user), "user.delete", None, &account.username);
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn invitations(app: Shared, user: User) -> Result<Json<Vec<Invitation>>> {
+    user.require("users.manage")?;
+    Ok(Json(invitations::list(&app)?))
+}
+
+async fn invite(app: Shared, user: User, Body(new): Body<invitations::New>) -> Result<(StatusCode, Json<Value>)> {
+    user.require("users.manage")?;
+    let token = invitations::create(&app, &user, &new)?;
+    audit(&app.db, Some(&user), "user.invite", None, "");
+    Ok((StatusCode::CREATED, Json(json!({ "token": token }))))
+}
+
+async fn uninvite(app: Shared, user: User, Path(id): Path<String>) -> Result<StatusCode> {
+    user.require("users.manage")?;
+    invitations::delete(&app, &id)?;
+    audit(&app.db, Some(&user), "user.uninvite", None, "");
     Ok(StatusCode::NO_CONTENT)
 }
 

@@ -7,6 +7,7 @@
 	import type { PanelSettings } from '$lib/api/types';
 	import Page from '$lib/components/page.svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
+	import CheckUp from '$lib/components/panel/check-up.svelte';
 	import CurseForge from '$lib/components/panel/curseforge.svelte';
 	import Discord from '$lib/components/panel/discord.svelte';
 	import Disk from '$lib/components/panel/disk.svelte';
@@ -24,7 +25,7 @@
 		game: ['updates', 'curseforge'],
 		people: ['discord', 'status'],
 		backups: ['places', 'panel'],
-		arkel: ['disk', 'version']
+		arkel: ['check', 'disk', 'version']
 	} as const;
 	type Group = keyof typeof GROUPS;
 	type View = (typeof GROUPS)[Group][number];
@@ -97,6 +98,8 @@
 			<PanelBackup />
 		{:else if view === 'status'}
 			<StatusPage />
+		{:else if view === 'check'}
+			<CheckUp />
 		{:else if view === 'disk'}
 			<Disk />
 		{:else if view === 'version'}

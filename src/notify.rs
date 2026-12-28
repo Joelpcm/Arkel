@@ -103,6 +103,11 @@ pub fn configured(app: &App) -> Result<bool> {
     Ok(app.db.setting(WEBHOOK)?.is_some())
 }
 
+/// The two parts that identify it.
+pub(crate) fn webhook(app: &App) -> Result<Option<String>> {
+    app.db.setting(WEBHOOK)?.map(|sealed| app.vault.unseal(&sealed)).transpose()
+}
+
 /// Keep only the two parts that identify a webhook: with them the panel builds
 /// the address itself, so it can never be made to call another site.
 fn parts(url: &str) -> Option<String> {

@@ -4,11 +4,11 @@ use super::{Body, Shared};
 use crate::{
     app::App,
     auth::{User, audit},
-    disk,
+    diagnosis, disk,
     error::{Error, Result},
     game, mods, news, notify, panel_update,
     status::{self, Shown},
-    update,
+    support, update,
 };
 use axum::{
     Json, Router,
@@ -27,6 +27,8 @@ pub fn routes() -> Router<App> {
         .route("/settings/discord/test", post(test_discord))
         .route("/settings/disk", put(set_disk))
         .route("/disk", get(disk_usage))
+        .route("/diagnosis", get(diagnose))
+        .route("/support", get(support_file))
         .route("/news", get(show_news))
         .route("/news/log", get(show_update_log))
         .route("/news/update", post(update_panel))
@@ -104,6 +106,26 @@ async fn set_disk(app: Shared, user: User, Body(new): Body<disk::Settings>) -> R
 async fn disk_usage(app: Shared, user: User) -> Result<Json<disk::Usage>> {
     user.require("settings.manage")?;
     Ok(Json(disk::usage(&app).await?))
+}
+
+async fn diagnose(app: Shared, user: User) -> Result<Json<Vec<diagnosis::Check>>> {
+    user.require("settings.manage")?;
+    Ok(Json(diagnosis::run(&app).await?))
+}
+
+async fn support_file(app: Shared, user: User) -> Result<([(HeaderName, String); 3], Vec<u8>)> {
+    user.require("settings.manage")?;
+    let raw = support::build(&app).await?;
+    audit(&app.db, Some(&user), "settings.support", None, "");
+    let name = format!("arkel-{}.zip", chrono::Utc::now().format("%Y-%m-%d-%H%M"));
+    Ok((
+        [
+            (header::CONTENT_TYPE, "application/zip".into()),
+            (header::CONTENT_DISPOSITION, format!("attachment; filename=\"{name}\"")),
+            (header::CACHE_CONTROL, "no-store".into()),
+        ],
+        raw,
+    ))
 }
 
 async fn show_news(app: Shared, user: User) -> Result<Json<news::News>> {

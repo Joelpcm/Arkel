@@ -41,6 +41,28 @@ pub struct Config {
     pub discord: String,
     /// Where CurseForge is; same.
     pub curseforge: String,
+    /// Other sites that are only looked at; same.
+    pub outside: Outside,
+}
+
+#[derive(Clone, Debug)]
+pub struct Outside {
+    /// Where the game is downloaded from.
+    pub steam: String,
+    /// What puts players and servers in touch.
+    pub epic: String,
+    /// The servers that players see in the game's list.
+    pub servers: String,
+}
+
+impl Default for Outside {
+    fn default() -> Self {
+        Self {
+            steam: "https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/".into(),
+            epic: "https://api.epicgames.dev".into(),
+            servers: "https://cdn2.arkdedicated.com/servers/asa/unofficialserverlist.json".into(),
+        }
+    }
 }
 
 fn var(name: &str) -> Option<String> {
@@ -83,6 +105,7 @@ impl Config {
             updates: flag("ARKEL_UPDATES"),
             discord: "https://discord.com".into(),
             curseforge: "https://api.curseforge.com".into(),
+            outside: Outside::default(),
         })
     }
 }

@@ -31,6 +31,8 @@ pub struct Inner {
     pub game_lock: Arc<RwLock<()>>,
     /// Only one question to Steam at a time.
     pub checking: tokio::sync::Mutex<()>,
+    /// Same with the check-up.
+    pub diagnosing: tokio::sync::Mutex<()>,
     pub backing_up: tokio::sync::Mutex<()>,
     /// Wakes up the sending of copies to other places.
     pub copying: tokio::sync::Notify,
@@ -61,6 +63,7 @@ pub fn build(config: Config, engine: Arc<dyn Engine>) -> Result<App> {
         ops: Operations::default(),
         game_lock: Arc::default(),
         checking: Default::default(),
+        diagnosing: Default::default(),
         backing_up: Default::default(),
         copying: Default::default(),
         notices: Default::default(),

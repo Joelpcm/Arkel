@@ -1918,5 +1918,133 @@ export const es = {
 	'error.already_updating': 'Ya se está haciendo.',
 	'error.panel_up_to_date': 'Ya tienes la última versión de Arkel.',
 	'audit.settings.update_panel': 'pidió actualizar Arkel a la',
-	'audit.settings.panel_updated': 'se actualizó:'
+	'audit.settings.panel_updated': 'se actualizó:',
+	'common.not_copied': 'No se ha podido copiar. Selecciona el texto y cópialo a mano.',
+	'panel.check': 'Diagnóstico',
+
+	'invite.new': 'Invitar',
+	'invite.title': 'Invitar a alguien',
+	'invite.text':
+		'Crea un enlace para mandárselo. Quien lo abra elige su propio nombre y contraseña. Vale para una sola cuenta.',
+	'invite.made':
+		'Cópialo ahora y mándaselo solo a esa persona: el panel no lo guarda y no podrás volver a verlo.',
+	'invite.link': 'Enlace',
+	'invite.link_help':
+		'Lleva la dirección con la que has entrado tú. Si esa persona no está en tu red, tiene que poder llegar al panel desde fuera.',
+	'invite.days': 'Caduca en',
+	'invite.one_day': '{count} día',
+	'invite.some_days': '{count} días',
+	'invite.make': 'Crear enlace',
+	'invite.pending': 'Invitaciones sin usar',
+	'invite.pending_text': 'Desaparecen al usarse o al caducar',
+	'invite.by': 'La hizo {name}. Caduca en {time}.',
+	'invite.delete': 'Anular invitación',
+	'invite.delete_title': '¿Anular esta invitación?',
+	'invite.delete_text': 'El enlace dejará de funcionar.',
+	'join.title': '{name} te invita a su panel. Crea tu cuenta para entrar.',
+	'join.make': 'Crear cuenta y entrar',
+	'join.ask': 'Pide otro enlace a quien te invitó.',
+	'join.login': 'Ya tengo cuenta',
+	'error.bad_invitation': 'Esta invitación ya se ha usado, ha caducado o la han anulado.',
+	'audit.user.invite': 'creó una invitación',
+	'audit.user.uninvite': 'anuló una invitación',
+	'audit.user.join': 'creó su cuenta con una invitación de',
+
+	'check.title': 'Diagnóstico',
+	'check.looking': 'Mirando la máquina, internet y los mapas…',
+	'check.wrong': 'Cosas que revisar: {count}. Debajo de cada una dice cómo arreglarla.',
+	'check.fine': 'Todo está en orden.',
+	'check.again': 'Comprobar otra vez',
+	'check.open_map': 'Ver el mapa',
+	'check.outcome.ok': 'Bien:',
+	'check.outcome.tip': 'Conviene saber:',
+	'check.outcome.warn': 'Atención:',
+	'check.outcome.bad': 'Mal:',
+	'check.engine.fine': 'Podman funciona (versión {version}).',
+	'check.engine.old': 'Podman es antiguo ({version}): Arkel necesita la versión 4.9 o posterior.',
+	'check.engine.old.fix':
+		'Actualiza el sistema de la máquina. Debian 13 trae una versión que sirve.',
+	'check.engine.silent':
+		'Podman no contesta, así que no se puede arrancar ni parar ningún mapa. Dice: {error}',
+	'check.engine.silent.fix':
+		'En la máquina, con el usuario que instaló Arkel: systemctl --user restart podman.socket. Si sigue igual, ejecuta otra vez el instalador.',
+	'check.image.missing': 'Falta el programa con el que se ejecuta el juego.',
+	'check.image.missing.fix':
+		'No tienes que hacer nada: se descarga al instalar ARK o al arrancar un mapa.',
+	'check.data.fine': 'El panel puede guardar en su carpeta de datos.',
+	'check.data.closed': 'El panel no puede escribir en su carpeta de datos: {error}',
+	'check.data.closed.fix':
+		'Suele ser el disco lleno o unos permisos cambiados. Haz sitio, o ejecuta otra vez el instalador.',
+	'check.disk.fine': 'Hay sitio en el disco: {free} libres.',
+	'check.disk.low': 'Queda poco sitio en el disco: {free}.',
+	'check.disk.low.fix':
+		'En Ajustes → Disco ves qué ocupa cada mapa. Lo que más ayuda es borrar copias viejas o guardar menos.',
+	'check.disk.critical':
+		'Casi no queda sitio en el disco: {free}. El juego puede dejar de guardar.',
+	'check.disk.critical.fix': 'Borra copias viejas cuanto antes, o amplía el disco de la máquina.',
+	'check.memory.fine': 'Hay memoria libre: {free} de {total}.',
+	'check.memory.low':
+		'Queda poca memoria: {free} de {total}, con {maps} en marcha. Un mapa puede cerrarse solo.',
+	'check.memory.low.fix':
+		'Cada mapa usa unos 11 GB o más. Para alguno, o da más memoria a la máquina.',
+	'check.memory.taken': 'Queda poca memoria sin ningún mapa en marcha: {free} de {total}.',
+	'check.memory.taken.fix': 'La ocupan otros programas de la máquina. Un mapa necesita unos 11 GB.',
+	'check.game.fine': 'ARK está instalado y al día.',
+	'check.game.missing': 'ARK aún no está instalado.',
+	'check.game.missing.fix': 'Se instala solo al arrancar el primer mapa. Son unos 14 GB.',
+	'check.game.old':
+		'Hay una versión nueva de ARK. Los jugadores con el juego actualizado no pueden entrar.',
+	'check.game.old.fix':
+		'Actualízalo desde el Panel, o activa las actualizaciones automáticas en Ajustes → Actualizaciones.',
+	'check.internet.fine': 'La máquina llega a internet y a todo lo que necesita Arkel.',
+	'check.internet.none': 'La máquina no llega a internet.',
+	'check.internet.none.fix':
+		'Mira el cable, el router y los DNS de la máquina. Sin internet, ARK no se actualiza y los jugadores de fuera no pueden entrar.',
+	'check.steam.silent': 'Steam no contesta: no se puede instalar ni actualizar ARK.',
+	'check.steam.silent.fix':
+		'Suele ser algo pasajero de Steam, sobre todo los martes por la tarde. Si dura, mira si un cortafuegos o los DNS lo bloquean.',
+	'check.epic.silent':
+		'Epic no contesta. ARK lo usa para que los jugadores encuentren el servidor y entren.',
+	'check.epic.silent.fix':
+		'Si dura, mira si un cortafuegos o un bloqueador de anuncios en los DNS (Pi-hole, AdGuard) bloquea epicgames.dev.',
+	'check.curseforge.silent': 'CurseForge no contesta: los mods no se pueden buscar ni descargar.',
+	'check.curseforge.silent.fix':
+		'Los mapas con mods podrían no arrancar mientras tanto. Vuelve a comprobarlo en un rato.',
+	'check.images.silent':
+		'No contesta el sitio del que se descarga el programa que ejecuta el juego.',
+	'check.images.silent.fix':
+		'Solo hace falta al instalar y al actualizar Arkel. Vuelve a comprobarlo en un rato.',
+	'check.discord.silent': 'Discord no contesta: los avisos no llegan.',
+	'check.discord.silent.fix': 'Vuelve a comprobarlo en un rato. Los mapas funcionan igual.',
+	'check.clock.fine': 'La hora de la máquina es correcta.',
+	'check.clock.off': 'El reloj de la máquina se desvía {seconds}.',
+	'check.clock.off.fix':
+		'Las tareas saldrán a otra hora y los códigos del móvil fallarán. En la máquina, como root: timedatectl set-ntp true. En un contenedor de Proxmox, el reloj es el de Proxmox.',
+	'check.map.down': '«{name}» se ha caído y no está en marcha.',
+	'check.map.down.fix':
+		'En su página dice por qué. Las últimas líneas de la consola suelen dar la pista.',
+	'check.backup.never': '«{name}» no tiene ninguna copia.',
+	'check.backup.never.fix': 'Activa las copias automáticas en la pestaña Copias del servidor.',
+	'check.backup.old': 'La última copia de «{name}» es de hace {seconds}.',
+	'check.backup.old.fix': 'Mira en la pestaña Copias si las automáticas siguen activas.',
+	'check.listed.there': '«{name}» sale en la lista de servidores no oficiales del juego.',
+	'check.listed.missing': '«{name}» no sale en la lista de servidores no oficiales del juego.',
+	'check.listed.missing.fix':
+		'Para que entren de fuera de tu red, el router tiene que mandar el puerto {port} UDP a esta máquina. Si ya está, espera un rato: la lista tarda en ponerse al día. También se puede entrar con la dirección, sin buscarlo.',
+	'check.listed.unknown':
+		'No se ha podido leer la lista de servidores del juego, así que no se sabe si salen tus mapas.',
+	'check.panel.old': 'Hay una versión nueva de Arkel: la {version}.',
+	'check.panel.old.fix': 'Se instala con un botón en Ajustes → Versión.',
+	'check.https.fine': 'Has entrado por una conexión cifrada.',
+	'check.https.missing': 'Has entrado por HTTP: la contraseña viaja sin cifrar por la red.',
+	'check.https.missing.fix':
+		'En una red de casa de confianza es un riesgo pequeño. Nunca lo abras así a internet. La guía de instalación, en «Acceso desde fuera», explica cómo ponerle HTTPS.',
+
+	'support.title': 'Archivo para pedir ayuda',
+	'support.text':
+		'Reúne en un .zip lo que hace falta para averiguar un fallo: versiones, este diagnóstico, los ajustes y los últimos registros del panel y de los mapas.',
+	'support.warning':
+		'Se quitan las contraseñas, las claves, las direcciones IP de fuera y los números de los jugadores. Sí lleva el nombre de los servidores y, si salen en la consola, los nombres y el chat de los jugadores: dáselo solo a quien te vaya a ayudar.',
+	'support.download': 'Descargar',
+	'audit.settings.support': 'descargó el archivo para pedir ayuda'
 };
