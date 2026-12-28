@@ -12,7 +12,7 @@ use crate::{
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{collections::HashMap, io::Read, path::Path, time::Duration};
+use std::{collections::HashMap, path::Path, time::Duration};
 
 /// ARK: Survival Ascended in CurseForge.
 const GAME: u64 = 83374;
@@ -106,10 +106,8 @@ fn describe(value: &Value) -> Option<Info> {
 fn library(app: &App, server: &str) -> HashMap<u64, (Option<u64>, Info)> {
     let read = || -> Option<Value> {
         let root = app.config.data_dir.join(servers::folder(server)).join("mods");
-        let path =
-            files::no_links(&root, &Path::new("ModsUserData").join(GAME.to_string()).join("library.json")).ok()?;
-        let mut raw = String::new();
-        std::fs::File::open(path).ok()?.take(MAX_LIBRARY).read_to_string(&mut raw).ok()?;
+        let path = Path::new("ModsUserData").join(GAME.to_string()).join("library.json");
+        let raw = String::from_utf8(files::read(&root, &path, MAX_LIBRARY).ok()?).ok()?;
         serde_json::from_str(raw.trim_start_matches('\u{feff}')).ok()
     };
     let library = read().unwrap_or_default();

@@ -607,8 +607,11 @@ pub fn read_file(app: &App, id: &str, file: IniFile) -> Result<FileText> {
 /// The file the game is using, with everything it added.
 pub fn read_live_file(app: &App, id: &str, file: IniFile) -> Result<FileText> {
     let saved = app.config.data_dir.join(folder(id)).join("saved");
-    let path = files::no_links(&saved, &Path::new("Config/WindowsServer").join(file.name()))?;
-    let raw = std::fs::read(path).map_err(|_| Error::not_found("File"))?;
+    let path = Path::new("Config/WindowsServer").join(file.name());
+    let raw = files::read(&saved, &path, MAX_FILE as u64).map_err(|error| match error.code {
+        "internal" => Error::not_found("File"),
+        _ => error,
+    })?;
     let text = ini::decode(&raw).unwrap_or_default();
     Ok(FileText { content: hide_secrets(&Ini::parse(&text)).render(), revision: String::new() })
 }
@@ -1169,8 +1172,12 @@ pub async fn wipe_dinos(app: &App, id: &str) -> Result<()> {
 
 pub async fn rcon_command(app: &App, server: &Server, text: &str, limit: Duration) -> Result<String> {
     // The running game uses the file it was started with, not later edits.
-    let live = app.config.data_dir.join(folder(&server.id)).join("saved/Config/WindowsServer/GameUserSettings.ini");
-    let user = std::fs::read(live).ok().and_then(|raw| ini::decode(&raw)).map(|text| Ini::parse(&text));
+    let saved = app.config.data_dir.join(folder(&server.id)).join("saved");
+    let live = Path::new("Config/WindowsServer").join(IniFile::User.name());
+    let user = files::read(&saved, &live, MAX_FILE as u64)
+        .ok()
+        .and_then(|raw| ini::decode(&raw))
+        .map(|text| Ini::parse(&text));
     let user = user.unwrap_or(read_files(app, &server.id)?.user);
     let password = user.get(SETTINGS, "ServerAdminPassword").unwrap_or_default();
     let port = user.get(SETTINGS, "RCONPort").and_then(|port| port.parse().ok()).unwrap_or(server.config.rcon_port);

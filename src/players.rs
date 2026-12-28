@@ -74,15 +74,13 @@ pub fn check_id(player: &str) -> Result<()> {
 
 fn read(app: &App, server: &str, list: List) -> Result<Vec<String>> {
     let path = list.path(app, server);
-    // The game can write in this folder: do not follow what it leaves there.
-    if std::fs::symlink_metadata(&path).is_ok_and(|meta| !meta.is_file() || meta.len() > 1 << 20) {
-        return Err(Error::internal(format!("{} is not a normal file", path.display())));
+    if !path.try_exists()? && std::fs::symlink_metadata(&path).is_err() {
+        return Ok(Vec::new());
     }
-    let raw = match std::fs::read(&path) {
-        Ok(raw) => raw,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(error.into()),
-    };
+    // The game can write in this folder: do not follow what it leaves there.
+    let relative = path.strip_prefix(&app.config.data_dir).map_err(|error| Error::internal(error.to_string()))?;
+    let raw = files::read(&app.config.data_dir, relative, 1 << 20)
+        .map_err(|error| Error::internal(format!("{}: {error}", path.display())))?;
     let mut seen = HashSet::new();
     Ok(String::from_utf8_lossy(&raw)
         .lines()

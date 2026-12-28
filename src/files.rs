@@ -80,6 +80,68 @@ pub fn no_links(root: &Path, relative: &Path) -> Result<PathBuf> {
     Ok(path)
 }
 
+/// Open a file the game can touch, for reading. Unlike `no_links` followed by
+/// an `open`, every folder is opened from the one before without following
+/// links, so nothing can be swapped in the middle.
+pub fn open(root: &Path, relative: &Path) -> Result<fs::File> {
+    use rustix::fs::{Mode, OFlags, openat};
+    let safe = OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW;
+    let mut pieces = relative.components().peekable();
+    let mut folder = fs::File::open(root)?;
+    while let Some(piece) = pieces.next() {
+        let std::path::Component::Normal(name) = piece else { return Err(bad_path()) };
+        // Opening a pipe would wait for ever without NONBLOCK.
+        let last = pieces.peek().is_none();
+        let flags = safe | if last { OFlags::NONBLOCK } else { OFlags::DIRECTORY };
+        let next = match openat(&folder, name, flags, Mode::empty()) {
+            Ok(next) => fs::File::from(next),
+            // Not a folder: that is also what a link to one gives.
+            Err(rustix::io::Errno::LOOP | rustix::io::Errno::NOTDIR) => return Err(bad_path()),
+            Err(error) => return Err(std::io::Error::from(error).into()),
+        };
+        if last {
+            return if next.metadata()?.is_file() { Ok(next) } else { Err(bad_path()) };
+        }
+        folder = next;
+    }
+    Err(bad_path())
+}
+
+/// The content of a file the game can touch, unless it is too big.
+pub fn read(root: &Path, relative: &Path, most: u64) -> Result<Vec<u8>> {
+    use std::io::Read;
+    let mut raw = Vec::new();
+    open(root, relative)?.take(most + 1).read_to_end(&mut raw)?;
+    if raw.len() as u64 > most { Err(Error::invalid("too_big", "That file is too big")) } else { Ok(raw) }
+}
+
 fn bad_path() -> Error {
     Error::invalid("bad_path", "That path is not allowed")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+
+    #[test]
+    fn reads_only_plain_files_inside() {
+        let base = tempfile::tempdir().unwrap();
+        let (root, secret) = (base.path().join("saved"), base.path().join("secret"));
+        fs::create_dir_all(root.join("Config")).unwrap();
+        fs::create_dir(&secret).unwrap();
+        fs::write(secret.join("key"), "secret").unwrap();
+        fs::write(root.join("Config/Game.ini"), "text").unwrap();
+        symlink(&secret, root.join("folder")).unwrap();
+        symlink(secret.join("key"), root.join("link")).unwrap();
+        rustix::fs::mkfifoat(rustix::fs::CWD, root.join("pipe"), rustix::fs::Mode::RUSR).unwrap();
+
+        let get = |path: &str, most| read(&root, Path::new(path), most);
+        assert_eq!(get("Config/Game.ini", 4).unwrap(), b"text");
+        assert_eq!(get("Config/Game.ini", 3).unwrap_err().code, "too_big");
+        for path in ["folder/key", "link", "pipe", "Config", "../secret/key", "", "/etc/passwd"] {
+            assert_eq!(get(path, 100).unwrap_err().code, "bad_path", "{path}");
+        }
+        assert!(get("missing", 100).is_err());
+    }
 }

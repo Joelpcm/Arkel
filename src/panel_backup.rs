@@ -103,9 +103,8 @@ fn build(app: &App) -> Result<()> {
         for name in SERVER_FILES {
             let relative = base.join(name);
             // The game writes some of these: do not follow its links.
-            let Ok(path) = files::no_links(data, &relative) else { continue };
-            if fs::metadata(&path).is_ok_and(|meta| meta.is_file() && meta.len() <= 1 << 22) {
-                add(&relative.to_string_lossy(), &fs::read(path)?)?;
+            if let Ok(raw) = files::read(data, &relative, 1 << 22) {
+                add(&relative.to_string_lossy(), &raw)?;
             }
         }
     }

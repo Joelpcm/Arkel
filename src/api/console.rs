@@ -172,8 +172,11 @@ async fn wipe_dinos(app: Shared, user: User, Path(id): Path<String>) -> Result<S
 async fn log(app: Shared, user: User, Path(id): Path<String>) -> Result<Response> {
     authorize(&app, &user, "console.view", &id)?;
     let saved = app.config.data_dir.join(servers::folder(&id)).join("saved");
-    let path = files::no_links(&saved, std::path::Path::new("Logs/ShooterGame.log"))?;
-    let file = tokio::fs::File::open(path).await.map_err(|_| Error::not_found("Log"))?;
+    let file = files::open(&saved, std::path::Path::new("Logs/ShooterGame.log")).map_err(|error| match error.code {
+        "internal" => Error::not_found("Log"),
+        _ => error,
+    })?;
+    let file = tokio::fs::File::from_std(file);
     let headers = [
         (header::CONTENT_TYPE, "text/plain; charset=utf-8".to_owned()),
         (header::CONTENT_DISPOSITION, format!("attachment; filename=\"arkel-{id}.log\"")),
