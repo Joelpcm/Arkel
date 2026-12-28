@@ -6,4 +6,5 @@ cd "$(dirname "$0")/.."
 cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
-shellcheck install.sh image/*.sh scripts/*.sh
+shellcheck install.sh image/*.sh scripts/*.sh deploy/arkel.sh
+python3 -m py_compile image/*.py scripts/*.py

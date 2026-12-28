@@ -52,7 +52,7 @@ Arkel creates and manages ARK: Survival Ascended (ASA) servers from the browser.
 As a normal user, not root:
 
 ```bash
-sudo apt install git podman uidmap passt netavark aardvark-dns dbus-user-session
+sudo apt install git curl podman uidmap passt netavark aardvark-dns dbus-user-session
 git clone https://github.com/Joelpcm/Arkel.git
 cd Arkel
 ./install.sh
@@ -66,7 +66,7 @@ The full guide, with the steps for Proxmox, is in [docs/INSTALL.md](docs/INSTALL
 
 - Nothing runs as root, and the game runs as a different user from the one that controls Podman.
 - The panel only creates containers from its own image, with folders it works out itself; no path ever comes from the web.
-- RCON is never published: only the panel uses it, over an internal network.
+- RCON never leaves the machine: only the panel uses it.
 - No default passwords. Sign-in attempts are limited.
 - The panel is always encrypted (HTTPS), also at home. The browser warns the first time, as Arkel makes its own certificate ([remove the warning](docs/INSTALL.md#conexión-cifrada-https), in Spanish).
 - To come in from outside, a VPN or a reverse proxy is better than opening the panel's port ([how](docs/INSTALL.md#acceso-desde-fuera), in Spanish).

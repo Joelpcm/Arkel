@@ -2,7 +2,7 @@
 
 ## Primeros pasos
 
-1. Abre la dirección que mostró el instalador, escribe el código y crea tu usuario. El código cambia cada vez que arranca el panel; el último está en `podman logs arkel`.
+1. Abre la dirección que mostró el instalador, escribe el código y crea tu usuario. El código cambia cada vez que arranca el panel; el último está en `journalctl --user -u arkel`.
 2. La página de inicio revisa la máquina y ofrece instalar el juego (unos 12 GB).
 3. Pulsa **Crear un servidor** y responde al asistente. Casi todo tiene ya un valor normal.
 4. Cuando el servidor diga **En marcha**, búscalo en ARK en *Unirse a partida*, con *Servidores no oficiales* marcado. Un mapa tarda un par de minutos en cargar.
@@ -71,7 +71,7 @@ Para recuperarlo todo en una máquina nueva: instala Arkel, baja el archivo `.ar
 
 ```bash
 systemctl --user stop arkel
-podman run --rm -it --network none -v ~/arkel-data:/data -v ./ARCHIVO.arkel:/copia:ro localhost/arkel restore-panel /copia
+~/.local/bin/arkel restore-panel ./ARCHIVO.arkel
 systemctl --user start arkel
 ```
 
@@ -179,7 +179,7 @@ Con el disco lleno las copias fallan y el juego no puede guardar. El panel no ci
 
 Cuando hay una versión nueva, sale abajo en el menú, encima de tu usuario. Al pulsarla ves qué trae y un botón, **Actualizar Arkel**, que lo hace todo:
 
-- Tarda unos minutos, casi todos preparando la versión nueva. Puedes cerrar la página: sigue sola.
+- Suele tardar menos de un minuto; algo más cuando también cambia lo que ejecuta los mapas. Puedes cerrar la página: sigue sola.
 - Los mapas siguen abiertos y nadie se desconecta. El panel deja de contestar un momento al final y vuelve solo.
 - Antes guarda una copia del panel. Si la versión nueva no funciona, vuelve la que tenías con todos sus datos.
 - Si algo falla, te dice qué y te deja ver los detalles.
@@ -188,7 +188,7 @@ El panel mira una vez al día si hay versión nueva; con **Buscar ahora** lo hac
 
 ## Problemas frecuentes
 
-**He olvidado la contraseña.** En la máquina, con el usuario del panel: `podman exec arkel arkel reset-password TU_USUARIO`. Muestra una nueva.
+**He olvidado la contraseña.** En la máquina, con el usuario del panel: `~/.local/bin/arkel reset-password TU_USUARIO`. Muestra una nueva.
 
 **He perdido el móvil de los códigos.** Entra con un código de recuperación. Si no los tienes, otro administrador puede quitarte la verificación en *Usuarios*, y la orden de arriba también la quita.
 
@@ -202,6 +202,6 @@ El panel mira una vez al día si hay versión nueva; con **Buscar ahora** lo hac
 
 **«Podman no responde».** `systemctl --user enable --now podman.socket` y, si no basta, `systemctl --user restart arkel`.
 
-**Demasiados intentos al entrar.** Espera 15 minutos. Con la red privada de Podman todos los navegadores llegan con la misma dirección, así que los fallos de uno cuentan para todos; detrás de un proxy (`--behind-proxy`) no pasa.
+**Demasiados intentos al entrar.** Espera 15 minutos. Los fallos cuentan por dispositivo. Detrás de un proxy hay que decírselo al panel (`--behind-proxy`): si no, todos parecen el mismo.
 
-**Ver el registro del panel.** `podman logs arkel` o `journalctl --user -u arkel`.
+**Ver el registro del panel.** `journalctl --user -u arkel`.

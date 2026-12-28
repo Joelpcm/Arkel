@@ -17,9 +17,28 @@ jobs:
   checks:
     uses: ./.github/workflows/ci.yml
 
-  publish:
+  build:
     needs: checks
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program
+          path: |
+            arkel-linux-amd64.tar.gz
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -30,11 +49,15 @@ jobs:
       - name: Version and notes
         id: version
         run: echo "version=$(scripts/publish.sh notes.md)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v5
+        with:
+          name: program
+          path: files
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v$VERSION" --target "$GITHUB_SHA" \
+          gh release create "v$VERSION" files/* --target "$GITHUB_SHA" \
             --title "Arkel $VERSION" --notes-file notes.md
           echo "Published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,17 @@
+# `install.sh` puts this in ~/.config/systemd/user/.
+[Unit]
+Description=Arkel, panel for ARK: Survival Ascended servers
+Documentation=https://github.com/Joelpcm/Arkel
+Requires=podman.socket
+Wants=podman-user-wait-network-online.service
+After=podman.socket podman-user-wait-network-online.service
+
+[Service]
+ExecStart=%h/.local/bin/arkel
+SyslogIdentifier=arkel
+# The maps are not part of this service: they stay open while it restarts.
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

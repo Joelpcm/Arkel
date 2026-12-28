@@ -15,4 +15,4 @@ tag=$(latest_release)
 # Nothing published yet: nothing to tell.
 [ -n "$tag" ] || exit 0
 timeout 120 git fetch --quiet --no-tags origin "refs/tags/$tag:refs/tags/$tag"
-git show "$tag:CHANGELOG.md" | podman exec -i arkel arkel news
+git show "$tag:CHANGELOG.md" | "$HOME/.local/bin/arkel" news

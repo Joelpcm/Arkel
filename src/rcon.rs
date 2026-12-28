@@ -14,7 +14,7 @@ const COMMAND: i32 = 2;
 /// What ARK answers to commands that return nothing.
 const NO_ANSWER: &str = "Server received, But no response!!";
 
-fn failure(detail: impl std::fmt::Display) -> Error {
+pub fn failure(detail: impl std::fmt::Display) -> Error {
     Error::new(axum::http::StatusCode::BAD_GATEWAY, "rcon", format!("RCON: {detail}"))
 }
 
@@ -45,9 +45,7 @@ async fn receive(stream: &mut TcpStream) -> std::io::Result<(i32, i32, String)> 
 
 /// Run one command and return its answer, empty when there is none.
 pub async fn run(address: &str, password: &str, command: &str, limit: Duration) -> Result<String> {
-    if command.contains(['\n', '\r', '\0']) {
-        return Err(Error::invalid("bad_command", "Commands take a single line"));
-    }
+    let command = ready(command)?;
     let work = async {
         let mut stream = TcpStream::connect(address).await?;
         send(&mut stream, 1, AUTH, password).await?;
@@ -61,7 +59,7 @@ pub async fn run(address: &str, password: &str, command: &str, limit: Duration) 
         if id == -1 {
             return Err(std::io::Error::other("wrong admin password"));
         }
-        send(&mut stream, 2, COMMAND, &plain(command)).await?;
+        send(&mut stream, 2, COMMAND, &command).await?;
         let mut answer = receive(&mut stream).await?.2;
         // Long answers arrive in several packets, with no mark for the last.
         while let Ok(Ok((_, _, more))) = timeout(Duration::from_millis(100), receive(&mut stream)).await {
@@ -69,9 +67,21 @@ pub async fn run(address: &str, password: &str, command: &str, limit: Duration) 
         }
         Ok(answer)
     };
-    let answer = timeout(limit, work).await.map_err(|_| failure("no answer in time"))?.map_err(failure)?;
-    let answer = answer.trim();
-    Ok(if answer == NO_ANSWER { String::new() } else { answer.to_owned() })
+    let text = timeout(limit, work).await.map_err(|_| failure("no answer in time"))?.map_err(failure)?;
+    Ok(answer(&text))
+}
+
+/// The command as it can be sent.
+pub fn ready(command: &str) -> Result<String> {
+    if command.contains(['\n', '\r', '\0']) {
+        return Err(Error::invalid("bad_command", "Commands take a single line"));
+    }
+    Ok(plain(command))
+}
+
+pub fn answer(text: &str) -> String {
+    let text = text.trim();
+    if text == NO_ANSWER { String::new() } else { text.to_owned() }
 }
 
 /// ARK reads commands as plain ASCII and turns anything else into garbage, so

@@ -20,7 +20,7 @@ export const en: Record<keyof typeof es, string> = {
 	'login.title': 'Sign in to manage your servers',
 	'setup.title': 'Welcome. Create the administrator account to get started.',
 	'setup.code': 'Setup code',
-	'setup.code_help': 'It is in the panel log: podman logs arkel',
+	'setup.code_help': 'It is in the panel log: journalctl --user -u arkel',
 	'setup.confirm': 'Repeat the password',
 	'setup.password_help': 'At least 10 characters',
 	'setup.create': 'Create administrator',
@@ -1872,12 +1872,12 @@ export const en: Record<keyof typeof es, string> = {
 	'version.install_note': 'The maps stay open.',
 	'version.install_title': 'Update Arkel to {version}?',
 	'version.install_text':
-		'It takes a few minutes. At the end this page closes for a moment and comes back on its own; the maps stay open and nobody is disconnected. A copy of the panel is kept first, and if the new version does not work this one comes back.',
+		'It usually takes less than a minute. At the end this page closes for a moment and comes back on its own; the maps stay open and nobody is disconnected. A copy of the panel is kept first, and if the new version does not work this one comes back.',
 	'version.step.download': 'Download the new version',
 	'version.step.download_text': 'The latest one published on GitHub.',
 	'version.step.build': 'Prepare it',
 	'version.step.build_text':
-		'This takes the longest, several minutes. You can close this page: it goes on by itself.',
+		'A few seconds. If what runs the maps changes too, several minutes: you can close this page, it goes on by itself.',
 	'version.step.start': 'Keep a copy and start',
 	'version.step.start_text': 'The panel stops answering for a moment and comes back on its own.',
 	'version.started': 'Started {ago}.',

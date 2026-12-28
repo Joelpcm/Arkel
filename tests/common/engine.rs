@@ -247,7 +247,7 @@ impl Engine for FakeEngine {
         Ok(0)
     }
 
-    fn rcon_address(&self, _: &str, _: u16) -> String {
-        self.rcon.clone()
+    async fn rcon(&self, _: &str, _: u16, password: &str, text: &str, limit: Duration) -> Result<String> {
+        arkel::rcon::run(&self.rcon, password, text, limit).await
     }
 }

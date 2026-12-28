@@ -25,7 +25,7 @@ echo ark:10000:55000 | sudo tee -a /etc/subuid /etc/subgid
 Crea un usuario para el panel y **entra directamente con él** (por SSH o consola): `su` no arranca su sesión de systemd.
 
 ```bash
-sudo apt install git podman uidmap passt netavark aardvark-dns dbus-user-session
+sudo apt install git curl podman uidmap passt netavark aardvark-dns dbus-user-session
 sudo adduser ark
 ```
 
@@ -37,7 +37,7 @@ cd Arkel
 ./install.sh
 ```
 
-El instalador pone la última versión publicada en [Releases](https://github.com/Joelpcm/Arkel/releases), aunque la carpeta tenga otra. Nunca usa `sudo`. Comprueba lo que falta y dice qué ejecutar, construye las dos imágenes, crea el servicio y muestra la dirección y el código para crear el primer usuario. El panel arranca solo con la máquina si el usuario tiene *linger*; si el instalador no puede activarlo, te da la orden.
+El instalador pone la última versión publicada en [Releases](https://github.com/Joelpcm/Arkel/releases), aunque la carpeta tenga otra. Nunca usa `sudo`. Comprueba lo que falta y dice qué ejecutar, descarga el panel, construye la imagen con la que se ejecutan los mapas, crea el servicio y muestra la dirección y el código para crear el primer usuario. El panel arranca solo con la máquina si el usuario tiene *linger*; si el instalador no puede activarlo, te da la orden.
 
 | Opción | Para qué |
 | --- | --- |
@@ -48,9 +48,16 @@ El instalador pone la última versión publicada en [Releases](https://github.co
 | `--behind-proxy` | El panel está detrás de un proxy con HTTPS (`--no-proxy` lo deshace) |
 | `--no-https` | Sin cifrar, solo si ya lo protege otra cosa como una VPN (`--https` lo deshace) |
 | `--uninstall` | Quita el panel; los datos se quedan |
-| `--this-version` | Instala lo que tiene la carpeta, sin buscar la última versión publicada |
+| `--this-version` | Construye e instala lo que tiene la carpeta, sin buscar la última versión publicada. Tarda unos minutos y pide unos 6 GB de disco y 3 GB de memoria |
+| `--binary ./arkel` | Igual, con un programa que ya has compilado |
 
-Las opciones se recuerdan al actualizar.
+Las opciones se recuerdan al actualizar. Están en `~/.config/arkel/arkel.env`; también puedes cambiarlas ahí y ejecutar `systemctl --user restart arkel`.
+
+### Cómo queda instalado
+
+El panel es un programa de tu usuario, sin root: `~/.local/lib/arkel/arkel`. Lo arranca el servicio `arkel` de tu usuario por medio de `~/.local/bin/arkel`, que también sirve para darle órdenes, como `~/.local/bin/arkel reset-password USUARIO`. Se ejecuta con `podman unshare` porque los archivos del juego son del usuario que hay dentro de los contenedores, y sin más permisos que los de escribir en ellos.
+
+Cada mapa sigue en su propio contenedor. El panel le habla por un puerto de RCON que solo existe dentro de la máquina (`127.0.0.1`).
 
 > **`--host-network`**: los mapas usan la red de la máquina, así que su puerto RCON (27020 y siguientes) queda accesible desde tu red local. Pide contraseña, pero bloquéalo en el cortafuegos.
 
@@ -116,9 +123,11 @@ De las dos formas:
 
 - Los mapas siguen en marcha. El panel solo se cierra al final, menos de un minuto.
 - Antes de cambiar nada se guarda la base de datos en `~/arkel-data/update/previous`. Si la versión nueva no arranca, el instalador vuelve solo a la de antes, con sus datos.
-- Hacen falta unos 3 GB de memoria y 6 GB de disco libres mientras se prepara.
+- El programa se descarga ya hecho y se comprueba que ha llegado entero. Solo cuando cambia la imagen de los mapas hay que construirla otra vez, que tarda unos minutos.
 
-Cómo funciona: el panel no puede actualizarse desde dentro de su contenedor. El instalador deja dos unidades de systemd de tu usuario, que trabajan en la carpeta que bajaste y con tu acceso a git:
+**Desde la 0.4 o anterior**, en las que el panel era un contenedor, se actualiza igual y el cambio se hace solo: los datos, la dirección y las opciones son los mismos y los mapas no se cierran. Al terminar borra las imágenes que solo servían para construir el panel.
+
+Cómo funciona: el panel no se cambia a sí mismo mientras está en marcha. El instalador deja dos unidades de systemd de tu usuario, que trabajan en la carpeta que bajaste y con tu acceso a git:
 
 - `arkel-news.timer` mira una vez al día si hay versión nueva y le pasa al panel la lista de novedades. No instala nada.
 - `arkel-update.path` espera a que el panel deje una petición en `~/arkel-data/update` y entonces hace lo mismo que las órdenes de arriba. La petición es una palabra: no puede elegir qué se instala, siempre es la última versión publicada del repositorio.
@@ -139,15 +148,16 @@ Para el servidor antes desde la web si quieres incluir el mundo tal como está. 
 
 ## Con compose
 
-`deploy/compose.yaml` hace lo mismo que el Quadlet. Copia `deploy/.env.example` a `deploy/.env` y sigue los pasos del principio del archivo.
+Para tener también el panel en un contenedor, construido en tu máquina, está `deploy/compose.yaml`. No se actualiza desde la web. Copia `deploy/.env.example` a `deploy/.env` y sigue los pasos del principio del archivo.
 
 ## Variables
 
 | Variable | Por defecto | |
 | --- | --- | --- |
 | `ARKEL_LISTEN` | `0.0.0.0:8080` | Dirección y puerto |
-| `ARKEL_DATA_DIR` | `/data` | Datos, como los ve el panel |
-| `ARKEL_HOST_DATA_DIR` | igual | Los mismos datos, como los ve Podman |
+| `ARKEL_DATA_DIR` | `/data` | Carpeta de los datos |
+| `ARKEL_HOST_DATA_DIR` | igual | Si el panel está en un contenedor, los mismos datos como los ve Podman |
+| `ARKEL_BACKUP_DIR` | | Otro disco o NAS para las copias |
 | `ARKEL_PODMAN_SOCKET` | el del usuario | Socket de Podman |
 | `ARKEL_IMAGE` | `localhost/arkel-server:latest` | Imagen de los mapas |
 | `ARKEL_NETWORK` | `arkel` | Red privada, o `host` |

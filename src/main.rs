@@ -13,13 +13,17 @@ use tracing_subscriber::{EnvFilter, fmt, layer::SubscriberExt, util::SubscriberI
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    if std::env::args().nth(1).as_deref() == Some("--version") {
+        println!("Arkel {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     if std::env::args().nth(1).as_deref() == Some("reset-password") {
         return reset_password(std::env::args().nth(2)).await;
     }
     if std::env::args().nth(1).as_deref() == Some("restore-panel") {
         return restore_panel(std::env::args().nth(2));
     }
-    // Used by the container health check: the image has no curl.
+    // Used by the installer and by the health check of the container.
     if std::env::args().nth(1).as_deref() == Some("health") {
         let port = Config::from_env()?.listen.port();
         tokio::net::TcpStream::connect(("127.0.0.1", port)).await?;

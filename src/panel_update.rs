@@ -1,6 +1,6 @@
 //! Installing a new version of the panel itself.
 //!
-//! The panel cannot do it from its container. It leaves one word in
+//! The panel does not do it by itself: it is what gets replaced. It leaves one word in
 //! `update/request`, and `scripts/update.sh`, that systemd runs in the machine,
 //! does the rest and writes down how it goes in `update/state` and `update/log`.
 

@@ -2,6 +2,22 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.5.0
+
+### Español
+
+- Actualizar Arkel tarda segundos en vez de minutos: descarga el programa ya hecho en lugar de construirlo en tu máquina. Tampoco hacen falta ya los 6 GB de disco y 3 GB de memoria libres.
+- El panel deja de ser un contenedor y pasa a ser un programa de tu usuario, todavía sin root. Los mapas siguen cada uno en su contenedor. El cambio se hace solo al actualizar: conserva tus datos, tu dirección y tus opciones, los mapas no se cierran y, si algo falla, vuelve la versión de antes.
+- Sus ajustes están en un solo archivo, `~/.config/arkel/arkel.env`, y las órdenes empiezan por `~/.local/bin/arkel`, por ejemplo `~/.local/bin/arkel reset-password USUARIO`.
+- Los fallos al entrar cuentan por dispositivo: antes, los de uno podían bloquear a todos.
+
+### English
+
+- Updating Arkel takes seconds instead of minutes: it downloads the program already made instead of building it in your machine. The 6 GB of disk and 3 GB of memory are not needed any more either.
+- The panel is no longer a container but a program of your user, still without root. Each map is still in its own container. The change happens by itself when updating: it keeps your data, address and options, the maps do not close and, if something fails, the version before comes back.
+- Its settings are in a single file, `~/.config/arkel/arkel.env`, and its orders start with `~/.local/bin/arkel`, such as `~/.local/bin/arkel reset-password USER`.
+- Failed attempts to sign in count for each device: those of one could block everybody before.
+
 ## 0.4.0
 
 ### Español

@@ -20,11 +20,11 @@ No hay código GPL ni sin licencia. Lo copiado se anota en `THIRD_PARTY_NOTICES.
 ## 2. Arquitectura
 
 ```text
-navegador ──HTTP/WS──> arkel (contenedor, UID 0 en el espacio de usuario = usuario sin root del host)
+navegador ──HTTP/WS──> arkel (programa, UID 0 en `podman unshare` = usuario sin root del host)
                          │  Axum · SQLite · interfaz embebida
                          ├── socket de Podman del usuario (API compatible con Docker)
-                         ├── red interna «arkel» ── RCON ──> arkel-<id>  (un contenedor por mapa)
-                         └── /data
+                         ├── 127.0.0.1:<puerto> ── RCON ──> arkel-<id>  (un contenedor por mapa)
+                         └── ~/arkel-data
 ```
 
 - **`arkel`**: único proceso del panel. Módulos: `auth`, `api`, `db`, `engine`
@@ -41,9 +41,9 @@ navegador ──HTTP/WS──> arkel (contenedor, UID 0 en el espacio de usuario
 
 El juego corre como UID 1000 *dentro* del contenedor, que en el host es un UID
 subordinado distinto del usuario que tiene el socket de Podman. Si alguien
-escapara de un servidor, no tendría acceso al socket. El panel corre como UID 0
-de su contenedor (el usuario sin privilegios del host), que sí puede leer y
-escribir esos ficheros. Para desarrollo sin contenedor se usa `podman unshare`.
+escapara de un servidor, no tendría acceso al socket. El panel corre con
+`podman unshare` como UID 0 (el usuario sin privilegios del host), que sí puede
+leer y escribir esos ficheros, sin más capacidades que las necesarias para ello.
 
 Los contenedores de juego llevan `cap-drop=ALL` y `no-new-privileges`, montan los
 ficheros del servidor en **solo lectura** y no montan el socket.

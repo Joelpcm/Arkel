@@ -7,6 +7,7 @@
 use crate::{
     config::{Config, NetworkMode},
     error::{Error, Result},
+    rcon, tls,
 };
 use async_trait::async_trait;
 use bollard::{
@@ -46,6 +47,7 @@ pub struct ServerSpec {
     pub args: Vec<String>,
     pub mounts: Vec<Mount>,
     pub game_port: u16,
+    pub rcon_port: u16,
     pub memory_mb: u32,
     /// Hundredths of a core; 0 means no limit.
     pub cpu_limit: u32,
@@ -101,8 +103,8 @@ pub trait Engine: Send + Sync {
     ) -> Result<i64>;
     /// End a job that was left running when the panel was cut off.
     async fn end_job(&self, name: &str) -> Result<()>;
-    /// Where the panel reaches a server's RCON.
-    fn rcon_address(&self, id: &str, port: u16) -> String;
+    /// Send a command to the game of a server and return its answer.
+    async fn rcon(&self, id: &str, port: u16, password: &str, text: &str, limit: Duration) -> Result<String>;
 }
 
 pub struct Podman {
@@ -113,6 +115,7 @@ pub struct Podman {
 }
 
 const SCRIPT: [&str; 2] = ["bash", "/opt/arkel/arkel-server.sh"];
+const LOCAL: &str = "127.0.0.1";
 const CONFIG_LABEL: &str = "arkel.config";
 const OWNER_LABEL: &str = "arkel.managed";
 
@@ -148,6 +151,22 @@ impl Podman {
     pub fn connect(config: &Config) -> Result<Self> {
         let docker = Docker::connect_with_unix(&config.podman_socket, 120, bollard::API_DEFAULT_VERSION)?;
         Ok(Self { docker, config: config.clone(), samples: Mutex::default() })
+    }
+
+    /// The port of this machine that leads to one of a container.
+    async fn published(&self, id: &str, port: u16) -> Result<Option<String>> {
+        let info = existing(self.docker.inspect_container(&container_name(id), None).await)?;
+        let ports = info.and_then(|info| info.network_settings).and_then(|network| network.ports).unwrap_or_default();
+        let bindings = ports.get(&format!("{port}/tcp")).cloned().flatten().unwrap_or_default();
+        Ok(bindings.into_iter().find_map(|binding| binding.host_port).filter(|port| !port.is_empty()))
+    }
+
+    async fn rcon_inside(&self, id: &str, text: &str, limit: Duration) -> Result<String> {
+        let text = rcon::ready(text)?;
+        let (code, output) = tokio::time::timeout(limit, self.command(id, &["rcon", &text]))
+            .await
+            .map_err(|_| rcon::failure("no answer in time"))??;
+        if code == 0 { Ok(rcon::answer(&output)) } else { Err(rcon::failure(output)) }
     }
 
     fn host_config(&self, mounts: &[Mount]) -> HostConfig {
@@ -309,11 +328,17 @@ impl Engine for Podman {
             ..Default::default()
         };
         if let NetworkMode::Bridge(network) = &self.config.network {
-            // Only the game port leaves the private network; RCON never does.
-            let port = format!("{}/udp", spec.game_port);
-            let binding = PortBinding { host_ip: None, host_port: Some(spec.game_port.to_string()) };
-            host.port_bindings = Some(HashMap::from([(port.clone(), Some(vec![binding]))]));
-            body.exposed_ports = Some(vec![port]);
+            let game = PortBinding { host_ip: None, host_port: Some(spec.game_port.to_string()) };
+            let mut ports = HashMap::from([(format!("{}/udp", spec.game_port), Some(vec![game]))]);
+            // Only the game port can be reached from outside. RCON is for the
+            // panel: from its container over the private network, and else on
+            // a port of this machine alone, which Podman picks among the free.
+            if !tls::contained() {
+                let own = PortBinding { host_ip: Some(LOCAL.into()), host_port: None };
+                ports.insert(format!("{}/tcp", spec.rcon_port), Some(vec![own]));
+            }
+            body.exposed_ports = Some(ports.keys().cloned().collect());
+            host.port_bindings = Some(ports);
             let endpoint = EndpointSettings { aliases: Some(vec![container_name(&spec.id)]), ..Default::default() };
             body.networking_config =
                 Some(NetworkingConfig { endpoints_config: Some(HashMap::from([(network.clone(), endpoint)])) });
@@ -447,11 +472,18 @@ impl Engine for Podman {
         self.remove(&job_name(name)).await
     }
 
-    fn rcon_address(&self, id: &str, port: u16) -> String {
-        match self.config.network {
-            NetworkMode::Host => format!("127.0.0.1:{port}"),
-            NetworkMode::Bridge(_) => format!("{}:{port}", container_name(id)),
-        }
+    async fn rcon(&self, id: &str, port: u16, password: &str, text: &str, limit: Duration) -> Result<String> {
+        let address = match self.config.network {
+            NetworkMode::Host => format!("{LOCAL}:{port}"),
+            NetworkMode::Bridge(_) if tls::contained() => format!("{}:{port}", container_name(id)),
+            NetworkMode::Bridge(_) => match self.published(id, port).await? {
+                Some(own) => format!("{LOCAL}:{own}"),
+                // Started by a panel that was in a container: until the map
+                // starts again, its own tool gives the commands from inside.
+                None => return self.rcon_inside(id, text, limit).await,
+            },
+        };
+        rcon::run(&address, password, text, limit).await
     }
 }
 

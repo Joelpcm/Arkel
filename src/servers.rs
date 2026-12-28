@@ -778,6 +778,7 @@ fn spec(app: &App, server: &Server) -> Result<ServerSpec> {
         args,
         mounts,
         game_port: server.config.game_port,
+        rcon_port: server.config.rcon_port,
         memory_mb: server.config.memory_mb,
         cpu_limit: server.config.cpu_limit,
         // Without a limit it stays as before: no running map needs a restart.
@@ -1181,5 +1182,5 @@ pub async fn rcon_command(app: &App, server: &Server, text: &str, limit: Duratio
     let user = user.unwrap_or(read_files(app, &server.id)?.user);
     let password = user.get(SETTINGS, "ServerAdminPassword").unwrap_or_default();
     let port = user.get(SETTINGS, "RCONPort").and_then(|port| port.parse().ok()).unwrap_or(server.config.rcon_port);
-    rcon::run(&app.engine.rcon_address(&server.id, port), password, text, limit).await
+    app.engine.rcon(&server.id, port, password, text, limit).await
 }

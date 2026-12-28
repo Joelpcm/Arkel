@@ -33,3 +33,5 @@ __pycache__/
 
 # Notes of the work in progress, kept on the machine
 /docs/ESTADO.md
+/arkel-linux-amd64.tar.gz
+/SHA256SUMS

@@ -18,7 +18,7 @@ export const es = {
 	'login.title': 'Entra para gestionar tus servidores',
 	'setup.title': 'Bienvenido. Crea la cuenta de administrador para empezar.',
 	'setup.code': 'Código de instalación',
-	'setup.code_help': 'Está en el registro del panel: podman logs arkel',
+	'setup.code_help': 'Está en el registro del panel: journalctl --user -u arkel',
 	'setup.confirm': 'Repite la contraseña',
 	'setup.password_help': 'Al menos 10 caracteres',
 	'setup.create': 'Crear administrador',
@@ -1879,12 +1879,12 @@ export const es = {
 	'version.install_note': 'Los mapas siguen abiertos.',
 	'version.install_title': '¿Actualizar Arkel a la {version}?',
 	'version.install_text':
-		'Tarda unos minutos. Al final esta página se cierra un momento y vuelve sola; los mapas siguen abiertos y nadie se desconecta. Antes se guarda una copia del panel, y si la versión nueva no funciona vuelve la de ahora.',
+		'Suele tardar menos de un minuto. Al final esta página se cierra un momento y vuelve sola; los mapas siguen abiertos y nadie se desconecta. Antes se guarda una copia del panel, y si la versión nueva no funciona vuelve la de ahora.',
 	'version.step.download': 'Descargar la versión nueva',
 	'version.step.download_text': 'La última publicada en GitHub.',
 	'version.step.build': 'Prepararla',
 	'version.step.build_text':
-		'Es lo que más tarda, varios minutos. Puedes cerrar esta página: sigue sola.',
+		'Unos segundos. Si también cambia lo que ejecuta los mapas, varios minutos: puedes cerrar esta página, sigue sola.',
 	'version.step.start': 'Guardar una copia y arrancar',
 	'version.step.start_text': 'El panel deja de contestar un momento y vuelve solo.',
 	'version.started': 'Empezó {ago}.',

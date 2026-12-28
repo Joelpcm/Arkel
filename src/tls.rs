@@ -98,7 +98,7 @@ fn at_home(address: IpAddr) -> bool {
 
 /// The addresses and the name of a container only mean something inside, and
 /// change each time: the certificate would too, and browsers warn again.
-fn contained() -> bool {
+pub fn contained() -> bool {
     ["/run/.containerenv", "/.dockerenv"].iter().any(|path| Path::new(path).exists())
 }
 

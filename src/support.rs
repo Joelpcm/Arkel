@@ -22,8 +22,8 @@ use zip::{ZipWriter, write::SimpleFileOptions};
 const LOG_LINES: usize = 2000;
 const HIDDEN: &str = "********";
 
-/// The last lines of the panel's own log: from its container it cannot read
-/// what the machine keeps.
+/// The last lines of the panel's own log: what the machine keeps cannot
+/// always be read, as from a container.
 static LOG: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
 
 /// Where the log is also written. Each write is a whole line.
