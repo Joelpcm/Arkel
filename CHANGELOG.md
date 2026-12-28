@@ -2,6 +2,22 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.4.0
+
+### Español
+
+- Diagnóstico (Ajustes → Diagnóstico): mira Podman, el disco, la memoria, internet, el reloj, las copias y si cada mapa sale en la lista de servidores del juego, y dice cómo arreglar lo que falle.
+- Archivo para pedir ayuda, en la misma página: un .zip con los ajustes y los últimos registros, sin contraseñas, claves, direcciones IP de fuera ni números de jugadores.
+- Invitaciones (Usuarios → Invitar): un enlace para que alguien cree su propia cuenta con los permisos que elijas. Vale para una sola cuenta, caduca y se puede anular.
+- El botón de copiar avisa si el navegador no le deja, y funciona también dentro de los diálogos sin HTTPS.
+
+### English
+
+- Check-up (Settings → Check-up): looks at Podman, the disk, the memory, the internet, the clock, the backups and whether each map shows in the game's list of servers, and says how to fix what is wrong.
+- A file to ask for help, on the same page: a .zip with the settings and the last logs, without passwords, keys, outside IP addresses or numbers of players.
+- Invitations (Users → Invite): a link for somebody to create their own account with the permissions you choose. It is good for one account, expires and can be cancelled.
+- The copy button says when the browser does not let it, and also works inside dialogs without HTTPS.
+
 ## 0.3.3
 
 ### Español
