@@ -56,6 +56,8 @@ pub struct Outside {
     pub epic: String,
     /// The servers that players see in the game's list.
     pub servers: String,
+    /// What says the address that this house has in the internet.
+    pub address: String,
 }
 
 impl Default for Outside {
@@ -64,6 +66,7 @@ impl Default for Outside {
             steam: "https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/".into(),
             epic: "https://api.epicgames.dev".into(),
             servers: "https://cdn2.arkdedicated.com/servers/asa/unofficialserverlist.json".into(),
+            address: "https://checkip.amazonaws.com".into(),
         }
     }
 }

@@ -2,6 +2,22 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.7.0
+
+### Español
+
+- El camino que sigue un jugador hasta cada mapa, dibujado en su *Resumen*: internet, tu router, la máquina de Arkel y el mapa, con lo que va bien, lo que está cortado y lo que no se ha comprobado. Pulsa un paso para saber qué es y cómo arreglarlo.
+- Arkel comprueba si el router deja pasar el puerto de cada mapa, justo antes de arrancarlo o cuando lo pidas con el mapa cerrado. Si falta la regla, te da la que hay que poner, lista para copiar. Si tu router no permite saberlo, dice que no se ha podido comprobar.
+- Página *Red*, con las direcciones de tu casa y el camino de todos los mapas.
+- El diagnóstico avisa de los mapas cuyo puerto no deja pasar el router.
+
+### English
+
+- The way a player follows to each map, drawn in its *Overview*: internet, your router, the Arkel machine and the map, with what is fine, what is broken and what has not been checked. Press a step to know what it is and how to fix it.
+- Arkel checks whether the router lets the port of each map through, just before starting it or when you ask with the map closed. If the rule is missing, it gives you the one to add, ready to copy. If your router does not allow knowing it, it says that it could not be checked.
+- *Network* page, with the addresses of your home and the way to every map.
+- The check-up warns about maps whose port the router does not let through.
+
 ## 0.6.0
 
 ### Español

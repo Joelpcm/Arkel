@@ -14,6 +14,7 @@
 		Moon,
 		Network,
 		Plus,
+		Route,
 		Search,
 		Server,
 		Settings,
@@ -60,6 +61,7 @@
 		'/servers': 'nav.servers',
 		'/servers/new': 'nav.new_server',
 		'/clusters': 'nav.clusters',
+		'/network': 'nav.network',
 		'/users': 'nav.users',
 		'/audit': 'nav.audit',
 		'/settings': 'nav.settings',
@@ -147,6 +149,9 @@
 							{/if}
 							{#if live.clusters.length > 0 || can('clusters.edit')}
 								<NavItem href="/clusters" icon={Network} label={t('nav.clusters')} />
+							{/if}
+							{#if live.servers.length > 0}
+								<NavItem href="/network" icon={Route} label={t('nav.network')} />
 							{/if}
 							{#if can('users.manage')}
 								<NavItem href="/users" icon={Users} label={t('nav.users')} />

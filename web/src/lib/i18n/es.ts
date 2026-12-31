@@ -1569,6 +1569,71 @@ export const es = {
 	'rules.part.map': 'De este mapa',
 	'rules.part.rest': 'Todo lo demás',
 
+	'nav.network': 'Red',
+	'network.title': 'Red',
+	'network.text':
+		'El camino que sigue un jugador hasta cada mapa, y dónde se corta si no puede entrar.',
+	'network.house': 'Direcciones',
+	'network.public': 'Tu casa en internet',
+	'network.gateway': 'Router',
+	'network.lan': 'Esta máquina',
+	'network.unknown_address': 'No se sabe',
+	'way.title': 'Cómo llega un jugador',
+	'way.from': 'Desde dónde entra',
+	'way.outside': 'Desde fuera',
+	'way.inside': 'Desde casa',
+	'way.player': 'Jugador',
+	'way.internet': 'Internet',
+	'way.router': 'Router',
+	'way.machine': 'Máquina de Arkel',
+	'way.map': 'Mapa',
+	'way.tone.ok': 'Bien',
+	'way.tone.bad': 'Cortado',
+	'way.tone.wait': 'Esperando',
+	'way.tone.unknown': 'Sin comprobar',
+	'way.router.open': 'Deja pasar',
+	'way.router.closed': 'No deja pasar',
+	'way.router.unknown': 'Sin comprobar',
+	'way.player.outside':
+		'Alguien fuera de tu casa. Busca «{name}» en Unirse a partida, con «Servidores no oficiales» marcado.',
+	'way.player.inside':
+		'Alguien conectado a tu misma red. No pasa por la parte de internet del router. Si no lo encuentra en la lista, puede abrir la consola del juego y escribir: open {address}',
+	'way.internet.ok': 'Esta es la dirección de tu casa, la que ven los de fuera: {address}',
+	'way.internet.unknown':
+		'No se ha podido saber la dirección de tu casa. Mira si esta máquina tiene internet en Ajustes → Diagnóstico.',
+	'way.internet.none':
+		'Esta máquina está directamente en internet, sin un router delante: {address}',
+	'way.router.open_text':
+		'Un mensaje enviado al puerto {port} de tu casa ha llegado a esta máquina.',
+	'way.router.closed_text':
+		'Un mensaje enviado al puerto {port} de tu casa no ha llegado, aunque los de otro puerto sí. Falta esta regla en el router, o un cortafuegos lo para.',
+	'way.router.unknown_text':
+		'Todavía no se sabe si el router deja pasar el puerto {port}. Se comprueba antes de arrancar el mapa, cuando el puerto está libre.',
+	'way.router.silent_text':
+		'Un mensaje enviado al puerto {port} de tu casa no ha llegado. Puede que falte la regla, o que tu router no deje hacer esta prueba desde dentro. La prueba segura es que entre alguien de fuera.',
+	'way.router.rule': 'Regla para el router',
+	'way.router.rule_text': 'UDP, puerto {port}, hacia {address}, puerto {port}',
+	'way.router.open_page': 'Abrir la página del router',
+	'way.router.help':
+		'Suele llamarse «Redirección de puertos», «Port forwarding» o «NAT». Si ya está puesta y no entra nadie, pregunta a tu compañía si compartes dirección con otros clientes (CG-NAT).',
+	'way.router.check': 'Comprobar ahora',
+	'way.router.checked': 'Comprobado',
+	'way.router.busy': 'Con el mapa abierto no se puede comprobar: ya usa el puerto.',
+	'way.router.seen': 'Última comprobación: {when}',
+	'way.machine.ok': 'El ordenador donde está Arkel. En tu red es {address}',
+	'way.machine.unknown':
+		'El ordenador donde está Arkel. No se sabe su dirección en tu red, por ejemplo porque el panel va dentro de un contenedor.',
+	'way.map.running': 'Está en marcha y acepta jugadores en el puerto {port}.',
+	'way.map.starting': 'Está cargando. Suele tardar un par de minutos.',
+	'way.map.stopping': 'Se está cerrando.',
+	'way.map.stopped': 'Está parado. Arráncalo para que puedan entrar.',
+	'way.map.crashed': 'Se ha caído. Mira la consola para saber por qué.',
+	'operation.router': 'Comprobando el router',
+	'step.router': 'Mirando si el router deja pasar…',
+	'error.port_in_use': 'El mapa usa ese puerto. Se comprueba con el mapa cerrado.',
+	'check.router.closed': 'El router no deja pasar el puerto {port} de «{name}».',
+	'check.router.closed.fix':
+		'Añade en el router una regla que mande el puerto {port} UDP a esta máquina. En Red tienes la regla completa y cómo comprobarla.',
 	'config.extras': 'Otros ajustes',
 	'extras.text':
 		'Opciones de ARK que no están en el panel, por ejemplo las que saque una actualización. ARK ignora las que no conoce, sin avisar.',

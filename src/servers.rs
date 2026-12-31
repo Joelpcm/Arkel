@@ -15,7 +15,7 @@ use crate::{
     ops::{self, Operation, Progress},
     players,
     rcon::{self, Player},
-    tasks, versions, welcome,
+    tasks, versions, way, welcome,
 };
 use rusqlite::{OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
@@ -25,7 +25,7 @@ use std::{
     time::Duration,
 };
 
-const FIRST_GAME_PORT: u16 = 7777;
+pub const FIRST_GAME_PORT: u16 = 7777;
 const FIRST_RCON_PORT: u16 = 27020;
 /// Saving a big world and closing can take minutes.
 const STOP_GRACE: Duration = Duration::from_secs(300);
@@ -883,6 +883,9 @@ async fn launch(app: &App, id: &str, progress: &Progress, careful: bool) -> Resu
     }
     install_config(app, &server)?;
     players::prepare(app, id)?;
+    progress.step("router");
+    way::before_start(app, &server).await;
+    progress.step("launch");
     app.live.with(id, |live| {
         live.epoch += 1;
         live.begin(0);

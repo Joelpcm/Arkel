@@ -146,6 +146,21 @@ export interface Setting {
 	integer?: boolean;
 }
 
+/** How players reach each map. */
+export interface NetworkWay {
+	server: string;
+	port: number;
+	/** `none`: this machine has the address of the internet itself. */
+	router: 'open' | 'closed' | 'unknown' | 'none';
+	at: number | null;
+}
+export interface Network {
+	public: string | null;
+	gateway: string | null;
+	lan: string | null;
+	ways: NetworkWay[];
+}
+
 /** An option of the game without a place in the forms. */
 export interface Extra {
 	file: 'user' | 'game';

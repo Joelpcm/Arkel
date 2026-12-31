@@ -49,7 +49,7 @@ pub fn config(dir: &TempDir) -> Config {
         curseforge: format!("http://127.0.0.1:{}", free_port()),
         outside: {
             let nowhere = || format!("http://127.0.0.1:{}", free_port());
-            Outside { steam: nowhere(), epic: nowhere(), servers: nowhere() }
+            Outside { steam: nowhere(), epic: nowhere(), servers: nowhere(), address: nowhere() }
         },
     }
 }

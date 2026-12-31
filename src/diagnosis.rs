@@ -13,6 +13,7 @@ use crate::{
     live::Phase,
     notify,
     servers::{self, Server, View},
+    way,
 };
 use reqwest::header;
 use serde::{Deserialize, Serialize};
@@ -208,6 +209,9 @@ fn map(app: &App, server: &Server, view: &View) -> Result<Vec<Check>> {
     let mut checks = Vec::new();
     if view.phase == Phase::Crashed {
         checks.push(check("map", Outcome::Bad, "down", Value::Null).about(view));
+    }
+    if way::closed(app, view.config.game_port)? {
+        checks.push(check("router", Outcome::Warn, "closed", json!({ "port": view.config.game_port })).about(view));
     }
     // One that is hardly used needs no copies every week.
     if server.desired && now() - server.created_at > 2 * DAY {

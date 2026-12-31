@@ -1,6 +1,15 @@
 <!-- Go anywhere by writing a part of its name. -->
 <script lang="ts">
-	import { CircleUser, House, Network, Plus, ScrollText, Settings, Users } from '@lucide/svelte';
+	import {
+		CircleUser,
+		House,
+		Network,
+		Plus,
+		Route,
+		ScrollText,
+		Settings,
+		Users
+	} from '@lucide/svelte';
 	import type { Component } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { can } from '$lib/auth.svelte';
@@ -31,6 +40,7 @@
 				[House, t('nav.dashboard'), '/', true],
 				[Plus, t('nav.new_server'), '/servers/new', can('servers.create')],
 				[Network, t('nav.clusters'), '/clusters', live.clusters.length > 0 || can('clusters.edit')],
+				[Route, t('nav.network'), '/network', live.servers.length > 0],
 				[Users, t('nav.users'), '/users', can('users.manage')],
 				[ScrollText, t('nav.audit'), '/audit', can('audit.view')],
 				[CircleUser, t('account.title'), '/account', true]

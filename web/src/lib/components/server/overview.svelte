@@ -3,6 +3,7 @@
 	import type { Server } from '$lib/api/types';
 	import Section from '$lib/components/section.svelte';
 	import StatCard from '$lib/components/stat-card.svelte';
+	import WayMap from '$lib/components/way-map.svelte';
 	import Usage from './usage.svelte';
 	import Players from './players.svelte';
 	import { cores } from './choices';
@@ -80,6 +81,7 @@
 				tone={share > 90 ? 'red' : share > 75 ? 'amber' : 'teal'}
 			/>
 		</div>
+		<WayMap {server} />
 		<Usage {server} />
 	</div>
 	<div class="space-y-6">

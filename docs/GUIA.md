@@ -167,6 +167,14 @@ En *Ajustes → Página para amigos* activas un enlace que se abre sin cuenta. E
 
 En *Usuarios → Invitar* eliges qué podrá hacer y cuándo caduca, y sale un enlace para mandárselo. Quien lo abra elige su nombre y su contraseña, así que tú no tienes que inventarle una. Vale para una sola cuenta. El panel no guarda el enlace: si lo pierdes, anula la invitación y haz otra. Si a quien la hizo se le quitan los permisos, sus enlaces dejan de valer.
 
+## Red
+
+El *Resumen* de cada mapa dibuja el camino que sigue un jugador hasta él, y la página *Red* reúne el de todos. Verde es que ese paso va bien, rojo que está cortado y gris que no se ha comprobado. Pulsa un paso para ver la explicación, o cambia entre *Desde fuera* y *Desde casa*.
+
+Cada mapa necesita en el router una regla que mande su puerto UDP a la máquina de Arkel. Para saber si está, Arkel envía un mensaje a la dirección pública de tu casa y mira si vuelve. Lo hace antes de arrancar el mapa (como mucho una vez al día si ya iba bien) o al pulsar *Comprobar ahora* con el mapa cerrado, porque abierto usa él el puerto.
+
+Algunos routers no dejan volver esos mensajes aunque la regla esté bien. Por eso Arkel solo dice que está cortado si con otro puerto sí ha funcionado. Para conocer tu dirección pública se pregunta a `checkip.amazonaws.com`.
+
 ## Diagnóstico
 
 *Ajustes → Diagnóstico* mira si Podman contesta, el disco, la memoria, si la máquina llega a Steam, Epic y CurseForge, el reloj, las copias y si los mapas que llevan un cuarto de hora abiertos salen en la lista de servidores no oficiales del juego. Lo que va mal sale arriba, con cómo arreglarlo. Para mirar la lista descarga unos 50 MB cada vez.

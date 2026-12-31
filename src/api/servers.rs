@@ -9,6 +9,7 @@ use crate::{
     game, monitor, ops,
     servers::{self, Change, Copy, New, Passwords, Server, View},
     update,
+    way::{self, Network},
 };
 use axum::{
     Json, Router,
@@ -32,6 +33,8 @@ pub fn routes() -> Router<App> {
         .route("/servers", get(list).post(create))
         .route("/servers/{id}", get(show).patch(change).delete(remove))
         .route("/servers/{id}/copy", post(copy))
+        .route("/servers/{id}/router", post(check_router))
+        .route("/network", get(network))
         .route("/servers/{id}/passwords", get(passwords).put(set_passwords))
         .route("/servers/{id}/start", post(start))
         .route("/servers/{id}/stop", post(stop))
@@ -113,6 +116,22 @@ async fn list(app: Shared, user: User) -> Result<Json<Vec<View>>> {
     let servers = servers::list(&app)?;
     let seen = servers.iter().filter(|server| user.can("servers.view", &server.id));
     Ok(Json(seen.map(|server| servers::view(&app, server)).collect()))
+}
+
+/// The way of the players to each map this user sees.
+async fn network(app: Shared, user: User) -> Result<Json<Network>> {
+    let mut servers = servers::list(&app)?;
+    servers.retain(|server| user.can("servers.view", &server.id));
+    if servers.is_empty() {
+        user.require("servers.create")?;
+    }
+    Ok(Json(way::network(&app, &servers).await?))
+}
+
+async fn check_router(app: Shared, user: User, Path(id): Path<String>) -> Result<StatusCode> {
+    authorize(&app, &user, "servers.power", &id)?;
+    way::check(&app, &id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn create(app: Shared, user: User, Body(new): Body<New>) -> Result<(StatusCode, Json<View>)> {
