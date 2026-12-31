@@ -56,7 +56,7 @@ dependencies = [
 
 [[package]]
 name = "arkel"
-version = "0.7.0"
+version = "0.6.1"
 dependencies = [
  "anyhow",
  "argon2",
