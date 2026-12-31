@@ -146,6 +146,14 @@ export interface Setting {
 	integer?: boolean;
 }
 
+/** An option of the game without a place in the forms. */
+export interface Extra {
+	file: 'user' | 'game';
+	key: string;
+	/** Nothing takes the line away. */
+	value: string | null;
+}
+
 /** Averages of an interval; the most players there were at once. */
 export interface Usage {
 	at: number;

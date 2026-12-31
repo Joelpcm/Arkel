@@ -346,10 +346,17 @@ fn enforce_ini(config: &Config, user: &mut Ini) {
 
 const CULTURE: (&str, &str) = ("Internationalization", "Culture");
 
+const ENFORCED: [&str; 2] = ["RCONEnabled", "RCONPort"];
+
+/// Whether a key is a password or one that the panel writes by itself.
+pub fn is_reserved(key: &str) -> bool {
+    SECRETS.iter().chain(&ENFORCED).any(|reserved| reserved.eq_ignore_ascii_case(key))
+}
+
 /// The lines of `enforce`.
 pub fn remove_enforced(user: &mut Ini) {
     user.remove("SessionSettings", "SessionName");
-    for key in ["RCONEnabled", "RCONPort"] {
+    for key in ENFORCED {
         user.remove(SETTINGS, key);
     }
 }

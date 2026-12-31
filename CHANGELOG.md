@@ -2,6 +2,22 @@
 
 El panel lee este archivo para avisar de que hay una versión nueva y contar qué trae. Cada versión lleva sus cambios en los dos idiomas, uno por línea, y va antes que las anteriores.
 
+## 0.6.0
+
+### Español
+
+- 66 ajustes nuevos en *Ajustes del juego*, con su explicación y buscables: criocápsulas sin crionevera cerca o con enemigos al lado, borrado de los domados que sobren, experiencia por tipo de criatura, horario de PvE y PvP, guerras de tribus, límite de generadores, construir en zonas prohibidas y más.
+- Categoría nueva «Lost Colony»: búnkeres, hospital criogénico, forja de sangre y puestos.
+- *Configuración → Otros ajustes*: pega una opción tal como la dice la guía y el panel la guarda en el archivo que toca, aunque no la conozca. Si ya tiene su sitio en el panel, te dice cuál.
+- Las plantillas y las copias entre servidores incluyen los ajustes nuevos. Lo de «Otros ajustes» va en las copias, no en las plantillas.
+
+### English
+
+- 66 new settings in *Game settings*, explained and searchable: cryopods without a cryofridge nearby or with enemies close by, destroying tames over a limit, experience for each kind of creature, PvE and PvP hours, tribe wars, generator limit, building in forbidden areas and more.
+- New category “Lost Colony”: bunkers, cryo hospital, bloodforge and outposts.
+- *Settings → Other options*: paste an option as the guide says it and the panel saves it in the right file, even if it does not know it. If it already has its place in the panel, it says which.
+- Templates and copies between servers include the new settings. What is in “Other options” goes in copies, not in templates.
+
 ## 0.5.0
 
 ### Español

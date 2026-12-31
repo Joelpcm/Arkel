@@ -396,6 +396,7 @@ export const en: Record<keyof typeof es, string> = {
 	'category.structures': 'Structures',
 	'category.tribes': 'Tribes and PvP',
 	'category.transfers': 'Transfers',
+	'category.colony': 'Lost Colony',
 
 	'error.busy': 'Another operation is running. Wait for it to finish.',
 	'error.already_running': 'The server is already running.',
@@ -1563,6 +1564,25 @@ export const en: Record<keyof typeof es, string> = {
 	'rules.part.map': 'From this map',
 	'rules.part.rest': 'Everything else',
 
+	'config.extras': 'Other options',
+	'extras.text':
+		'Options of ARK that are not in the panel, such as those a new update brings. ARK ignores the ones it does not know, without a warning.',
+	'extras.none': 'There are none.',
+	'extras.paste': 'Add options',
+	'extras.paste_help':
+		'Paste what the guide says, one per line and written as Name=Value. If it has the [Title] above, paste it too.',
+	'extras.file': 'File',
+	'extras.file_help': 'Only for what you paste without its [Title]. The guide says which.',
+	'extras.add': 'Add',
+	'extras.remove': 'Remove',
+	'extras.empty': 'There is an option without a value.',
+	'extras.known': '{key} is already in the game settings, as “{name}”. Change it there.',
+	'extras.wrong_pair': 'Not written as Name=Value: {line}',
+	'extras.wrong_section':
+		'What goes under {line} is not added here. Write it in the file, in this same part of the menu.',
+	'error.bad_option': 'That is not the name of an option.',
+	'error.known_option': 'That option already has its place somewhere else in the settings.',
+	'error.repeated_option': 'That option is several times in the file. Change it in the file.',
 	'config.versions': 'History',
 	'versions.text':
 		'The last 100 changes to the settings, and how to go back. It leaves out the name, ports and passwords.',

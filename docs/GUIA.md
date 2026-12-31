@@ -15,6 +15,10 @@ Para usar órdenes de administrador dentro del juego: `enablecheats CONTRASEÑA`
 - Los cambios se guardan al momento y se aplican en el siguiente arranque; el panel avisa de que falta reiniciar.
 - ARK reescribe sus archivos al cerrarse. Por eso mandan los del panel: no edites los de la carpeta del servidor.
 
+### Otros ajustes
+
+Si una guía habla de una opción que no encuentras, prueba primero el buscador de *Ajustes del juego*: también busca por el nombre en inglés. Si no está, pégala en *Configuración → Otros ajustes* tal como la da la guía, con su `[Título]` si lo trae. ARK ignora sin avisar las que no conoce, así que comprueba en el juego que hace algo. Van en las copias a otros servidores, pero no en las plantillas.
+
 ### Engramas, criaturas, botín y demás
 
 En *Configuración* hay un editor para cada cosa. Las listas salen del juego instalado y de los mods del servidor, así que hace falta haber descargado el juego. **Vacío** significa «como en el juego»: el panel no puede enseñar los valores de ARK porque van comprimidos en sus archivos.

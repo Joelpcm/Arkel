@@ -7,6 +7,7 @@ use crate::{
     catalog::IniFile,
     classes::{self, Classes},
     error::Result,
+    extras::{self, Extra},
     mods,
     rules::{self, Rules},
     servers::{self, FileText},
@@ -26,6 +27,7 @@ pub fn routes() -> Router<App> {
         .route("/servers/{id}/settings", get(read).patch(write))
         .route("/servers/{id}/settings/copy", post(copy))
         .route("/servers/{id}/rules", get(read_rules).patch(write_rules))
+        .route("/servers/{id}/extras", get(read_extras).patch(write_extras))
         .route("/servers/{id}/classes", get(list_classes))
         .route("/servers/{id}/versions", get(list_versions))
         .route("/servers/{id}/versions/{version}/restore", post(restore))
@@ -70,6 +72,26 @@ async fn write_rules(
     let detail: Vec<String> = changes.iter().map(|(key, values)| format!("{key} ({})", values.len())).collect();
     audit(&app.db, Some(&user), "config.edit", Some(&id), &detail.join(", "));
     Ok(Json(rules))
+}
+
+async fn read_extras(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Vec<Extra>>> {
+    authorize(&app, &user, "config.view", &id)?;
+    Ok(Json(extras::read(&servers::read_files(&app, &id)?)))
+}
+
+async fn write_extras(
+    app: Shared,
+    user: User,
+    Path(id): Path<String>,
+    Body(changes): Body<Vec<Extra>>,
+) -> Result<Json<Vec<Extra>>> {
+    authorize(&app, &user, "config.edit", &id)?;
+    let extras = extras::change(&app, &id, &changes)?;
+    versions::sign(&app, &id, &user)?;
+    let detail: Vec<String> =
+        changes.iter().map(|change| format!("{}={}", change.key, change.value.as_deref().unwrap_or(""))).collect();
+    audit(&app.db, Some(&user), "config.edit", Some(&id), &detail.join(", "));
+    Ok(Json(extras))
 }
 
 async fn list_versions(app: Shared, user: User, Path(id): Path<String>) -> Result<Json<Vec<Version>>> {

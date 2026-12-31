@@ -397,6 +397,7 @@ export const es = {
 	'category.structures': 'Construcciones',
 	'category.tribes': 'Tribus y PvP',
 	'category.transfers': 'Transferencias',
+	'category.colony': 'Lost Colony',
 
 	'error.busy': 'Hay otra operación en curso. Espera a que termine.',
 	'error.already_running': 'El servidor ya está en marcha.',
@@ -1568,6 +1569,25 @@ export const es = {
 	'rules.part.map': 'De este mapa',
 	'rules.part.rest': 'Todo lo demás',
 
+	'config.extras': 'Otros ajustes',
+	'extras.text':
+		'Opciones de ARK que no están en el panel, por ejemplo las que saque una actualización. ARK ignora las que no conoce, sin avisar.',
+	'extras.none': 'No hay ninguna.',
+	'extras.paste': 'Añadir opciones',
+	'extras.paste_help':
+		'Pega lo que diga la guía, una por línea y con la forma Nombre=Valor. Si trae el [Título] de encima, pégalo también.',
+	'extras.file': 'Archivo',
+	'extras.file_help': 'Solo cuenta para lo que pegues sin su [Título]. Lo dice la guía.',
+	'extras.add': 'Añadir',
+	'extras.remove': 'Quitar',
+	'extras.empty': 'Hay una opción sin valor.',
+	'extras.known': '{key} ya está en Ajustes del juego, como «{name}». Cámbiala allí.',
+	'extras.wrong_pair': 'No tiene la forma Nombre=Valor: {line}',
+	'extras.wrong_section':
+		'Lo que va debajo de {line} no se añade aquí. Escríbelo en el archivo, en esta misma sección del menú.',
+	'error.bad_option': 'Ese no es el nombre de una opción.',
+	'error.known_option': 'Esa opción ya tiene su sitio en otra parte de la configuración.',
+	'error.repeated_option': 'Esa opción está varias veces en el archivo. Cámbiala en el archivo.',
 	'config.versions': 'Historial',
 	'versions.text':
 		'Los últimos 100 cambios de la configuración, y cómo volver atrás. No incluye el nombre, los puertos ni las contraseñas.',

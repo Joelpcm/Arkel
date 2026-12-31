@@ -22,6 +22,7 @@ pub mod disk;
 pub mod engine;
 pub mod error;
 pub mod events;
+pub mod extras;
 pub mod features;
 pub mod files;
 pub mod game;

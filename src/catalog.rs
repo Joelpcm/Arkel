@@ -167,6 +167,15 @@ impl Setting {
     }
 }
 
+/// Whether a key has its place in the forms, however it is written.
+pub fn known(key: &str) -> bool {
+    let stat = STAT_PREFIXES.iter().any(|prefix| {
+        key.get(..prefix.len()).is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+            && key[prefix.len()..].starts_with('[')
+    });
+    stat || SETTINGS.iter().any(|setting| setting.key.eq_ignore_ascii_case(key))
+}
+
 /// File, section, type and limits of a key.
 fn describe(key: &str) -> Option<(IniFile, &'static str, Kind, Limits)> {
     if is_stat(key) {

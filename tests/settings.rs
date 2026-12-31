@@ -53,6 +53,49 @@ async fn files_keep_what_the_panel_does_not_know() {
 }
 
 #[tokio::test]
+async fn options_without_a_place_are_written_by_name() {
+    let panel = panel().await;
+    let client = panel.admin().await;
+    let id = common::create(&client, json!({ "name": "A", "map": "TheIsland", "max_players": 5 })).await;
+    let extras = format!("/servers/{id}/extras");
+    assert_eq!(client.get(&extras).await.1, json!([]));
+    let one = |key: &str, value: Value| json!([{ "file": "user", "key": key, "value": value }]);
+    let (status, now) = client.call(Method::PATCH, &extras, one("BrandNew", json!("5"))).await;
+    assert_eq!((status, &now), (StatusCode::OK, &one("BrandNew", json!("5"))));
+    let disk = panel.dir.path().join(format!("servers/{id}/config/GameUserSettings.ini"));
+    let raw = std::fs::read_to_string(&disk).unwrap();
+    let section = raw.split("[ServerSettings]").nth(1).unwrap().split("\n[").next().unwrap();
+    assert!(section.contains("\nBrandNew=5"), "{raw}");
+    assert!(raw.contains("RCONEnabled=True") && raw.contains("ServerAdminPassword="));
+
+    // Those with a place of their own go there.
+    for key in ["ServerPassword", "xpmultiplier"] {
+        assert_eq!(code(&client.call(Method::PATCH, &extras, one(key, json!("9"))).await), "known_option");
+    }
+    // The settings added to the forms, each in its file.
+    let change = json!({ "DisableCryopodFridgeRequirement": "True", "AlphaKillXPMultiplier": "2" });
+    client.call(Method::PATCH, &format!("/servers/{id}/settings"), change).await;
+    let game = std::fs::read_to_string(disk.with_file_name("Game.ini")).unwrap();
+    let raw = std::fs::read_to_string(&disk).unwrap();
+    assert!(raw.contains("DisableCryopodFridgeRequirement=True") && game.contains("AlphaKillXPMultiplier=2"));
+    assert_eq!(client.get(&extras).await.1, one("BrandNew", json!("5")));
+    // The history has it too.
+    let versions = client.get(&format!("/servers/{id}/versions")).await.1.to_string();
+    assert!(versions.contains("BrandNew"), "{versions}");
+
+    let viewer =
+        json!({ "username": "leo", "password": common::PASSWORD, "roles": [{ "role": "viewer", "server": id }] });
+    assert_eq!(client.post("/users", viewer).await.0, StatusCode::CREATED);
+    let mut leo = panel.client();
+    leo.sign_in("/auth/login", json!({ "username": "leo", "password": common::PASSWORD })).await;
+    assert_eq!(leo.call(Method::PATCH, &extras, one("BrandNew", json!("6"))).await.0, StatusCode::FORBIDDEN);
+
+    let (_, now) = client.call(Method::PATCH, &extras, one("BrandNew", Value::Null)).await;
+    assert_eq!(now, json!([]));
+    assert!(!std::fs::read_to_string(&disk).unwrap().contains("BrandNew"));
+}
+
+#[tokio::test]
 async fn lists_are_edited_without_touching_the_rest() {
     let panel = panel().await;
     let client = panel.admin().await;

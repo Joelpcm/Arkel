@@ -117,5 +117,6 @@ export const CATEGORIES = [
 	'breeding',
 	'structures',
 	'tribes',
-	'transfers'
+	'transfers',
+	'colony'
 ];
